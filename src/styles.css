@@ -134,6 +134,73 @@
     background: var(--cat-color, var(--color-ink-faint));
   }
 
+  /* shared buttons */
+  .btn-primary {
+    padding: 0.5rem 1rem;
+    color: var(--color-void);
+    font-weight: 700;
+    background: linear-gradient(120deg, var(--color-cyan-bright), var(--color-cyan));
+    border: 1px solid transparent;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    transition:
+      box-shadow 0.15s ease,
+      filter 0.15s ease;
+  }
+  .btn-primary:hover:not(:disabled) {
+    box-shadow: var(--shadow-glow-cyan);
+    filter: brightness(1.08);
+  }
+  .btn-gold {
+    color: var(--color-void);
+    font-weight: 700;
+    background: linear-gradient(120deg, var(--color-gold-bright), var(--color-gold));
+  }
+  .btn-gold:hover:not(:disabled) {
+    box-shadow: var(--shadow-glow-gold);
+  }
+  .btn-ghost {
+    padding: 0.4rem 0.75rem;
+    color: var(--color-ink-dim);
+    background: color-mix(in srgb, var(--color-panel) 70%, transparent);
+    border: 1px solid var(--color-edge);
+    transition:
+      color 0.15s ease,
+      border-color 0.15s ease;
+  }
+  .btn-ghost:hover:not(:disabled) {
+    color: var(--color-ink);
+    border-color: var(--color-edge-bright);
+  }
+  .btn-primary:disabled,
+  .btn-ghost:disabled,
+  .stepper:disabled,
+  .stepper-wide:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .stepper,
+  .stepper-wide {
+    display: grid;
+    place-items: center;
+    height: 1.75rem;
+    color: var(--color-ink);
+    background: var(--color-panel-2);
+    border: 1px solid var(--color-edge);
+    transition: border-color 0.12s ease;
+  }
+  .stepper {
+    width: 1.75rem;
+  }
+  .stepper-wide {
+    padding-inline: 0.4rem;
+    font-size: 0.65rem;
+  }
+  .stepper:hover:not(:disabled),
+  .stepper-wide:hover:not(:disabled) {
+    border-color: var(--color-cyan);
+    color: var(--color-cyan-bright);
+  }
+
   /* thin animated hairline used under headers */
   .hairline {
     height: 1px;

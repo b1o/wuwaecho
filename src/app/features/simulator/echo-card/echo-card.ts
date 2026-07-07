@@ -1,0 +1,50 @@
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { EchoStore } from '../../../services/echo-store';
+import { LEVELS_PER_SUBSTAT } from '../../../data/economy.config';
+import { SubstatRoll } from '../../../core/models';
+import { formatInt } from '../../../core/format';
+import { SubstatSlot, SlotStatus } from '../substat-slot/substat-slot';
+
+interface SlotView {
+  index: number;
+  status: SlotStatus;
+  roll: SubstatRoll | null;
+  unlockLevel: number;
+  highlight: boolean;
+  justRevealed: boolean;
+}
+
+/** The echo panel: rarity, level + XP bar, and the substat slot list. */
+@Component({
+  selector: 'app-echo-card',
+  imports: [SubstatSlot],
+  templateUrl: './echo-card.html',
+  styleUrl: './echo-card.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class EchoCard {
+  protected readonly store = inject(EchoStore);
+  protected readonly fmt = formatInt;
+
+  protected readonly stars = computed(() => '★'.repeat(this.store.rarity()));
+
+  protected readonly slots = computed<SlotView[]>(() => {
+    const substats = this.store.echo().substats;
+    const total = this.store.substatSlots();
+    const unlocked = this.store.unlockedSlots();
+    const targets = this.store.targetIds();
+    const last = this.store.lastReveal();
+    return Array.from({ length: total }, (_, i): SlotView => {
+      const roll = i < substats.length ? substats[i] : null;
+      const status: SlotStatus = roll ? 'filled' : i < unlocked ? 'ready' : 'locked';
+      return {
+        index: i,
+        status,
+        roll,
+        unlockLevel: (i + 1) * LEVELS_PER_SUBSTAT,
+        highlight: !!roll && targets.has(roll.typeId),
+        justRevealed: !!roll && !!last && roll === last,
+      };
+    });
+  });
+}

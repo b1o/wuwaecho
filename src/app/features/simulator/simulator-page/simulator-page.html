@@ -1,4 +1,98 @@
-<div class="panel clip-panel p-8 text-center">
-  <h1 class="text-xl font-bold tracking-widest text-ink">ECHO SIMULATOR</h1>
-  <p class="num mt-3 text-sm text-cyan/70">Building…</p>
-</div>
+<section class="grid gap-6 lg:grid-cols-[1fr_23rem]">
+  <!-- ===================== echo + build ===================== -->
+  <div class="flex flex-col gap-4">
+    <div class="flex items-center justify-between gap-3">
+      <h1 class="text-xl font-bold tracking-widest text-ink">ECHO SIMULATOR</h1>
+      <!-- rarity selector -->
+      <div class="flex gap-1">
+        @for (r of rarities; track r) {
+          <button
+            type="button"
+            (click)="setRarity(r)"
+            class="rarity-btn num text-xs"
+            [class.rarity-on]="store.rarity() === r"
+          >{{ r }}★</button>
+        }
+      </div>
+    </div>
+
+    <app-echo-card />
+
+    <!-- target build overlay -->
+    <div class="panel clip-panel p-4">
+      <button
+        type="button"
+        (click)="showTargets.set(!showTargets())"
+        class="flex w-full items-center justify-between text-left"
+      >
+        <span class="num text-[0.65rem] uppercase tracking-[0.25em] text-ink-faint">
+          Target build
+          @if (store.targetIds().size) {
+            <span class="ml-1 text-gold">· {{ store.targetIds().size }} marked</span>
+          }
+        </span>
+        <span class="num text-cyan">{{ showTargets() ? '▴' : '▾' }}</span>
+      </button>
+      @if (showTargets()) {
+        <p class="my-3 text-xs text-ink-dim">
+          Mark the substats you're hunting. Matches light up on the echo and the tuning odds update live.
+        </p>
+        <app-substat-picker [selectedIds]="store.targetIds()" (pick)="onTargetPick($event)" />
+        @if (store.targetIds().size) {
+          <button type="button" (click)="store.clearTargets()" class="num text-[0.65rem] text-danger/80 hover:text-danger">
+            CLEAR TARGETS
+          </button>
+        }
+      }
+    </div>
+  </div>
+
+  <!-- ===================== console ===================== -->
+  <aside class="flex flex-col gap-4">
+    <app-xp-feeder />
+    <app-tune-panel />
+
+    <!-- one-click helpers -->
+    <div class="panel clip-panel p-4">
+      <span class="num mb-3 block text-[0.65rem] uppercase tracking-[0.25em] text-ink-faint">Quick actions</span>
+      <div class="flex flex-col gap-2">
+        <button
+          type="button"
+          (click)="store.levelAndTuneToMax()"
+          [disabled]="store.isComplete()"
+          class="btn-primary btn-gold num text-sm uppercase tracking-widest"
+        >
+          ⚡ Level &amp; tune to +{{ store.maxLevel() }}
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            (click)="store.undo()"
+            [disabled]="!store.canUndo()"
+            class="btn-ghost num text-xs uppercase tracking-widest"
+          >↩ Undo</button>
+          <button
+            type="button"
+            (click)="store.reset()"
+            class="btn-ghost num text-xs uppercase tracking-widest"
+          >⟲ Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- spend summary -->
+    <div class="panel clip-panel p-4">
+      <span class="num mb-2 block text-[0.65rem] uppercase tracking-[0.25em] text-ink-faint">Session cost</span>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <div class="num text-[0.6rem] uppercase tracking-widest text-ink-faint">EXP fed</div>
+          <div class="num text-lg text-cyan-bright">{{ fmt(store.expFed()) }}</div>
+        </div>
+        <div>
+          <div class="num text-[0.6rem] uppercase tracking-widest text-ink-faint">Shell spent</div>
+          <div class="num text-lg text-gold">{{ fmt(store.shellSpent()) }}</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</section>
