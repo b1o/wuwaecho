@@ -33,11 +33,13 @@ export interface ValueConstraint {
   readonly min?: number;
 }
 
+/** Echo rarity (star count). Determines max level, EXP curve, and substat slots. */
+export type Rarity = 2 | 3 | 4 | 5;
+
 /** Persisted state of a single echo being crafted in the simulator. */
 export interface EchoState {
-  readonly cost: 1 | 3 | 4;
-  readonly mainStatId: string;
-  readonly level: number;
+  readonly rarity: Rarity;
+  /** Total accumulated Echo EXP fed into this echo. */
   readonly xp: number;
   /** Substats revealed so far, in reveal order. */
   readonly substats: readonly SubstatRoll[];

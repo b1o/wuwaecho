@@ -1,0 +1,76 @@
+import { RollBucket, StatCategory, StatType } from '../core/models';
+
+/**
+ * Official echo substat probabilities.
+ * Source: "Echo Probabilities (Official)" community sheet.
+ * https://docs.google.com/spreadsheets/d/e/2PACX-1vRpu-3t2Sjx0DmBv0lAKFQIHWIw91Gf_uA3gKMQ389ES53X3mpsnO7SzTvEG_J7CJodoJE8ifNWPNoR/pubhtml
+ *
+ * All 13 substat types are equally likely to appear (drawn without replacement
+ * into 5 slots). Each type then rolls a value from its own distribution below.
+ */
+
+/** Weight ladder shared by every non-flat / non-crit percentage stat (percent form). */
+const PCT_WEIGHTS = [6.8, 7.77, 20.39, 24.27, 17.48, 14.56, 5.83, 2.91] as const;
+/** Weight ladder shared by Crit Rate & Crit DMG. */
+const CRIT_WEIGHTS = [23.33, 23.33, 23.33, 8, 8, 8, 3, 3] as const;
+
+/** Zip a list of values with a list of percentage weights into normalized RollBuckets. */
+function buckets(values: readonly number[], weightsPct: readonly number[]): RollBucket[] {
+  if (values.length !== weightsPct.length) {
+    throw new Error('substats.data: values/weights length mismatch');
+  }
+  const total = weightsPct.reduce((a, b) => a + b, 0);
+  return values.map((value, i) => ({ value, weight: weightsPct[i] / total }));
+}
+
+function stat(
+  id: string,
+  label: string,
+  category: StatCategory,
+  percent: boolean,
+  rolls: RollBucket[],
+): StatType {
+  return { id, label, category, percent, rolls };
+}
+
+export const STAT_TYPES: readonly StatType[] = [
+  // ---- Flat stats (own value ladders & weights) ----
+  stat('hp', 'HP', 'flat', false, buckets([320, 360, 390, 430, 470, 510, 540, 580], PCT_WEIGHTS)),
+  stat('atk', 'ATK', 'flat', false, buckets([30, 40, 50, 60], [6.8, 52.43, 37.86, 2.91])),
+  stat('def', 'DEF', 'flat', false, buckets([40, 50, 60, 70], [14.56, 44.66, 32.04, 8.74])),
+
+  // ---- Percentage main-stat mirrors ----
+  stat('hp_pct', 'HP%', 'percent', true, buckets([6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], PCT_WEIGHTS)),
+  stat('atk_pct', 'ATK%', 'percent', true, buckets([6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], PCT_WEIGHTS)),
+  stat('def_pct', 'DEF%', 'percent', true, buckets([8.1, 9.0, 10.0, 10.9, 11.8, 12.8, 13.8, 14.7], PCT_WEIGHTS)),
+
+  // ---- Damage amplification stats ----
+  stat('basic_pct', 'Basic Attack DMG%', 'amplify', true, buckets([6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], PCT_WEIGHTS)),
+  stat('heavy_pct', 'Heavy Attack DMG%', 'amplify', true, buckets([6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], PCT_WEIGHTS)),
+  stat('skill_pct', 'Resonance Skill DMG%', 'amplify', true, buckets([6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], PCT_WEIGHTS)),
+  stat('lib_pct', 'Resonance Liberation DMG%', 'amplify', true, buckets([6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], PCT_WEIGHTS)),
+
+  // ---- Crit stats (own weight ladder) ----
+  stat('crit_rate', 'Crit Rate%', 'crit', true, buckets([6.3, 6.9, 7.5, 8.1, 8.7, 9.3, 9.9, 10.5], CRIT_WEIGHTS)),
+  stat('crit_dmg', 'Crit DMG%', 'crit', true, buckets([12.6, 13.8, 15.0, 16.2, 17.4, 18.6, 19.8, 21.0], CRIT_WEIGHTS)),
+
+  // ---- Utility ----
+  stat('energy', 'Energy Regen%', 'utility', true, buckets([6.8, 7.6, 8.4, 9.2, 10.0, 10.8, 11.6, 12.4], PCT_WEIGHTS)),
+];
+
+export const TOTAL_STAT_TYPES = STAT_TYPES.length; // 13
+/** Max substats a fully-tuned (+25) echo can hold. */
+export const MAX_SUBSTATS = 5;
+
+const BY_ID = new Map(STAT_TYPES.map((s) => [s.id, s]));
+
+export function statById(id: string): StatType {
+  const s = BY_ID.get(id);
+  if (!s) throw new Error(`Unknown stat id: ${id}`);
+  return s;
+}
+
+/** Format a rolled value for display, e.g. 7.9 -> "7.9%", 40 -> "40". */
+export function formatStatValue(stat: StatType, value: number): string {
+  return stat.percent ? `${value.toFixed(1)}%` : `${value}`;
+}
