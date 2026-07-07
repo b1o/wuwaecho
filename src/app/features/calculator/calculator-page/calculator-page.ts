@@ -11,7 +11,6 @@ import { RollThresholdSelect } from '../../../shared/roll-threshold-select/roll-
   selector: 'app-calculator-page',
   imports: [SubstatPicker, ProbabilityReadout, StatBadge, RollThresholdSelect],
   templateUrl: './calculator-page.html',
-  styleUrl: './calculator-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CalculatorPage {

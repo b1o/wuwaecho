@@ -8,7 +8,6 @@ import { formatInt } from '../../../core/format';
   selector: 'app-xp-feeder',
   imports: [],
   templateUrl: './xp-feeder.html',
-  styleUrl: './xp-feeder.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class XpFeeder {

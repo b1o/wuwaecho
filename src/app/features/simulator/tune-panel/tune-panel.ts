@@ -9,7 +9,6 @@ import { formatInt, formatPercent } from '../../../core/format';
   selector: 'app-tune-panel',
   imports: [],
   templateUrl: './tune-panel.html',
-  styleUrl: './tune-panel.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TunePanel {

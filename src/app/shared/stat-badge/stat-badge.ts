@@ -9,9 +9,16 @@ import { formatStatValue, statById } from '../../data/substats.data';
  */
 @Component({
   selector: 'app-stat-badge',
-  imports: [],
-  templateUrl: './stat-badge.html',
-  styleUrl: './stat-badge.css',
+  template: `
+    @if (resolved(); as s) {
+      <span class="inline-flex w-full items-center gap-1">
+        <span class="cat-diamond num truncate text-inherit" [class]="'cat-' + s.category">{{ s.label }}</span>
+        @if (valueText()) {
+          <span class="num ml-auto whitespace-nowrap font-semibold text-gold">{{ valueText() }}</span>
+        }
+      </span>
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatBadge {
