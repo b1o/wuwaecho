@@ -1,0 +1,65 @@
+<section class="grid gap-6 lg:grid-cols-[1fr_22rem]">
+  <!-- ===================== picker ===================== -->
+  <div class="panel clip-panel p-5">
+    <div class="mb-1 flex items-baseline justify-between gap-3">
+      <h1 class="text-xl font-bold tracking-widest text-ink">SUBSTAT CALCULATOR</h1>
+      <span class="num text-xs text-ink-faint">{{ chosen().length }}/{{ maxSubstats }} selected</span>
+    </div>
+    <p class="mb-4 max-w-prose text-sm text-ink-dim">
+      Pick up to {{ maxSubstats }} desired substats. The odds are for a fully-tuned (+25) echo rolling
+      all of them. Toggle <span class="text-cyan">value thresholds</span> to also require minimum rolls.
+    </p>
+
+    <app-substat-picker [selectedIds]="chosenIds()" [locked]="isFull()" (pick)="toggle($event)" />
+  </div>
+
+  <!-- ===================== readout ===================== -->
+  <aside class="flex flex-col gap-4">
+    <app-probability-readout [result]="result()" [showBreakdown]="advanced() && chosen().length > 0" />
+
+    <!-- advanced toggle -->
+    <button
+      type="button"
+      (click)="advanced.set(!advanced())"
+      class="panel clip-notch flex items-center justify-between px-4 py-3 text-left text-xs tracking-widest transition hover:border-edge-bright"
+    >
+      <span class="num uppercase text-ink-dim">Value thresholds</span>
+      <span
+        class="num rounded-full px-2 py-0.5 text-[0.65rem]"
+        [class]="advanced() ? 'bg-cyan/20 text-cyan' : 'bg-edge/40 text-ink-faint'"
+      >{{ advanced() ? 'ON' : 'OFF' }}</span>
+    </button>
+
+    <!-- selected list -->
+    <div class="panel clip-panel p-4">
+      <div class="mb-2 flex items-center justify-between">
+        <span class="num text-[0.65rem] uppercase tracking-[0.25em] text-ink-faint">Selected</span>
+        @if (chosen().length) {
+          <button type="button" (click)="clear()" class="num text-[0.65rem] text-danger/80 hover:text-danger">CLEAR</button>
+        }
+      </div>
+
+      @if (!chosen().length) {
+        <p class="num py-4 text-center text-xs text-ink-faint">No substats selected</p>
+      } @else {
+        <ul class="flex flex-col gap-2">
+          @for (c of chosen(); track c.typeId) {
+            <li class="flex flex-col gap-2 border border-edge/60 bg-panel/60 clip-notch px-3 py-2">
+              <div class="flex items-center gap-2">
+                <app-stat-badge [statId]="c.typeId" class="flex-1 text-xs text-ink" />
+                <button type="button" (click)="remove(c.typeId)" class="text-xs text-ink-faint hover:text-danger">✕</button>
+              </div>
+              @if (advanced()) {
+                <app-roll-threshold-select
+                  [stat]="statById(c.typeId)"
+                  [min]="c.min"
+                  (minChange)="setMin(c.typeId, $event)"
+                />
+              }
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </aside>
+</section>

@@ -107,6 +107,33 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* category colour tokens + leading diamond, shared by every stat display */
+  .cat-crit {
+    --cat-color: var(--color-gold);
+  }
+  .cat-amplify {
+    --cat-color: #ff9d5c;
+  }
+  .cat-percent {
+    --cat-color: var(--color-cyan);
+  }
+  .cat-flat {
+    --cat-color: var(--color-ink-faint);
+  }
+  .cat-utility {
+    --cat-color: #7fb0ff;
+  }
+  .cat-diamond::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 6px;
+    transform: rotate(45deg);
+    vertical-align: middle;
+    background: var(--cat-color, var(--color-ink-faint));
+  }
+
   /* thin animated hairline used under headers */
   .hairline {
     height: 1px;
