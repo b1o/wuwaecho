@@ -6,10 +6,12 @@ import {
   feedShellCost,
   feedToNextMilestone,
   feedXp,
+  isFullyTuned,
   isMaxLevel,
   levelOf,
   maxLevel,
   nextMilestoneLevel,
+  rerollEcho,
   tuneNext,
   unlockedSlots,
   xpForLevel,
@@ -24,6 +26,8 @@ interface Snapshot {
   expFed: number;
   /** Sealed tubes consumed this session, by tube id. */
   tubes: Readonly<Record<string, number>>;
+  /** Transducers consumed on Data-Modify rerolls this session. */
+  transducers: number;
 }
 
 /** Total XP a set of tubes provides. */
@@ -76,8 +80,10 @@ export class EchoStore {
   readonly tubesSpent = computed(() => this.state().tubes);
   /** Premium Tuners consumed — derived: every revealed substat cost one tune. */
   readonly tunersSpent = computed(() => this.echo().substats.length * TUNE_TUNER_COST);
+  /** Transducers consumed on Data-Modify rerolls this session. */
+  readonly transducersSpent = computed(() => this.state().transducers);
   readonly canUndo = computed(() => this.history().length > 0);
-  /** True when fully leveled and every slot tuned — nothing left to do. */
+  /** True when fully leveled and every slot tuned — Data Modify becomes available. */
   readonly isComplete = computed(() => this.isMaxLevel() && !this.canTune());
   /** XP progress toward the next level, 0..1 (1 when maxed). */
   readonly levelProgress = computed(() => {
@@ -113,10 +119,10 @@ export class EchoStore {
     const absorbed = next.xp - cur.echo.xp;
     if (absorbed <= 0) return;
     this.push({
+      ...cur,
       echo: next,
       shellSpent: cur.shellSpent + feedShellCost(absorbed),
       expFed: cur.expFed + absorbed,
-      tubes: cur.tubes,
     });
   }
 
@@ -131,6 +137,7 @@ export class EchoStore {
     const absorbed = next.xp - cur.echo.xp;
     if (absorbed <= 0) return;
     this.push({
+      ...cur,
       echo: next,
       shellSpent: cur.shellSpent + feedShellCost(absorbed),
       expFed: cur.expFed + absorbed,
@@ -154,10 +161,25 @@ export class EchoStore {
     const res = tuneNext(cur.echo);
     this.lastReveal.set(res.revealed);
     this.push({
+      ...cur,
       echo: res.echo,
       shellSpent: cur.shellSpent + res.shellSpent,
-      expFed: cur.expFed,
-      tubes: cur.tubes,
+    });
+  }
+
+  /**
+   * Data-Modify reroll: keep the locked substats, redraw the rest.
+   * No-op unless the echo is fully tuned (throws-safe like {@link tune}).
+   */
+  reroll(lockedIds: ReadonlySet<string>): void {
+    const cur = this.state();
+    if (!isFullyTuned(cur.echo) || lockedIds.size >= cur.echo.substats.length) return;
+    const res = rerollEcho(cur.echo, lockedIds);
+    this.lastReveal.set(null); // several slots change at once — skip the single-reveal animation
+    this.push({
+      ...cur,
+      echo: res.echo,
+      transducers: cur.transducers + res.transducersSpent,
     });
   }
 
@@ -171,12 +193,7 @@ export class EchoStore {
       if (canTune(cur.echo)) {
         const res = tuneNext(cur.echo);
         this.lastReveal.set(res.revealed);
-        cur = {
-          echo: res.echo,
-          shellSpent: cur.shellSpent + res.shellSpent,
-          expFed: cur.expFed,
-          tubes: cur.tubes,
-        };
+        cur = { ...cur, echo: res.echo, shellSpent: cur.shellSpent + res.shellSpent };
         continue;
       }
       // otherwise feed tubes up to the next milestone
@@ -190,6 +207,7 @@ export class EchoStore {
       const absorbed = next.xp - cur.echo.xp;
       if (absorbed <= 0) break;
       cur = {
+        ...cur,
         echo: next,
         shellSpent: cur.shellSpent + feedShellCost(absorbed),
         expFed: cur.expFed + absorbed,
@@ -224,7 +242,7 @@ export class EchoStore {
   // ---- internals ----
 
   private fresh(rarity: Rarity): Snapshot {
-    return { echo: createEcho(rarity), shellSpent: 0, expFed: 0, tubes: {} };
+    return { echo: createEcho(rarity), shellSpent: 0, expFed: 0, tubes: {}, transducers: 0 };
   }
 
   /** Commit a new snapshot, pushing the previous one onto the undo stack. */
@@ -248,8 +266,10 @@ export class EchoStore {
       if (!raw) return null;
       const s = JSON.parse(raw) as Snapshot;
       // The UI is 5★-only; discard sessions persisted before lower rarities were dropped.
-      // Older sessions predate the tube ledger — default it.
-      if (s?.echo && s.echo.rarity === 5) return { ...s, tubes: s.tubes ?? {} };
+      // Older sessions predate the tube/transducer ledgers — default them.
+      if (s?.echo && s.echo.rarity === 5) {
+        return { ...s, tubes: s.tubes ?? {}, transducers: s.transducers ?? 0 };
+      }
     } catch {
       /* ignore malformed */
     }

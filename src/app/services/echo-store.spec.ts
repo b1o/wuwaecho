@@ -98,6 +98,43 @@ describe('EchoStore', () => {
     expect(store.echo().substats).toHaveLength(3);
   });
 
+  it('reroll keeps locks, charges transducers, and is undoable', () => {
+    store.levelAndTuneToMax();
+    const before = store.echo().substats;
+    const locked = new Set(before.slice(0, 3).map((s) => s.typeId));
+    store.reroll(locked);
+    expect(store.transducersSpent()).toBe(2); // 3 locks → 2 transducers
+    const after = store.echo().substats;
+    expect(after.slice(0, 3)).toEqual(before.slice(0, 3));
+    expect(new Set(after.map((s) => s.typeId)).size).toBe(5);
+    store.undo();
+    expect(store.echo().substats).toEqual(before);
+    expect(store.transducersSpent()).toBe(0);
+  });
+
+  it('max-out spends the same deterministic tube ledger as stepping manually', () => {
+    for (let i = 0; i < 5; i++) {
+      store.feedToMilestone();
+      store.tune();
+    }
+    const stepwise = store.tubesSpent();
+    store.reset();
+    store.levelAndTuneToMax();
+    expect(store.tubesSpent()).toEqual(stepwise);
+    // milestones 4,400 / 16,500 / 39,600 / 79,100 / 142,600 with tube carryover
+    expect(store.tubesSpent()).toEqual({ premium: 25, advanced: 7, medium: 2, basic: 4 });
+    expect(store.expFed()).toBe(142_600);
+  });
+
+  it('reroll is a no-op before the echo is fully tuned', () => {
+    store.feedToMilestone();
+    store.tune();
+    const before = store.echo();
+    store.reroll(new Set());
+    expect(store.echo()).toBe(before);
+    expect(store.transducersSpent()).toBe(0);
+  });
+
   it('target toggles are tracked', () => {
     store.toggleTarget('crit_rate');
     store.toggleTarget('crit_dmg');

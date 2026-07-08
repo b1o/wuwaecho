@@ -1,0 +1,31 @@
+<p class="mb-3 mt-0 text-[13px] text-ink-dim">
+  Lock the substats you wish to keep — unlocked ones reroll, type and value.
+</p>
+
+<div class="flex flex-col gap-1.5">
+  @for (row of rows(); track row.roll.typeId) {
+    <ww-stat-row
+      [variant]="row.locked ? 'gold' : 'sub'"
+      [label]="row.stat.label"
+      [value]="row.valueText"
+      [class]="'cat-' + row.stat.category"
+    >
+      <input
+        type="checkbox"
+        [checked]="row.locked"
+        [disabled]="!row.locked && !canLockMore()"
+        (change)="toggle(row.roll.typeId)"
+        [attr.aria-label]="'Keep ' + row.stat.label"
+      />
+    </ww-stat-row>
+  }
+</div>
+
+<div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+  <span class="num text-xs text-ink-dim">
+    Costs
+    <span class="font-bold text-gold">{{ cost() }} Transducer{{ cost() === 1 ? '' : 's' }}</span>
+    · {{ locked().size }}/{{ maxLocks() }} locked
+  </span>
+  <button ww-button size="sm" (click)="modify()">Modify</button>
+</div>

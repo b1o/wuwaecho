@@ -7,6 +7,7 @@ import {
   RARITIES,
   SHELL_PER_EXP,
   TUNE_SHELL_COST,
+  transducerCost,
 } from '../data/economy.config';
 
 /** Create a fresh, level-0, un-tuned echo of the given rarity. */
@@ -107,6 +108,68 @@ export function tuneNext(echo: EchoState, rng: Rng = Math.random): TuneResult {
     echo: { ...echo, substats: [...echo.substats, revealed] },
     revealed,
     shellSpent: TUNE_SHELL_COST,
+  };
+}
+
+/** True when every substat slot is unlocked and tuned — the Data-Modify precondition. */
+export function isFullyTuned(echo: EchoState): boolean {
+  return isMaxLevel(echo) && echo.substats.length >= RARITIES[echo.rarity].substatSlots;
+}
+
+/** Result of a Data-Modify ("Transducer") reroll. */
+export interface RerollResult {
+  echo: EchoState;
+  /** The freshly drawn substats, in slot order. */
+  rerolled: SubstatRoll[];
+  transducersSpent: number;
+}
+
+/**
+ * Data-Modify reroll: locked substats keep their type *and* value in place;
+ * every unlocked slot redraws — new types drawn without replacement against
+ * the locked ones (an unlocked slot may re-draw its old type), new values from
+ * each type's distribution.
+ *
+ * Game rules: only a fully-tuned 5★ echo is eligible, and at least one slot
+ * must stay unlocked. Throws when either precondition fails.
+ */
+export function rerollEcho(
+  echo: EchoState,
+  lockedIds: ReadonlySet<string>,
+  rng: Rng = Math.random,
+): RerollResult {
+  if (echo.rarity !== 5 || !isFullyTuned(echo)) {
+    throw new Error('rerollEcho: only a fully-tuned 5★ echo can be modified');
+  }
+  if (lockedIds.size >= echo.substats.length) {
+    throw new Error('rerollEcho: at least one substat must stay unlocked');
+  }
+  for (const id of lockedIds) {
+    if (!echo.substats.some((s) => s.typeId === id)) {
+      throw new Error(`rerollEcho: locked substat is not on the echo: ${id}`);
+    }
+  }
+  const taken = new Set([...lockedIds]);
+  const rerolled: SubstatRoll[] = [];
+  const substats = echo.substats.map((s) => {
+    if (lockedIds.has(s.typeId)) return s;
+    const pool = STAT_TYPES.filter((t) => !taken.has(t.id));
+    const type =
+      pool[
+        weightedIndex(
+          pool.map(() => 1),
+          rng,
+        )
+      ];
+    taken.add(type.id);
+    const roll: SubstatRoll = { typeId: type.id, value: rollValue(type.rolls, rng) };
+    rerolled.push(roll);
+    return roll;
+  });
+  return {
+    echo: { ...echo, substats },
+    rerolled,
+    transducersSpent: transducerCost(lockedIds.size),
   };
 }
 

@@ -72,6 +72,16 @@ export const TUNE_SHELL_COST = 2_000;
  */
 export const TUNE_TUNER_COST = 10;
 
+/**
+ * Transducers consumed by one Data-Modify reroll, by locked-substat count:
+ * ≤2 locks → 1, 3 locks → 2, 4 locks → 3. (Only fully-tuned 5★ echoes.)
+ */
+export function transducerCost(lockedCount: number): number {
+  if (lockedCount >= 4) return 3;
+  if (lockedCount === 3) return 2;
+  return 1;
+}
+
 /** A substat slot unlocks every this-many levels. */
 export const LEVELS_PER_SUBSTAT = 5;
 

@@ -12,6 +12,7 @@ import {
 } from '../../../data/economy.config';
 import { EchoCard } from '../echo-card/echo-card';
 import { XpFeeder } from '../xp-feeder/xp-feeder';
+import { RerollPanel } from '../reroll-panel/reroll-panel';
 import { SubstatPicker } from '../../../shared/substat-picker/substat-picker';
 import { WwButton } from '../../../ui';
 
@@ -24,7 +25,7 @@ function tubeLabel(xp: number): string {
 
 @Component({
   selector: 'app-simulator-page',
-  imports: [EchoCard, XpFeeder, SubstatPicker, WwButton],
+  imports: [EchoCard, XpFeeder, RerollPanel, SubstatPicker, WwButton],
   templateUrl: './simulator-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -51,14 +52,18 @@ export class SimulatorPage {
   /** The XP cost expressed as sealed tubes, e.g. "2 Premium · 1 Basic". */
   protected readonly tubesToTarget = computed(() => tubeLabel(this.xpToTarget()));
 
-  /** Tubes actually consumed this session ("" when none). */
-  protected readonly sessionTubes = computed(() => {
+  /** Everything consumed this session — tubes, tuners, transducers ("" when nothing). */
+  protected readonly sessionCost = computed(() => {
     const spent = this.store.tubesSpent();
-    return [...SEALED_TUBES]
+    const parts = [...SEALED_TUBES]
       .reverse()
       .filter((t) => spent[t.id])
-      .map((t) => `${spent[t.id]} ${t.short}`)
-      .join(' · ');
+      .map((t) => `${spent[t.id]} ${t.short}`);
+    const tuners = this.store.tunersSpent();
+    if (tuners) parts.push(`${tuners} Tuners`);
+    const transducers = this.store.transducersSpent();
+    if (transducers) parts.push(`${transducers} Transducer${transducers === 1 ? '' : 's'}`);
+    return parts.join(' · ');
   });
 
   /** Probability a specific not-yet-present type is the next reveal (1/(13-n)). */

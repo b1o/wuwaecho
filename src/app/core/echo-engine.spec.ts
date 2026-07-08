@@ -5,6 +5,7 @@ import {
   feedXp,
   levelOf,
   nextMilestoneLevel,
+  rerollEcho,
   tuneNext,
   unlockedSlots,
   xpForLevel,
@@ -108,6 +109,43 @@ describe('Monte Carlo — empirical frequencies match the sheet', () => {
     const rolls = statById('crit_rate').rolls;
     for (const b of rolls) {
       expect((hits.get(b.value) ?? 0) / total).toBeCloseTo(b.weight, 1);
+    }
+  });
+});
+
+describe('rerollEcho (Data Modify)', () => {
+  /** Build a fully-tuned 5★ echo with a seeded rng. */
+  function fullEcho(seed = 1): ReturnType<typeof createEcho> {
+    const rng = mulberry32(seed);
+    let e = feedXp(createEcho(5), xpForLevel(5, 25));
+    while (canTune(e)) e = tuneNext(e, rng).echo;
+    return e;
+  }
+
+  it('rejects echoes that are not fully tuned', () => {
+    expect(() => rerollEcho(createEcho(5), new Set())).toThrow();
+    expect(() => rerollEcho(feedXp(createEcho(5), xpForLevel(5, 25)), new Set())).toThrow();
+  });
+
+  it('rejects locking every slot and locks not on the echo', () => {
+    const e = fullEcho();
+    expect(() => rerollEcho(e, new Set(e.substats.map((s) => s.typeId)))).toThrow();
+    expect(() => rerollEcho(e, new Set(['nonexistent']))).toThrow();
+  });
+
+  it('keeps locked substats in place, redraws the rest distinctly', () => {
+    const e = fullEcho();
+    const locked = new Set(e.substats.slice(0, 2).map((s) => s.typeId));
+    const res = rerollEcho(e, locked, mulberry32(7));
+    expect(res.echo.substats).toHaveLength(5);
+    expect(res.echo.substats[0]).toEqual(e.substats[0]); // type AND value kept
+    expect(res.echo.substats[1]).toEqual(e.substats[1]);
+    expect(new Set(res.echo.substats.map((s) => s.typeId)).size).toBe(5);
+    expect(res.rerolled).toHaveLength(3);
+    expect(res.transducersSpent).toBe(1);
+    for (const roll of res.rerolled) {
+      expect(locked.has(roll.typeId)).toBe(false);
+      expect(statById(roll.typeId).rolls.some((b) => b.value === roll.value)).toBe(true);
     }
   });
 });
