@@ -1,0 +1,97 @@
+<div class="flex flex-col gap-4">
+  <!-- goal summary — single source of truth is the Goal pane -->
+  <div class="pane">
+    <div class="mb-2.5 flex items-center justify-between gap-3">
+      <span class="pane-title">Goal</span>
+      <span class="num text-[11px] text-ink-faint">set in the Goal pane above</span>
+    </div>
+    @if (hasGoal()) {
+      <ul class="m-0 flex list-none flex-wrap gap-1.5 p-0">
+        @for (chip of goalChips(); track chip.id) {
+          <li
+            class="stat-chip chip-on flex items-center gap-1.5 text-xs"
+            [class]="'cat-' + chip.category"
+          >
+            <span class="pip num text-[10px]" aria-hidden="true">✦</span>
+            <span>{{ chip.label }}</span>
+            @if (chip.minText) {
+              <span class="num text-gold">{{ chip.minText }}</span>
+            }
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="num my-0 py-2 text-center text-xs text-ink-faint">
+        Pick at least one goal stat to run automation.
+      </p>
+    }
+  </div>
+
+  <!-- method + estimate -->
+  @if (hasGoal()) {
+    <div class="pane">
+      <div class="mb-3">
+        <ww-segmented [options]="methodOptions" [(value)]="method" />
+      </div>
+      @if (!methodReady()) {
+        <div class="banner-warn">
+          Tune &amp; scrap arrives in the strategy update — pick Full send for now.
+        </div>
+      }
+    </div>
+
+    @if (estimate(); as est) {
+      <app-estimate-readout [estimate]="est" />
+    }
+
+    <!-- start / stop -->
+    @if (runner.running) {
+      <button ww-button class="w-full" (click)="stop()">Stop</button>
+    } @else {
+      <button ww-button class="w-full" [disabled]="!methodReady()" (click)="start()">
+        {{ runner.status() === 'idle' ? 'Run until hit' : 'Run again' }}
+      </button>
+    }
+
+    <!-- progress strip -->
+    @if (runner.status() !== 'idle') {
+      <p class="num m-0 text-center text-xs text-ink-dim" aria-live="polite">
+        {{ fmt(runner.echoesUsed()) }} echoes · {{ fmt(runner.elapsedMs()) }} ms · seed
+        <span class="text-ink-faint">{{ runner.seed() }}</span>
+      </p>
+    }
+
+    <!-- results -->
+    @if (runner.status() === 'done') {
+      <div class="banner-success">✓ Goal hit in {{ fmt(runner.echoesUsed()) }} echoes</div>
+      <div class="pane">
+        <div class="sec mb-2.5"><h3 class="text-[15px]">Winning echo</h3></div>
+        <div class="flex flex-col gap-1.5">
+          @for (slot of winnerSlots(); track slot.index) {
+            <app-substat-slot status="filled" [roll]="slot.roll" />
+          }
+        </div>
+      </div>
+    } @else if (runner.status() === 'capped' || runner.status() === 'stopped') {
+      <div class="banner-warn">
+        @if (runner.status() === 'capped') {
+          Hit the {{ fmt(runner.echoesUsed()) }}-echo cap without a match — partial totals below.
+        } @else {
+          Stopped at {{ fmt(runner.echoesUsed()) }} echoes — partial totals below.
+        }
+      </div>
+    }
+
+    <!-- ledger + stat frequency (live) -->
+    @if (runner.status() !== 'idle') {
+      <div class="pane">
+        <div class="sec mb-2.5"><h3 class="text-[15px]">Spent so far</h3></div>
+        <app-cost-ledger [ledger]="runner.totals()" />
+      </div>
+      <div class="pane">
+        <div class="sec mb-2.5"><h3 class="text-[15px]">Stat frequency</h3></div>
+        <app-stat-frequency [counts]="runner.statCounts()" />
+      </div>
+    }
+  }
+</div>

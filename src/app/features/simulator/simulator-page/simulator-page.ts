@@ -17,7 +17,10 @@ import { XpFeeder } from '../xp-feeder/xp-feeder';
 import { RerollPanel } from '../reroll-panel/reroll-panel';
 import { GoalPicker, MinChange } from '../../../shared/goal-picker/goal-picker';
 import { EstimateReadout } from '../../../shared/estimate-readout/estimate-readout';
-import { WwButton } from '../../../ui';
+import { RunConsole } from '../run-console/run-console';
+import { WwButton, WwSegmented, WwSegOption } from '../../../ui';
+
+type SimMode = 'manual' | 'auto';
 
 /** "2 Premium · 1 Basic" for an XP amount ("" when zero). */
 function tubeLabel(xp: number): string {
@@ -28,7 +31,16 @@ function tubeLabel(xp: number): string {
 
 @Component({
   selector: 'app-simulator-page',
-  imports: [EchoCard, XpFeeder, RerollPanel, GoalPicker, EstimateReadout, WwButton],
+  imports: [
+    EchoCard,
+    XpFeeder,
+    RerollPanel,
+    GoalPicker,
+    EstimateReadout,
+    RunConsole,
+    WwButton,
+    WwSegmented,
+  ],
   templateUrl: './simulator-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -38,6 +50,13 @@ export class SimulatorPage {
   protected readonly fmt = formatInt;
   protected readonly pct = formatPercent;
   protected readonly tunerCost = TUNE_TUNER_COST;
+
+  /** Manual single-echo crafting vs. bulk automation. */
+  protected readonly mode = signal<SimMode>('manual');
+  protected readonly modeOptions: WwSegOption<SimMode>[] = [
+    { label: 'Manual', value: 'manual' },
+    { label: 'Automation', value: 'auto' },
+  ];
 
   /** Whether the goal picker is expanded. */
   protected readonly showTargets = signal(false);
