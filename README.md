@@ -59,6 +59,13 @@ npm test         # ng test  → Vitest unit tests (engine + store)
 npm run build    # production build to dist/
 ```
 
+## Deploy
+
+Pushing to `master` deploys to **GitHub Pages** via `.github/workflows/deploy.yml`: tests run, the
+app builds with `--base-href /<repo>/`, and `index.html` is copied to `404.html` so deep links
+survive Pages' static 404 handling. One-time setup: repo **Settings → Pages → Source: GitHub
+Actions**.
+
 ## Notes
 
 Fan project. Not affiliated with or endorsed by Kuro Games. Probability data from Kuro's official
