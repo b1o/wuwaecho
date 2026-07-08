@@ -2,17 +2,18 @@ import { RollBucket, StatCategory, StatType } from '../core/models';
 
 /**
  * Official echo substat probabilities.
- * Source: "Echo Probabilities (Official)" community sheet.
- * https://docs.google.com/spreadsheets/d/e/2PACX-1vRpu-3t2Sjx0DmBv0lAKFQIHWIw91Gf_uA3gKMQ389ES53X3mpsnO7SzTvEG_J7CJodoJE8ifNWPNoR/pubhtml
+ * Source: Kuro Games probability disclosure (확률 정보).
+ * https://wutheringwaves.kurogames.com/p/language_ko/product_info.html
  *
- * All 13 substat types are equally likely to appear (drawn without replacement
- * into 5 slots). Each type then rolls a value from its own distribution below.
+ * All 13 substat types are equally likely to appear (7.6923% each, drawn without
+ * replacement into 5 slots). Each type then rolls a value from its own
+ * distribution below. Weights are the official 4-decimal percentages.
  */
 
-/** Weight ladder shared by every non-flat / non-crit percentage stat (percent form). */
-const PCT_WEIGHTS = [6.8, 7.77, 20.39, 24.27, 17.48, 14.56, 5.83, 2.91] as const;
+/** Weight ladder shared by every non-crit percentage stat — and flat HP. */
+const PCT_WEIGHTS = [6.7961, 7.767, 20.3883, 24.2718, 17.4757, 14.5631, 5.8252, 2.9126] as const;
 /** Weight ladder shared by Crit Rate & Crit DMG. */
-const CRIT_WEIGHTS = [23.33, 23.33, 23.33, 8, 8, 8, 3, 3] as const;
+const CRIT_WEIGHTS = [23.3333, 23.3333, 23.3333, 8, 8, 8, 3, 3] as const;
 
 /** Zip a list of values with a list of percentage weights into normalized RollBuckets. */
 function buckets(values: readonly number[], weightsPct: readonly number[]): RollBucket[] {
@@ -36,8 +37,8 @@ function stat(
 export const STAT_TYPES: readonly StatType[] = [
   // ---- Flat stats (own value ladders & weights) ----
   stat('hp', 'HP', 'flat', false, buckets([320, 360, 390, 430, 470, 510, 540, 580], PCT_WEIGHTS)),
-  stat('atk', 'ATK', 'flat', false, buckets([30, 40, 50, 60], [6.8, 52.43, 37.86, 2.91])),
-  stat('def', 'DEF', 'flat', false, buckets([40, 50, 60, 70], [14.56, 44.66, 32.04, 8.74])),
+  stat('atk', 'ATK', 'flat', false, buckets([30, 40, 50, 60], [6.7961, 52.4272, 37.8641, 2.9126])),
+  stat('def', 'DEF', 'flat', false, buckets([40, 50, 60, 70], [14.5631, 44.6602, 32.0388, 8.7379])),
 
   // ---- Percentage main-stat mirrors ----
   stat('hp_pct', 'HP%', 'percent', true, buckets([6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], PCT_WEIGHTS)),

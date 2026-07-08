@@ -55,7 +55,7 @@ describe('value distributions', () => {
 describe('valueConstraintProbability', () => {
   it('crit dmg ≥ 18.6% → top 3 buckets (8+3+3)%', () => {
     expect(valueConstraintProbability({ typeId: 'crit_dmg', min: 18.6 })).toBeCloseTo(
-      (8 + 3 + 3) / 99.99,
+      (8 + 3 + 3) / 99.9999,
       6,
     );
   });
@@ -82,7 +82,7 @@ describe('fullEchoProbability', () => {
       { typeId: 'crit_dmg', min: 21.0 },
     ]);
     const expectedType = nCr(11, 3) / 1287;
-    const expectedValue = (3 / 99.99) * (3 / 99.99);
+    const expectedValue = (3 / 99.9999) * (3 / 99.9999);
     expect(r.typeProbability).toBeCloseTo(expectedType, 12);
     expect(r.valueProbability).toBeCloseTo(expectedValue, 10);
     expect(r.probability).toBeCloseTo(expectedType * expectedValue, 12);
