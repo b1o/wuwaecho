@@ -79,6 +79,25 @@ export function fullEchoProbability(
   };
 }
 
+/**
+ * Data-Modify calculator: probability that ONE reroll of a fully-tuned echo
+ * with the given locked substats lands every remaining desired stat.
+ *
+ * Locked substats leave the game entirely — they keep their slot and remove
+ * their type from the redraw pool — so a reroll is exactly a fresh-echo draw
+ * over (13 − L) types into (5 − L) slots. Desired stats that are locked count
+ * as already secured, values included (you locked them because they're right).
+ */
+export function rerollProbability(
+  constraints: readonly ValueConstraint[],
+  lockedIds: ReadonlySet<string>,
+  slots = MAX_SUBSTATS,
+  totalTypes = TOTAL_STAT_TYPES,
+): ProbabilityResult {
+  const missing = constraints.filter((c) => !lockedIds.has(c.typeId));
+  return fullEchoProbability(missing, slots - lockedIds.size, totalTypes - lockedIds.size);
+}
+
 /** Probability that the next tuned substat is one specific not-yet-present type. */
 export function nextSubstatProbability(
   alreadyTuned: number,

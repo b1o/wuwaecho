@@ -392,7 +392,7 @@
     cursor: not-allowed;
   }
 
-  /* ---------- tab pill: nav links ---------- */
+  /* ---------- tab pill: nav links + ww-segmented buttons ---------- */
   .tab {
     min-width: 0;
     padding: 6px 20px;

@@ -7,21 +7,48 @@
     <app-probability-readout
       [result]="result()"
       [showBreakdown]="advanced() && chosen().length > 0"
-    />
+    >
+      @if (mode() === 'reroll' && chosen().length) {
+        <div class="num mt-3 border-t border-line pt-2.5 text-xs text-ink-dim">
+          @if (alreadySecured()) {
+            Everything you want is locked — no Modify needed
+          } @else {
+            {{ modifyCost() }} Transducer{{ modifyCost() === 1 ? '' : 's' }} per Modify · expected ≈
+            <span class="font-bold text-gold">{{ fmt(expectedTransducers()) }}</span> to hit
+          }
+        </div>
+      }
+    </app-probability-readout>
   </div>
 
   <!-- ===================== picker ===================== -->
   <div class="pane p-5 lg:col-start-1 lg:row-start-1 lg:row-span-2">
     <div class="mb-1 flex flex-wrap items-baseline justify-between gap-3">
       <h1 class="text-[22px]">Substat Calculator</h1>
-      <span class="num text-xs text-ink-faint"
-        >{{ chosen().length }}/{{ maxSubstats }} selected</span
-      >
+      <span class="num text-xs text-ink-faint">
+        {{ chosen().length }}/{{ maxSubstats }} selected
+        @if (mode() === 'reroll') {
+          · {{ locked().size }}/{{ maxLocks }} locked
+        }
+      </span>
     </div>
-    <p class="mb-5 max-w-prose text-[13px] text-ink-dim">
-      Pick up to {{ maxSubstats }} desired substats. The odds are for a fully-tuned (+25) echo
-      rolling all of them. Turn on value thresholds to also require minimum rolls.
-    </p>
+
+    <div class="mb-3 mt-2">
+      <ww-segmented [options]="modeOptions" [(value)]="mode" />
+    </div>
+
+    @if (mode() === 'fresh') {
+      <p class="mb-5 max-w-prose text-[13px] text-ink-dim">
+        Pick up to {{ maxSubstats }} desired substats. The odds are for a fully-tuned (+25) echo
+        rolling all of them. Turn on value thresholds to also require minimum rolls.
+      </p>
+    } @else {
+      <p class="mb-5 max-w-prose text-[13px] text-ink-dim">
+        Pick your ideal set, then lock the stats your fully-tuned echo already has (in the Selected
+        list, max {{ maxLocks }}). The odds are for a single Modify rerolling the unlocked slots
+        into everything still missing.
+      </p>
+    }
 
     <app-substat-picker [selectedIds]="chosenIds()" [locked]="isFull()" (pick)="toggle($event)" />
   </div>
@@ -55,14 +82,24 @@
           @for (c of chosen(); track c.typeId) {
             <li class="flex flex-col gap-1.5">
               <ww-stat-row
+                [variant]="mode() === 'reroll' && locked().has(c.typeId) ? 'gold' : 'sub'"
                 [label]="statById(c.typeId).label"
                 [class]="'cat-' + statById(c.typeId).category"
               >
+                @if (mode() === 'reroll') {
+                  <input
+                    type="checkbox"
+                    [checked]="locked().has(c.typeId)"
+                    [disabled]="!locked().has(c.typeId) && !canLockMore()"
+                    (change)="toggleLock(c.typeId)"
+                    [attr.aria-label]="'Already on echo: ' + statById(c.typeId).label"
+                  />
+                }
                 <button ww-icon-button size="sm" (click)="remove(c.typeId)" aria-label="Remove">
                   ✕
                 </button>
               </ww-stat-row>
-              @if (advanced()) {
+              @if (advanced() && !(mode() === 'reroll' && locked().has(c.typeId))) {
                 <app-roll-threshold-select
                   class="block px-1"
                   [stat]="statById(c.typeId)"
@@ -73,6 +110,11 @@
             </li>
           }
         </ul>
+        @if (mode() === 'reroll') {
+          <p class="num mb-0 mt-2.5 text-[11px] text-ink-faint">
+            ✦ Locked stats are kept as-is; their thresholds don't apply.
+          </p>
+        }
       }
     </div>
   </aside>

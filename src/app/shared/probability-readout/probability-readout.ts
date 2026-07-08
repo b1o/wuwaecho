@@ -13,6 +13,8 @@ import { formatOneIn, formatPercent } from '../../core/format';
       </div>
       <div class="num mt-2 text-sm text-ink-dim">≈ 1 in {{ oneIn(result().oneIn) }}</div>
 
+      <ng-content />
+
       @if (showBreakdown()) {
         <div class="mt-4 grid grid-cols-2 gap-2 border-t border-line pt-3">
           <div class="text-left">

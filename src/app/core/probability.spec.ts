@@ -2,6 +2,7 @@ import {
   fullEchoProbability,
   nCr,
   nextSubstatProbability,
+  rerollProbability,
   typeSetProbability,
   valueConstraintProbability,
 } from './probability';
@@ -61,6 +62,41 @@ describe('valueConstraintProbability', () => {
   });
   it('no min → 1', () => {
     expect(valueConstraintProbability({ typeId: 'crit_dmg' })).toBe(1);
+  });
+});
+
+describe('rerollProbability (Data Modify)', () => {
+  it('is a fresh draw over the shrunken pool: 1 lock → 4 slots from 12 types', () => {
+    const r = rerollProbability(
+      [{ typeId: 'crit_rate' }, { typeId: 'crit_dmg' }],
+      new Set(['crit_rate']),
+    );
+    expect(r.probability).toBeCloseTo(4 / 12, 12); // symmetric: r/pool per single stat
+  });
+
+  it('4 locks leave a single-slot draw from 9 types', () => {
+    const goal = ['crit_rate', 'crit_dmg', 'atk_pct', 'energy', 'skill_pct'].map((typeId) => ({
+      typeId,
+    }));
+    const r = rerollProbability(goal, new Set(['crit_dmg', 'atk_pct', 'energy', 'skill_pct']));
+    expect(r.probability).toBeCloseTo(1 / 9, 12);
+  });
+
+  it('everything wanted already locked → certainty', () => {
+    const r = rerollProbability([{ typeId: 'crit_rate' }], new Set(['crit_rate']));
+    expect(r.probability).toBe(1);
+  });
+
+  it('locked stats skip their value thresholds', () => {
+    const r = rerollProbability(
+      [
+        { typeId: 'crit_dmg', min: 21.0 },
+        { typeId: 'crit_rate', min: 10.5 },
+      ],
+      new Set(['crit_dmg']),
+    );
+    // only crit_rate still rolls: type 4/12 × its top-bucket value chance
+    expect(r.probability).toBeCloseTo((4 / 12) * (3 / 99.9999), 10);
   });
 });
 
