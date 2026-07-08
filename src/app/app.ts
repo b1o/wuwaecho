@@ -11,5 +11,6 @@ export class App {
   protected readonly tabs = [
     { path: '/simulator', label: 'Simulator' },
     { path: '/calculator', label: 'Calculator' },
+    { path: '/about', label: 'About' },
   ];
 }

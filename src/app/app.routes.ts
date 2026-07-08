@@ -14,5 +14,10 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/simulator/simulator-page/simulator-page').then((m) => m.SimulatorPage),
   },
+  {
+    path: 'about',
+    title: 'About · Echo Terminal',
+    loadComponent: () => import('./features/about/about-page/about-page').then((m) => m.AboutPage),
+  },
   { path: '**', redirectTo: 'simulator' },
 ];
