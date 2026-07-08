@@ -1,9 +1,12 @@
 import { ValueConstraint } from './models';
-import { CostLedger, scaleLedger } from './cost';
-import { feedShellCost, fullCraftPlan } from './echo-engine';
+import { addLedgers, CostLedger, EMPTY_LEDGER, scaleLedger } from './cost';
+import { createEcho, feedShellCost, feedXp, fullCraftPlan, milestoneFeeds } from './echo-engine';
 import { fullEchoProbability, nCr, valueConstraintProbability } from './probability';
-import { MAX_SUBSTATS, TOTAL_STAT_TYPES } from '../data/substats.data';
-import { TUNE_SHELL_COST, TUNE_TUNER_COST, transducerCost } from '../data/economy.config';
+import { runCrafts } from './bulk-runner';
+import { mulberry32 } from './rng';
+import { Strategy } from './strategy';
+import { MAX_SUBSTATS, STAT_TYPES, TOTAL_STAT_TYPES } from '../data/substats.data';
+import { TUNE_SHELL_COST, TUNE_TUNER_COST, transducerCost, tubesExp } from '../data/economy.config';
 
 /** Expected echoes past which a run is impractical / effectively endless. */
 export const WARN_ECHOES = 2_500;
@@ -22,11 +25,15 @@ export interface Estimate {
   pHit: number;
   /** Expected echoes crafted to the first hit (1 / pHit). */
   expectedEchoes: number;
-  /** Deterministic cost of crafting one full echo (tubes + tuners + shell). */
+  /** Cost of one echo — deterministic for full send, expected per attempt for a strategy. */
   perEcho: CostLedger;
   /** perEcho × expectedEchoes. */
   expected: CostLedger;
   warning: EstimateWarning;
+  /** Expected echoes scrapped mid-craft (Method 2 only). */
+  expectedDiscards?: number;
+  /** How the estimate was derived. */
+  method?: 'analytic' | 'mc';
 }
 
 /**
@@ -165,4 +172,209 @@ export function estimateAdaptiveReroll(
   };
 
   return solve(secured0);
+}
+
+// ---------------------------------------------------------------------------
+// Method 2 — tune & scrap estimates
+// ---------------------------------------------------------------------------
+
+/** Cumulative cost of crafting through each milestone (index m = m feeds + m tunes). */
+function milestoneLedgers(): CostLedger[] {
+  const feeds = milestoneFeeds();
+  const cum: CostLedger[] = [EMPTY_LEDGER];
+  let echo = createEcho();
+  let running = EMPTY_LEDGER;
+  for (const counts of feeds) {
+    const before = echo.xp;
+    echo = feedXp(echo, tubesExp(counts));
+    running = addLedgers(running, {
+      echoes: 0,
+      tubes: counts,
+      tuners: TUNE_TUNER_COST,
+      transducers: 0,
+      shell: feedShellCost(echo.xp - before) + TUNE_SHELL_COST,
+    });
+    cum.push(running);
+  }
+  return cum;
+}
+
+/** The shared pool of every rule as one id-set, or null if the rules disagree. */
+function sharedPool(strategy: Strategy, goalIds: ReadonlySet<string>): Set<string> | null {
+  if (!strategy.length) return null;
+  const sets = strategy.map((r) => (r.pool === 'goal' ? new Set(goalIds) : new Set(r.pool)));
+  const [first, ...rest] = sets;
+  const equal = (a: Set<string>, b: Set<string>) =>
+    a.size === b.size && [...a].every((x) => b.has(x));
+  return rest.every((s) => equal(s, first)) ? first : null;
+}
+
+/** Required pool-hits at each milestone (index 1..4), from the rules. */
+function requirementsByMilestone(strategy: Strategy): (number | undefined)[] {
+  const req: (number | undefined)[] = [];
+  for (const rule of strategy) {
+    req[rule.afterTune] = Math.max(req[rule.afterTune] ?? 0, rule.atLeast);
+  }
+  return req;
+}
+
+interface StrategyTypeAnalysis {
+  /** P(the echo survives every scrap rule to the final goal check). */
+  survival: number;
+  /** P(survives AND every goal type is present) — value thresholds not yet applied. */
+  pHitTypes: number;
+  /** P(scrapped at some milestone) = 1 − survival. */
+  pDiscard: number;
+  /** Expected per-attempt cost ledger (echoes = 1). */
+  eCost: CostLedger;
+}
+
+/**
+ * Exact type-level analysis of a single-shared-pool strategy: walks the 5-draw
+ * hypergeometric process, classifying the 13 types by pool/goal membership, and
+ * folds in the partial cost paid when a milestone rule scraps the echo.
+ */
+function analyzeSinglePool(
+  goal: readonly ValueConstraint[],
+  pool: ReadonlySet<string>,
+  strategy: Strategy,
+): StrategyTypeAnalysis {
+  const goalIds = new Set(goal.map((c) => c.typeId));
+  const goalSize = goalIds.size;
+  const req = requirementsByMilestone(strategy);
+  const cum = milestoneLedgers();
+  const perAttempt = (m: number): CostLedger => ({ ...cum[m], echoes: 1 });
+
+  // Split the 13 types into four disjoint categories.
+  let sizeBoth = 0;
+  let sizePool = 0;
+  let sizeGoal = 0;
+  let sizeNeither = 0;
+  for (const t of STAT_TYPES) {
+    const inP = pool.has(t.id);
+    const inG = goalIds.has(t.id);
+    if (inP && inG) sizeBoth++;
+    else if (inP) sizePool++;
+    else if (inG) sizeGoal++;
+    else sizeNeither++;
+  }
+  const sizes = [sizeBoth, sizePool, sizeGoal, sizeNeither];
+
+  // Forward DP over draws. State key: "dBoth,dPool,dGoal,dNeither" → probability.
+  let states = new Map<string, number>([['0,0,0,0', 1]]);
+  let eCost = EMPTY_LEDGER;
+  let pDiscard = 0;
+
+  for (let k = 1; k <= MAX_SUBSTATS; k++) {
+    const next = new Map<string, number>();
+    for (const [key, prob] of states) {
+      const d = key.split(',').map(Number);
+      const drawn = d[0] + d[1] + d[2] + d[3];
+      const remaining = TOTAL_STAT_TYPES - drawn;
+      for (let cat = 0; cat < 4; cat++) {
+        const left = sizes[cat] - d[cat];
+        if (left <= 0) continue;
+        const nd = [...d];
+        nd[cat]++;
+        const nk = nd.join(',');
+        next.set(nk, (next.get(nk) ?? 0) + (prob * left) / remaining);
+      }
+    }
+
+    const requirement = req[k];
+    if (requirement) {
+      const survivors = new Map<string, number>();
+      for (const [key, prob] of next) {
+        const d = key.split(',').map(Number);
+        const poolHits = d[0] + d[1];
+        if (poolHits >= requirement) survivors.set(key, prob);
+        else {
+          pDiscard += prob;
+          eCost = addLedgers(eCost, scaleLedger(perAttempt(k), prob));
+        }
+      }
+      states = survivors;
+    } else {
+      states = next;
+    }
+  }
+
+  // Whatever survives all rules is a completed echo paying the full cost.
+  let pHitTypes = 0;
+  for (const [key, prob] of states) {
+    const d = key.split(',').map(Number);
+    eCost = addLedgers(eCost, scaleLedger(perAttempt(MAX_SUBSTATS), prob));
+    if (d[0] + d[2] === goalSize) pHitTypes += prob; // all goal types present
+  }
+
+  return { survival: 1 - pDiscard, pHitTypes, pDiscard, eCost };
+}
+
+/** P(an echo survives every scrap rule) for a single-pool strategy — exact. */
+export function strategySurvival(goal: readonly ValueConstraint[], strategy: Strategy): number {
+  const goalIds = new Set(goal.map((c) => c.typeId));
+  const pool = sharedPool(strategy, goalIds);
+  if (!pool) throw new Error('strategySurvival: rules do not share one pool');
+  return analyzeSinglePool(goal, pool, strategy).survival;
+}
+
+function assembleEstimate(
+  pHit: number,
+  eCost: CostLedger,
+  pDiscard: number,
+  method: 'analytic' | 'mc',
+): Estimate {
+  const expectedEchoes = pHit > 0 ? 1 / pHit : Infinity;
+  return {
+    pHit,
+    expectedEchoes,
+    perEcho: eCost,
+    expected: scaleLedger(eCost, expectedEchoes),
+    warning: warningFor(expectedEchoes),
+    expectedDiscards: pDiscard * expectedEchoes,
+    method,
+  };
+}
+
+/** Seeded Monte-Carlo strategy estimate — the fallback for mixed-pool rules. */
+function monteCarloStrategy(
+  goal: readonly ValueConstraint[],
+  strategy: Strategy,
+  trials = 10_000,
+  seed = 0x5c2a,
+): Estimate {
+  const gen = runCrafts(goal, strategy, mulberry32(seed));
+  let hits = 0;
+  let discards = 0;
+  let total = EMPTY_LEDGER;
+  for (let i = 0; i < trials; i++) {
+    const r = gen.next().value!;
+    total = addLedgers(total, r.ledger);
+    if (r.hit) hits++;
+    else if (r.echo.substats.length < MAX_SUBSTATS) discards++; // scrapped before completion
+  }
+  const pHit = hits / trials;
+  const eCost = scaleLedger(total, 1 / trials);
+  return assembleEstimate(pHit, eCost, discards / trials, 'mc');
+}
+
+/**
+ * Cost estimate for a tune & scrap {@link Strategy}. Exact when every rule shares
+ * one pool (a hypergeometric DP over the 5-draw process); otherwise a seeded
+ * 10k-trial Monte-Carlo through {@link runCrafts}. Empty strategy → full send.
+ */
+export function estimateStrategy(goal: readonly ValueConstraint[], strategy: Strategy): Estimate {
+  if (!strategy.length) return { ...estimateFullSend(goal), method: 'analytic' };
+  const goalIds = new Set(goal.map((c) => c.typeId));
+  const pool = sharedPool(strategy, goalIds);
+  if (!pool) return monteCarloStrategy(goal, strategy);
+
+  const analysis = analyzeSinglePool(goal, pool, strategy);
+  const valueProb = goal.reduce((p, c) => p * valueConstraintProbability(c), 1);
+  return assembleEstimate(
+    analysis.pHitTypes * valueProb,
+    analysis.eCost,
+    analysis.pDiscard,
+    'analytic',
+  );
 }

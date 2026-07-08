@@ -1,5 +1,6 @@
 import { matchesGoal, runCrafts } from './bulk-runner';
 import { fullSendPerEcho } from './estimate';
+import { STRATEGY_PRESETS } from './strategy';
 import { mulberry32 } from './rng';
 import { ValueConstraint } from './models';
 
@@ -46,5 +47,32 @@ describe('runCrafts — full send', () => {
 
   it('throws fast on an unknown goal stat id', () => {
     expect(() => runCrafts([{ typeId: 'nope' }], [], mulberry32(1)).next()).toThrow();
+  });
+});
+
+describe('runCrafts — tune & scrap', () => {
+  const goal: ValueConstraint[] = [{ typeId: 'crit_rate' }, { typeId: 'crit_dmg' }];
+  const strict = STRATEGY_PRESETS.find((p) => p.id === 'strict')!.build(
+    new Set(goal.map((c) => c.typeId)),
+  );
+
+  it('scraps echoes early with partial ledgers, yet eventually hits', () => {
+    const gen = runCrafts(goal, strict, mulberry32(11));
+    const per = fullSendPerEcho();
+    let discards = 0;
+    let hit = false;
+    for (let i = 0; i < 3_000 && !hit; i++) {
+      const r = gen.next().value!;
+      if (r.hit) {
+        hit = true;
+        expect(r.echo.substats).toHaveLength(5); // a hit is always a completed echo
+      } else if (r.echo.substats.length < 5) {
+        discards++;
+        expect(r.ledger.tuners).toBeLessThan(per.tuners); // paid for fewer tunes
+        expect(r.ledger.shell).toBeLessThan(per.shell);
+      }
+    }
+    expect(discards).toBeGreaterThan(0);
+    expect(hit).toBe(true);
   });
 });

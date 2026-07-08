@@ -2,12 +2,14 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { GoalStore } from '../../../services/goal-store';
 import { SimRunner } from '../../../services/sim-runner';
 import { formatInt } from '../../../core/format';
-import { estimateFullSend } from '../../../core/estimate';
+import { estimateStrategy } from '../../../core/estimate';
 import { SubstatRoll } from '../../../core/models';
+import { Strategy } from '../../../core/strategy';
 import { formatStatValue, statById } from '../../../data/substats.data';
 import { EstimateReadout } from '../../../shared/estimate-readout/estimate-readout';
 import { CostLedgerComponent } from '../../../shared/cost-ledger/cost-ledger';
 import { StatFrequency } from '../../../shared/stat-frequency/stat-frequency';
+import { StrategyBuilder } from '../strategy-builder/strategy-builder';
 import { SubstatSlot } from '../substat-slot/substat-slot';
 import { WwButton, WwSegmented, WwSegOption } from '../../../ui';
 
@@ -37,6 +39,7 @@ interface WinnerSlot {
     EstimateReadout,
     CostLedgerComponent,
     StatFrequency,
+    StrategyBuilder,
     SubstatSlot,
     WwButton,
     WwSegmented,
@@ -55,12 +58,18 @@ export class RunConsole {
     { label: 'Tune & scrap', value: 'scrap' },
   ];
 
+  /** Strategy emitted by the builder (used only when method = scrap). */
+  protected readonly strategy = signal<Strategy>([]);
+
   protected readonly hasGoal = computed(() => this.goalStore.size() > 0);
-  /** Tune & scrap lands in the next phase; block it (and its run) for now. */
-  protected readonly methodReady = computed(() => this.method() === 'full');
+
+  /** Effective strategy for the active method: full send is the empty strategy. */
+  protected readonly activeStrategy = computed<Strategy>(() =>
+    this.method() === 'scrap' ? this.strategy() : [],
+  );
 
   protected readonly estimate = computed(() =>
-    this.hasGoal() ? estimateFullSend(this.goalStore.goal()) : null,
+    this.hasGoal() ? estimateStrategy(this.goalStore.goal(), this.activeStrategy()) : null,
   );
 
   protected readonly goalChips = computed<GoalChip[]>(() =>
@@ -82,8 +91,8 @@ export class RunConsole {
   });
 
   protected start(): void {
-    if (!this.hasGoal() || !this.methodReady() || this.runner.running) return;
-    void this.runner.start(this.goalStore.goal(), []);
+    if (!this.hasGoal() || this.runner.running) return;
+    void this.runner.start(this.goalStore.goal(), this.activeStrategy());
   }
 
   protected stop(): void {

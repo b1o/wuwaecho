@@ -27,28 +27,33 @@
     }
   </div>
 
-  <!-- method + estimate -->
+  <!-- method + strategy + estimate -->
   @if (hasGoal()) {
     <div class="pane">
-      <div class="mb-3">
-        <ww-segmented [options]="methodOptions" [(value)]="method" />
-      </div>
-      @if (!methodReady()) {
-        <div class="banner-warn">
-          Tune &amp; scrap arrives in the strategy update — pick Full send for now.
-        </div>
-      }
+      <ww-segmented [options]="methodOptions" [(value)]="method" />
     </div>
+
+    @if (method() === 'scrap') {
+      <app-strategy-builder [goalIds]="goalStore.ids()" (strategyChange)="strategy.set($event)" />
+    }
 
     @if (estimate(); as est) {
       <app-estimate-readout [estimate]="est" />
+      @if (est.expectedDiscards) {
+        <p class="num m-0 text-center text-xs text-ink-dim">
+          ≈ <span class="font-bold text-gold">{{ fmt(est.expectedDiscards) }}</span> echoes scrapped
+          @if (est.method === 'mc') {
+            <span class="text-ink-faint">· estimated</span>
+          }
+        </p>
+      }
     }
 
     <!-- start / stop -->
     @if (runner.running) {
       <button ww-button class="w-full" (click)="stop()">Stop</button>
     } @else {
-      <button ww-button class="w-full" [disabled]="!methodReady()" (click)="start()">
+      <button ww-button class="w-full" (click)="start()">
         {{ runner.status() === 'idle' ? 'Run until hit' : 'Run again' }}
       </button>
     }

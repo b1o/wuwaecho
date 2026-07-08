@@ -1,0 +1,81 @@
+<div class="pane flex flex-col gap-3">
+  <div class="pane-title">Strategy</div>
+  <ww-segmented [options]="presetOptions" [(value)]="preset" />
+
+  @if (preset() !== 'custom') {
+    <p class="my-0 text-[13px] text-ink-dim">{{ presetDescription() }}</p>
+  } @else {
+    <p class="my-0 text-[13px] text-ink-dim">
+      Scrap the echo when a tune milestone falls short. No rule after tune 5 — that's the goal
+      check.
+    </p>
+
+    <ul class="m-0 flex list-none flex-col gap-2 p-0">
+      @for (rule of ruleViews(); track rule.index) {
+        <li class="rounded-md bg-glass p-2.5">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="text-ink-dim">After tune</span>
+            <select
+              class="num"
+              [value]="rule.afterTune"
+              (change)="setAfterTune(rule.index, +$any($event.target).value)"
+            >
+              @for (t of tuneOptions; track t) {
+                <option [value]="t">{{ t }}</option>
+              }
+            </select>
+            <span class="text-ink-dim">need ≥</span>
+            <input
+              type="number"
+              class="num w-14"
+              min="1"
+              [max]="rule.afterTune"
+              [value]="rule.atLeast"
+              (change)="setAtLeast(rule.index, +$any($event.target).value)"
+            />
+            <span class="text-ink-dim">of</span>
+            <select
+              class="num"
+              [value]="rule.poolMode"
+              (change)="setPoolMode(rule.index, $any($event.target).value)"
+            >
+              <option value="goal">Goal stats</option>
+              <option value="custom">Custom…</option>
+            </select>
+            @if (rule.poolMode === 'custom') {
+              <button ww-button variant="ghost" size="sm" (click)="toggleEditPool(rule.index)">
+                {{ rule.poolSize }} picked
+              </button>
+            }
+            <button
+              ww-icon-button
+              size="sm"
+              class="ml-auto"
+              (click)="removeRule(rule.index)"
+              aria-label="Remove rule"
+            >
+              ✕
+            </button>
+          </div>
+
+          @if (rule.poolMode === 'custom' && rule.editingPool) {
+            <div class="mt-2.5">
+              <app-substat-picker
+                [selectedIds]="rule.poolIds"
+                (pick)="toggleRulePool(rule.index, $event)"
+              />
+            </div>
+          }
+
+          @if (rule.error) {
+            <p class="my-1 text-[11px] font-semibold text-ember">{{ rule.error }}</p>
+          }
+        </li>
+      }
+    </ul>
+
+    <button ww-button variant="ghost" size="sm" class="self-start" (click)="addRule()">
+      + Add rule
+    </button>
+  }
+</div>

@@ -1,14 +1,22 @@
 import {
   estimateAdaptiveReroll,
   estimateFullSend,
+  estimateStrategy,
   EXTREME_ECHOES,
   fullSendPerEcho,
+  strategySurvival,
   WARN_ECHOES,
   warningFor,
 } from './estimate';
 import { canTune, createEcho, rerollEcho, tuneNext, feedXp, xpForLevel } from './echo-engine';
+import { runCrafts } from './bulk-runner';
+import { STRATEGY_PRESETS, Strategy } from './strategy';
+import { nCr } from './probability';
 import { mulberry32 } from './rng';
 import { ValueConstraint } from './models';
+
+const strictFor = (goal: ValueConstraint[]): Strategy =>
+  STRATEGY_PRESETS.find((p) => p.id === 'strict')!.build(new Set(goal.map((c) => c.typeId)));
 
 describe('fullSendPerEcho', () => {
   it('spends the pinned deterministic tube ledger for a 5★ max-out', () => {
@@ -71,6 +79,55 @@ describe('estimateAdaptiveReroll', () => {
     const mc = monteCarloAdaptive(goalIds, new Set(), mulberry32(2024), 100_000);
     expect(mc).toBeCloseTo(analytic, 0); // within ~2% (tolerance loosened for MC noise)
     expect(Math.abs(mc - analytic) / analytic).toBeLessThan(0.02);
+  });
+});
+
+describe('strategySurvival', () => {
+  it('crit-hardcore survives iff a crit lands in the first two tunes', () => {
+    const strategy = STRATEGY_PRESETS.find((p) => p.id === 'crit-hardcore')!.build(new Set());
+    const goal: ValueConstraint[] = [{ typeId: 'atk_pct' }]; // survival is goal-independent here
+    // 1 − C(11,2)/C(13,2) = 23/78
+    expect(strategySurvival(goal, strategy)).toBeCloseTo(1 - nCr(11, 2) / nCr(13, 2), 12);
+  });
+});
+
+describe('estimateStrategy', () => {
+  it('strict on a 2-crit goal expects the first two tunes to be crits (1/78)', () => {
+    const goal: ValueConstraint[] = [{ typeId: 'crit_rate' }, { typeId: 'crit_dmg' }];
+    const est = estimateStrategy(goal, strictFor(goal));
+    expect(est.method).toBe('analytic');
+    expect(est.pHit).toBeCloseTo(1 / 78, 12);
+    expect(est.expectedEchoes).toBeCloseTo(78, 9);
+  });
+
+  it('spends far less per attempt than full send but discards most echoes', () => {
+    const goal: ValueConstraint[] = [{ typeId: 'crit_rate' }, { typeId: 'crit_dmg' }];
+    const est = estimateStrategy(goal, strictFor(goal));
+    const full = fullSendPerEcho();
+    expect(est.perEcho.tuners).toBeLessThan(full.tuners); // early scraps ⇒ few tunes
+    expect(est.perEcho.shell).toBeLessThan(full.shell);
+    expect(est.expectedDiscards).toBeGreaterThan(0);
+  });
+
+  it('analytic matches a seeded Monte-Carlo run for a single-pool config', () => {
+    const goal: ValueConstraint[] = [{ typeId: 'crit_rate' }, { typeId: 'crit_dmg' }];
+    const strategy = strictFor(goal);
+    const analytic = estimateStrategy(goal, strategy);
+
+    const gen = runCrafts(goal, strategy, mulberry32(777));
+    let hits = 0;
+    const trials = 40_000;
+    for (let i = 0; i < trials; i++) if (gen.next().value!.hit) hits++;
+    const mcPHit = hits / trials;
+    expect(Math.abs(mcPHit - analytic.pHit) / analytic.pHit).toBeLessThan(0.15);
+  });
+
+  it('empty strategy is exactly full send', () => {
+    const goal: ValueConstraint[] = [{ typeId: 'crit_rate' }];
+    expect(estimateStrategy(goal, []).expectedEchoes).toBeCloseTo(
+      estimateFullSend(goal).expectedEchoes,
+      9,
+    );
   });
 });
 
