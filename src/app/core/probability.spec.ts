@@ -2,6 +2,7 @@ import {
   fullEchoProbability,
   nCr,
   nextSubstatProbability,
+  rerollHitDistribution,
   rerollProbability,
   typeSetProbability,
   valueConstraintProbability,
@@ -97,6 +98,42 @@ describe('rerollProbability (Data Modify)', () => {
     );
     // only crit_rate still rolls: type 4/12 × its top-bucket value chance
     expect(r.probability).toBeCloseTo((4 / 12) * (3 / 99.9999), 10);
+  });
+});
+
+describe('rerollHitDistribution', () => {
+  it('is hypergeometric without thresholds (0 locks, 2 wanted)', () => {
+    const exact = rerollHitDistribution(
+      [{ typeId: 'crit_rate' }, { typeId: 'crit_dmg' }],
+      new Set(),
+    );
+    // exactly j = C(2,j)·C(11,5−j)/C(13,5)
+    expect(exact[0]).toBeCloseTo(nCr(11, 5) / 1287, 12);
+    expect(exact[1]).toBeCloseTo((2 * nCr(11, 4)) / 1287, 12);
+    expect(exact[2]).toBeCloseTo(nCr(11, 3) / 1287, 12);
+    expect(exact.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 12);
+  });
+
+  it('matches the 2-locks / 3-wanted worked example', () => {
+    const wanted = ['atk_pct', 'energy', 'skill_pct'].map((typeId) => ({ typeId }));
+    const exact = rerollHitDistribution(wanted, new Set(['crit_rate', 'crit_dmg']));
+    // pool 11, draw 3: exactly j = C(3,j)·C(8,3−j)/C(11,3)
+    expect(exact[3]).toBeCloseTo(1 / 165, 12);
+    expect(exact[2]).toBeCloseTo(24 / 165, 12);
+    expect(1 - exact[0]).toBeCloseTo(109 / 165, 12); // at least 1
+  });
+
+  it('thresholds scale each drawn stat independently', () => {
+    const exact = rerollHitDistribution([{ typeId: 'crit_dmg', min: 21.0 }], new Set());
+    // one wanted with a top-roll requirement: P(hit) = draw/pool × q
+    expect(exact[1]).toBeCloseTo((5 / 13) * (3 / 99.9999), 10);
+  });
+
+  it('the all-wanted tail equals rerollProbability', () => {
+    const wanted = [{ typeId: 'crit_rate' }, { typeId: 'crit_dmg', min: 18.6 }];
+    const locked = new Set(['hp_pct']);
+    const exact = rerollHitDistribution(wanted, locked);
+    expect(exact[2]).toBeCloseTo(rerollProbability(wanted, locked).probability, 12);
   });
 });
 

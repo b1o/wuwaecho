@@ -1,9 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { StatType, ValueConstraint } from '../../../core/models';
-import { fullEchoProbability, rerollProbability } from '../../../core/probability';
+import {
+  fullEchoProbability,
+  rerollHitDistribution,
+  rerollProbability,
+} from '../../../core/probability';
 import { MAX_SUBSTATS, statById } from '../../../data/substats.data';
 import { transducerCost } from '../../../data/economy.config';
-import { formatInt } from '../../../core/format';
+import { formatInt, formatPercent } from '../../../core/format';
 import { SubstatPicker } from '../../../shared/substat-picker/substat-picker';
 import { ProbabilityReadout } from '../../../shared/probability-readout/probability-readout';
 import { RollThresholdSelect } from '../../../shared/roll-threshold-select/roll-threshold-select';
@@ -33,6 +37,7 @@ export class CalculatorPage {
   protected readonly maxLocks = MAX_LOCKS;
   protected readonly statById = statById;
   protected readonly fmt = formatInt;
+  protected readonly pct = formatPercent;
 
   /** Fresh craft odds, or Data-Modify (Transducer reroll) odds. */
   protected readonly mode = signal<CalcMode>('fresh');
@@ -76,6 +81,28 @@ export class CalculatorPage {
   });
 
   protected readonly modifyCost = computed(() => transducerCost(this.locked().size));
+
+  /** "At least k of W wanted land" rows — the realistic incremental view. */
+  protected readonly hitBreakdown = computed(() => {
+    if (this.mode() !== 'reroll' || this.overCommitted()) return [];
+    const wanted = this.chosen().length;
+    if (wanted < 2) return []; // headline already answers W ≤ 1
+    const constraints = this.advanced()
+      ? this.chosen()
+      : this.chosen().map((c) => ({ typeId: c.typeId }));
+    const exact = rerollHitDistribution(constraints, this.locked());
+    const rows: { k: number; label: string; p: number }[] = [];
+    let cumulative = 0;
+    for (let k = wanted; k >= 1; k--) {
+      cumulative += exact[k];
+      rows.unshift({
+        k,
+        label: k === wanted ? `All ${wanted}` : `At least ${k} of ${wanted}`,
+        p: cumulative,
+      });
+    }
+    return rows;
+  });
 
   /** Expected Transducers until one Modify hits, at this lock setup. */
   protected readonly expectedTransducers = computed(() => {

@@ -98,6 +98,54 @@ export function rerollProbability(
   return fullEchoProbability(missing, slots - lockedIds.size, totalTypes - lockedIds.size);
 }
 
+/**
+ * Data-Modify breakdown: distribution of HOW MANY of the wanted stats one
+ * reroll lands. Returns `exact` where `exact[j]` = P(exactly j wanted stats
+ * hit), j = 0..W — the caller can cumulate for "at least k" readouts.
+ *
+ * The reroll draws a uniform (5−L)-subset of the (13−L) pool, so the drawn
+ * count is hypergeometric; each drawn wanted stat then independently passes
+ * its value threshold (subsets × Poisson-binomial, exact for W ≤ 5).
+ */
+export function rerollHitDistribution(
+  constraints: readonly ValueConstraint[],
+  lockedIds: ReadonlySet<string>,
+  slots = MAX_SUBSTATS,
+  totalTypes = TOTAL_STAT_TYPES,
+): number[] {
+  const missing = constraints.filter((c) => !lockedIds.has(c.typeId));
+  const wanted = missing.length;
+  const draw = slots - lockedIds.size;
+  const pool = totalTypes - lockedIds.size;
+  const exact = new Array<number>(wanted + 1).fill(0);
+  if (draw <= 0 || pool < draw) {
+    exact[0] = 1;
+    return exact;
+  }
+  const pass = missing.map(valueConstraintProbability);
+  const denom = nCr(pool, draw);
+  for (let mask = 0; mask < 1 << wanted; mask++) {
+    const members: number[] = [];
+    for (let i = 0; i < wanted; i++) if (mask & (1 << i)) members.push(i);
+    if (members.length > draw) continue;
+    // P(the drawn wanted stats are exactly this subset)
+    const pDrawn = nCr(pool - wanted, draw - members.length) / denom;
+    if (pDrawn === 0) continue;
+    // Poisson-binomial: how many of the drawn members pass their threshold.
+    let dist = [1];
+    for (const i of members) {
+      const next = new Array<number>(dist.length + 1).fill(0);
+      for (let j = 0; j < dist.length; j++) {
+        next[j] += dist[j] * (1 - pass[i]);
+        next[j + 1] += dist[j] * pass[i];
+      }
+      dist = next;
+    }
+    for (let j = 0; j < dist.length; j++) exact[j] += pDrawn * dist[j];
+  }
+  return exact;
+}
+
 /** Probability that the next tuned substat is one specific not-yet-present type. */
 export function nextSubstatProbability(
   alreadyTuned: number,
