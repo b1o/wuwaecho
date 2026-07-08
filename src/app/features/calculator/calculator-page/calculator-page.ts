@@ -41,22 +41,29 @@ export class CalculatorPage {
     { label: 'Data Modify', value: 'reroll' },
   ];
 
-  /** Chosen stats (ordered), each optionally carrying a min-value threshold. */
+  /**
+   * The stats the roll must land, each optionally carrying a min-value
+   * threshold. Fresh mode: the whole desired set. Reroll mode: what the
+   * open (unlocked) slots must become — disjoint from {@link locked}.
+   */
   protected readonly chosen = signal<ValueConstraint[]>([]);
   /** Whether the value-threshold controls are shown. */
   protected readonly advanced = signal(false);
-  /** Reroll mode: desired stats the echo already has (kept by locking). */
-  private readonly lockedIds = signal<ReadonlySet<string>>(new Set());
+  /** Reroll mode: the substats the echo keeps. They only shrink the pool and set the cost. */
+  protected readonly locked = signal<ReadonlySet<string>>(new Set());
 
   protected readonly chosenIds = computed(() => new Set(this.chosen().map((c) => c.typeId)));
-  protected readonly isFull = computed(() => this.chosen().length >= MAX_SUBSTATS);
 
-  /** Locks pruned to still-chosen stats. */
-  protected readonly locked = computed<ReadonlySet<string>>(() => {
-    const chosen = this.chosenIds();
-    return new Set([...this.lockedIds()].filter((id) => chosen.has(id)));
-  });
-  protected readonly canLockMore = computed(() => this.locked().size < MAX_LOCKS);
+  /** Slots the roll actually fills: all 5 fresh, 5 − locks on a reroll. */
+  protected readonly openSlots = computed(() =>
+    this.mode() === 'reroll' ? MAX_SUBSTATS - this.locked().size : MAX_SUBSTATS,
+  );
+  protected readonly isFull = computed(() => this.chosen().length >= this.openSlots());
+  protected readonly locksFull = computed(() => this.locked().size >= MAX_LOCKS);
+  /** Locking after picking can leave more wants than open slots — flag it. */
+  protected readonly overCommitted = computed(
+    () => this.mode() === 'reroll' && this.chosen().length > this.openSlots(),
+  );
 
   protected readonly result = computed(() => {
     // Drop value constraints unless the advanced toggle is on.
@@ -68,36 +75,38 @@ export class CalculatorPage {
       : fullEchoProbability(constraints);
   });
 
-  /** Everything wanted is already locked — no Modify needed. */
-  protected readonly alreadySecured = computed(
-    () =>
-      this.mode() === 'reroll' &&
-      this.chosen().length > 0 &&
-      this.locked().size >= this.chosen().length,
-  );
-
   protected readonly modifyCost = computed(() => transducerCost(this.locked().size));
 
-  /** Expected Transducers until one Modify hits, at this fixed lock setup. */
+  /** Expected Transducers until one Modify hits, at this lock setup. */
   protected readonly expectedTransducers = computed(() => {
     const p = this.result().probability;
     return p > 0 ? Math.ceil(this.modifyCost() / p) : Infinity;
   });
 
+  /** Wanted picker: toggle a stat the roll must land (stealing it from the locks). */
   protected toggle(stat: StatType): void {
     const list = this.chosen();
     if (list.some((c) => c.typeId === stat.id)) {
       this.chosen.set(list.filter((c) => c.typeId !== stat.id));
-    } else if (list.length < MAX_SUBSTATS) {
-      this.chosen.set([...list, { typeId: stat.id }]);
+      return;
     }
+    let open = this.openSlots();
+    if (this.mode() === 'reroll' && this.locked().has(stat.id)) {
+      this.unlock(stat.id);
+      open += 1;
+    }
+    if (list.length < open) this.chosen.set([...list, { typeId: stat.id }]);
   }
 
-  protected toggleLock(id: string): void {
-    const next = new Set(this.locked());
-    if (next.has(id)) next.delete(id);
-    else if (next.size < MAX_LOCKS) next.add(id);
-    this.lockedIds.set(next);
+  /** Lock picker: toggle a substat the echo keeps (stealing it from the wants). */
+  protected toggleLock(stat: StatType): void {
+    if (this.locked().has(stat.id)) {
+      this.unlock(stat.id);
+      return;
+    }
+    if (this.locked().size >= MAX_LOCKS) return;
+    this.chosen.set(this.chosen().filter((c) => c.typeId !== stat.id));
+    this.locked.set(new Set([...this.locked(), stat.id]));
   }
 
   protected remove(id: string): void {
@@ -106,12 +115,18 @@ export class CalculatorPage {
 
   protected clear(): void {
     this.chosen.set([]);
-    this.lockedIds.set(new Set());
+    this.locked.set(new Set());
   }
 
   protected setMin(id: string, min: number | null): void {
     this.chosen.set(
       this.chosen().map((c) => (c.typeId === id ? { typeId: id, min: min ?? undefined } : c)),
     );
+  }
+
+  private unlock(id: string): void {
+    const next = new Set(this.locked());
+    next.delete(id);
+    this.locked.set(next);
   }
 }
