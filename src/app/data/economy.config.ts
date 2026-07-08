@@ -66,6 +66,12 @@ export const SHELL_PER_EXP = 0.1;
 /** Flat Shell Credit cost each time a substat is tuned (revealed) at a +5 milestone. */
 export const TUNE_SHELL_COST = 2_000;
 
+/**
+ * Premium Tuners consumed per tune on a 5★ echo (a full 5-substat echo costs 50).
+ * Lower tuner tiers synthesize upward 5:1 (5 Medium → 1 Advanced → ×5 → 1 Premium).
+ */
+export const TUNE_TUNER_COST = 10;
+
 /** A substat slot unlocks every this-many levels. */
 export const LEVELS_PER_SUBSTAT = 5;
 

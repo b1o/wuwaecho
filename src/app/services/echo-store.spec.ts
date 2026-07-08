@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { EchoStore } from './echo-store';
-import { RARITIES, TUNE_SHELL_COST } from '../data/economy.config';
+import { RARITIES, TUNE_SHELL_COST, TUNE_TUNER_COST } from '../data/economy.config';
 
 describe('EchoStore', () => {
   let store: EchoStore;
@@ -48,6 +48,14 @@ describe('EchoStore', () => {
     expect(store.echo().substats).toHaveLength(1);
     expect(store.shellSpent()).toBe(before + TUNE_SHELL_COST);
     expect(store.lastReveal()).not.toBeNull();
+  });
+
+  it('tracks Premium Tuners per tune (and undo rolls them back)', () => {
+    store.feedToMilestone();
+    store.tune();
+    expect(store.tunersSpent()).toBe(TUNE_TUNER_COST);
+    store.undo();
+    expect(store.tunersSpent()).toBe(0);
   });
 
   it('levelAndTuneToMax fully completes a 5★ echo with 5 distinct substats', () => {

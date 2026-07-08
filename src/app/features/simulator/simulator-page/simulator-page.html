@@ -16,7 +16,7 @@
     } @else {
       @if (store.canTune()) {
         <p class="num mb-2.5 mt-0 text-center text-xs text-ink-dim">
-          {{ pct(perStatChance()) }} per remaining stat
+          Costs {{ tunerCost }} Tuners · {{ pct(perStatChance()) }} per remaining stat
           @if (targetsRemaining().length) {
             · <span class="font-bold text-gold">{{ pct(chanceHitTarget()) }} to hit a target</span>
           }
@@ -43,10 +43,21 @@
       </div>
     }
     <p class="num mb-0 mt-3 text-center text-[11px] text-ink-faint">
-      @if (sessionTubes()) {
-        Session cost: <span class="text-gold">{{ sessionTubes() }}</span>
+      @if (sessionTubes() || store.tunersSpent()) {
+        Session cost:
+        <span class="text-gold">
+          @if (sessionTubes()) {
+            {{ sessionTubes() }}
+          }
+          @if (sessionTubes() && store.tunersSpent()) {
+            ·
+          }
+          @if (store.tunersSpent()) {
+            {{ store.tunersSpent() }} Tuners
+          }
+        </span>
       } @else {
-        No tubes spent this session
+        Nothing spent this session
       }
     </p>
   </div>

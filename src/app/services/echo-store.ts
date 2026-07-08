@@ -15,7 +15,7 @@ import {
   xpForLevel,
   xpToNextLevel,
 } from '../core/echo-engine';
-import { RARITIES, SEALED_TUBES, tubeCounts } from '../data/economy.config';
+import { RARITIES, SEALED_TUBES, TUNE_TUNER_COST, tubeCounts } from '../data/economy.config';
 
 /** A full, undoable snapshot of a crafting session. */
 interface Snapshot {
@@ -74,6 +74,8 @@ export class EchoStore {
   readonly expFed = computed(() => this.state().expFed);
   /** Sealed tubes consumed this session, by tube id. */
   readonly tubesSpent = computed(() => this.state().tubes);
+  /** Premium Tuners consumed — derived: every revealed substat cost one tune. */
+  readonly tunersSpent = computed(() => this.echo().substats.length * TUNE_TUNER_COST);
   readonly canUndo = computed(() => this.history().length > 0);
   /** True when fully leveled and every slot tuned — nothing left to do. */
   readonly isComplete = computed(() => this.isMaxLevel() && !this.canTune());

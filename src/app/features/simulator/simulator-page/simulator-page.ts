@@ -4,7 +4,12 @@ import { StatType } from '../../../core/models';
 import { formatInt, formatPercent } from '../../../core/format';
 import { nextSubstatProbability } from '../../../core/probability';
 import { xpForLevel } from '../../../core/echo-engine';
-import { SEALED_TUBES, tubeCounts, tubesForXp } from '../../../data/economy.config';
+import {
+  SEALED_TUBES,
+  TUNE_TUNER_COST,
+  tubeCounts,
+  tubesForXp,
+} from '../../../data/economy.config';
 import { EchoCard } from '../echo-card/echo-card';
 import { XpFeeder } from '../xp-feeder/xp-feeder';
 import { SubstatPicker } from '../../../shared/substat-picker/substat-picker';
@@ -27,6 +32,7 @@ export class SimulatorPage {
   protected readonly store = inject(EchoStore);
   protected readonly fmt = formatInt;
   protected readonly pct = formatPercent;
+  protected readonly tunerCost = TUNE_TUNER_COST;
 
   /** Whether the "target build" picker overlay is expanded. */
   protected readonly showTargets = signal(false);
