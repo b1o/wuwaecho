@@ -1,22 +1,18 @@
-<div
-  class="slot clip-notch flex items-center gap-3 px-3 py-2"
-  [attr.data-status]="status()"
-  [class.slot-target]="highlight()"
-  [class.slot-reveal]="justRevealed()"
+<ww-stat-row
+  [variant]="status() === 'filled' ? 'sub' : 'muted'"
+  [label]="stat()?.label"
+  [value]="valueText()"
+  [highlight]="highlight()"
+  [class]="stat() ? 'cat-' + stat()!.category : ''"
+  [class.row-ready]="status() === 'ready'"
+  [class.row-reveal]="justRevealed()"
 >
-  <span class="num w-5 shrink-0 text-center text-[0.7rem] text-ink-faint">{{ index() + 1 }}</span>
-
   @switch (status()) {
-    @case ('filled') {
-      <app-stat-badge [statId]="roll()!.typeId" [value]="roll()!.value" class="flex-1 text-sm text-ink" />
-    }
     @case ('ready') {
-      <span class="num flex-1 text-sm tracking-widest text-cyan">◈ READY TO TUNE</span>
+      <span class="label num">✦ Ready to tune</span>
     }
-    @default {
-      <span class="num flex-1 text-sm tracking-widest text-ink-faint">
-        LOCKED @if (unlockLevel()) { · +{{ unlockLevel() }} }
-      </span>
+    @case ('locked') {
+      <span class="label num">Unlocks at +{{ unlockLevel() }}</span>
     }
   }
-</div>
+</ww-stat-row>

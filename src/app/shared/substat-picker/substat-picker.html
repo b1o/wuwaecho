@@ -1,16 +1,15 @@
 @for (group of groups; track group.category) {
-  <div class="mb-4">
-    <div class="mb-2 flex items-center gap-2">
-      <span class="num text-[0.65rem] uppercase tracking-[0.25em] text-ink-faint">{{ group.label }}</span>
-      <span class="h-px flex-1 bg-edge/60"></span>
+  <div class="mb-4 last:mb-0">
+    <div class="sec mb-2">
+      <span class="text-xs font-bold text-ink-dim">{{ group.label }}</span>
     </div>
-    <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+    <div class="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
       @for (stat of group.stats; track stat.id) {
         <button
           type="button"
           (click)="pick.emit(stat)"
           [disabled]="!isOn(stat.id) && locked()"
-          class="stat-chip clip-notch px-3 py-2 text-left text-xs"
+          class="stat-chip text-xs"
           [class.chip-on]="isOn(stat.id)"
         >
           <app-stat-badge [stat]="stat" />

@@ -4,6 +4,7 @@ import { LEVELS_PER_SUBSTAT } from '../../../data/economy.config';
 import { SubstatRoll } from '../../../core/models';
 import { formatInt } from '../../../core/format';
 import { SubstatSlot, SlotStatus } from '../substat-slot/substat-slot';
+import { WwMeter } from '../../../ui';
 
 interface SlotView {
   index: number;
@@ -14,17 +15,17 @@ interface SlotView {
   justRevealed: boolean;
 }
 
-/** The echo panel: rarity, level + XP bar, and the substat slot list. */
+/** The echo panel: name, level + XP meter, and the substat slot list. */
 @Component({
   selector: 'app-echo-card',
-  imports: [SubstatSlot],
+  imports: [SubstatSlot, WwMeter],
   templateUrl: './echo-card.html',
-  styleUrl: './echo-card.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EchoCard {
   protected readonly store = inject(EchoStore);
   protected readonly fmt = formatInt;
+  protected readonly levelsPerSubstat = LEVELS_PER_SUBSTAT;
 
   protected readonly stars = computed(() => '★'.repeat(this.store.rarity()));
 

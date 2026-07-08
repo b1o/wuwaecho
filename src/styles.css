@@ -1,223 +1,663 @@
 @import 'tailwindcss';
 
 /* ============================================================
-   WuWa Echo Sim — design tokens
-   Dark sci-fi "Tacet" panels · cyan + gold glow · tech-mono
+   WuWa Echo Sim — design system
+   Source of truth: design-lab/index.html (matched to the
+   in-game Echo screens in design-lab/refs).
+
+   How this file is organised — and where opinions live:
+   1. @theme        tokens. Also feeds Tailwind, so layout
+                    utilities (text-ink, bg-glass, …) share them.
+   2. @layer base   global opinions: the scene, typography,
+                    focus, selection, scrollbars, and NATIVE
+                    elements (checkbox, select) — plain HTML
+                    gets the design system for free.
+   3. @layer components
+                    atom skins. Angular atoms in src/app/ui
+                    only add behaviour + data-* variant hooks;
+                    their look is defined here, globally, so
+                    restyling never requires touching TS.
    ============================================================ */
+
 @theme {
-  --color-void: #05080d;
-  --color-abyss: #0a0f17;
-  --color-panel: #0e151f;
-  --color-panel-2: #131c28;
-  --color-edge: #24323f;
-  --color-edge-bright: #3a5262;
+  /* scene */
+  --color-sky-0: #05080f;
+  --color-sky-1: #081222;
+  --color-sky-2: #0d2237;
+  --color-sky-3: #16354d;
+  --color-mist: #addae8;
 
-  --color-ink: #e9f1f6;
-  --color-ink-dim: #9fb3c2;
-  --color-ink-faint: #5f7382;
+  /* ink */
+  --color-ink: #f2f6fa;
+  --color-ink-dim: #b9c6d2;
+  --color-ink-faint: #7c8ea0;
 
-  --color-cyan: #58e6d9;
-  --color-cyan-bright: #8ff6ec;
-  --color-cyan-deep: #1c8f86;
+  /* accents */
+  --color-ivory: #f4f1e9;
+  --color-ivory-deep: #e6e0cf;
+  --color-gold: #e6cb85;
+  --color-gold-bright: #f7e7ae;
+  --color-gold-chip: #f0da7c;
+  --color-khaki: #96905e;
+  --color-mint: #46b18e;
+  --color-ember: #e0574f;
 
-  --color-gold: #f2d18a;
-  --color-gold-bright: #ffe6ac;
-  --color-gold-deep: #b98f43;
+  /* surfaces — translucency does the work, not borders */
+  --color-glass: rgba(6, 14, 24, 0.42);
+  --color-glass-lift: rgba(233, 240, 246, 0.08);
+  --color-glass-main: rgba(233, 240, 246, 0.14);
+  --color-glass-panel: rgba(8, 16, 27, 0.5);
+  --color-line: rgba(242, 246, 250, 0.16);
+  --color-line-strong: rgba(242, 246, 250, 0.45);
 
-  /* echo rarity */
-  --color-r5: #f6c96b;
-  --color-r4: #c07bf5;
-  --color-r3: #4ea6f5;
-  --color-r2: #4fce8d;
+  /* echo rarity (muted to sit in the scene) */
+  --color-r5: #e6c66e;
+  --color-r4: #b98fdd;
+  --color-r3: #6ea6dd;
+  --color-r2: #67c39a;
   --color-r1: #9aa7b0;
 
-  --color-danger: #ff6b6b;
+  --font-sans: 'Lato', 'Segoe UI', system-ui, sans-serif;
 
-  --font-display: 'Rajdhani', 'Segoe UI', sans-serif;
-  --font-mono: 'Share Tech Mono', ui-monospace, monospace;
+  /* shape: two families only — pills, and near-square rows */
+  --radius-row: 3px;
+  --radius-slot: 10px;
+}
 
-  --shadow-glow-cyan: 0 0 18px -2px rgba(88, 230, 217, 0.55);
-  --shadow-glow-gold: 0 0 18px -2px rgba(242, 209, 138, 0.55);
+:root {
+  /* substat category colours (pips only — labels stay white) */
+  --cat-crit: #e6cb85;
+  --cat-amplify: #e8a06c;
+  --cat-percent: #8ec7dd;
+  --cat-flat: #7c8ea0;
+  --cat-utility: #9fb4e8;
+
+  --shadow-text: 0 1px 2px rgba(3, 8, 14, 0.55);
+  --glow-gold: 0 0 14px rgba(230, 203, 133, 0.35);
 }
 
 @layer base {
   html,
   body {
-    height: 100%;
+    min-height: 100%;
   }
+
   body {
     margin: 0;
-    background-color: var(--color-void);
     color: var(--color-ink);
-    font-family: var(--font-display);
-    /* faint tacet-field grid + radial vignette */
-    background-image:
-      radial-gradient(ellipse 120% 80% at 50% -10%, rgba(88, 230, 217, 0.08), transparent 60%),
-      radial-gradient(ellipse 90% 60% at 100% 110%, rgba(242, 209, 138, 0.06), transparent 55%),
-      linear-gradient(rgba(88, 230, 217, 0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(88, 230, 217, 0.035) 1px, transparent 1px);
-    background-size:
-      100% 100%,
-      100% 100%,
-      44px 44px,
-      44px 44px;
-    background-attachment: fixed;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+    text-shadow: var(--shadow-text);
+    background-color: var(--color-sky-0);
+    /* the scene: nebula tints up top, bright mist rolling in from below */
+    background-image:
+      radial-gradient(120% 44% at 50% 109%, rgba(173, 218, 232, 0.46), rgba(173, 218, 232, 0) 64%),
+      radial-gradient(70% 52% at 16% 88%, rgba(66, 142, 172, 0.26), transparent 65%),
+      radial-gradient(84% 62% at 78% 14%, rgba(56, 106, 170, 0.4), transparent 62%),
+      radial-gradient(52% 42% at 30% 28%, rgba(100, 90, 168, 0.24), transparent 65%),
+      linear-gradient(
+        180deg,
+        var(--color-sky-0) 0%,
+        var(--color-sky-1) 44%,
+        var(--color-sky-2) 76%,
+        var(--color-sky-3) 100%
+      );
+    background-attachment: fixed;
   }
+  /* starfield — repeating tiles, masked out of the misty lower third */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      radial-gradient(1.6px 1.6px at 22% 34%, rgba(255, 255, 255, 0.75), transparent 55%),
+      radial-gradient(1.1px 1.1px at 68% 12%, rgba(255, 255, 255, 0.55), transparent 55%),
+      radial-gradient(1.3px 1.3px at 85% 62%, rgba(205, 235, 255, 0.65), transparent 55%),
+      radial-gradient(1px 1px at 44% 78%, rgba(255, 255, 255, 0.4), transparent 55%),
+      radial-gradient(1.1px 1.1px at 8% 58%, rgba(255, 255, 255, 0.45), transparent 55%);
+    background-size:
+      520px 520px,
+      380px 380px,
+      640px 640px,
+      440px 440px,
+      560px 560px;
+    mask-image: linear-gradient(180deg, #000 0%, #000 52%, transparent 82%);
+  }
+
   h1,
   h2,
   h3 {
-    letter-spacing: 0.06em;
-    font-weight: 600;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  ::selection {
+    background: rgba(230, 203, 133, 0.35);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+
+  /* ---------- native elements are part of the system ---------- */
+
+  /* checkbox — the substat lock */
+  input[type='checkbox'] {
+    appearance: none;
+    margin: 0;
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    border-radius: 2px;
+    border: 1.5px solid rgba(242, 246, 250, 0.8);
+    background: rgba(3, 8, 14, 0.25);
+    display: inline-grid;
+    place-items: center;
+    cursor: pointer;
+    transition:
+      background 0.12s ease,
+      border-color 0.12s ease;
+  }
+  input[type='checkbox']::before {
+    content: '';
+    width: 9px;
+    height: 5px;
+    margin-top: -2px;
+    border-left: 2px solid #202a36;
+    border-bottom: 2px solid #202a36;
+    transform: rotate(-45deg) scale(0);
+    transition: transform 0.12s ease;
+  }
+  input[type='checkbox']:checked {
+    background: var(--color-gold);
+    border-color: var(--color-gold);
+  }
+  input[type='checkbox']:checked::before {
+    transform: rotate(-45deg) scale(1);
+  }
+  input[type='checkbox']:focus-visible {
+    outline-offset: 2px;
+  }
+
+  /* checkbox rendered as a switch */
+  input[type='checkbox'].ww-switch {
+    position: relative;
+    width: 52px;
+    height: 26px;
+    border: none;
+    border-radius: calc(infinity * 1px);
+    background: rgba(8, 16, 27, 0.55);
+    box-shadow: inset 0 0 0 1px var(--color-line-strong);
+    transition: background 0.18s ease;
+  }
+  input[type='checkbox'].ww-switch::before {
+    content: '✦';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    border: none;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 10px;
+    color: #202a36;
+    background: var(--color-ivory);
+    transform: none;
+    transition: transform 0.18s ease;
+  }
+  input[type='checkbox'].ww-switch:checked {
+    background: rgba(230, 203, 133, 0.35);
+  }
+  input[type='checkbox'].ww-switch:checked::before {
+    transform: translateX(26px);
+  }
+
+  select {
+    appearance: none;
+    padding: 5px 30px 5px 14px;
+    border: none;
+    border-radius: calc(infinity * 1px);
+    color: var(--color-ink);
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6'%3E%3Cpath d='M1 1l3.5 3.5L8 1' stroke='%23b9c6d2' stroke-width='1.5' fill='none'/%3E%3C/svg%3E")
+        right 12px center no-repeat,
+      rgba(8, 16, 27, 0.42);
+    box-shadow: inset 0 0 0 1px var(--color-line);
+    font: inherit;
+    cursor: pointer;
+    transition: box-shadow 0.15s ease;
+  }
+  select:hover {
+    box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  }
+  select option {
+    background: var(--color-sky-1);
+    color: var(--color-ink);
   }
 }
 
 @layer components {
-  /* Angular clipped corners — the signature WuWa panel silhouette */
-  .clip-panel {
-    clip-path: polygon(
-      0 14px,
-      14px 0,
-      calc(100% - 14px) 0,
-      100% 14px,
-      100% calc(100% - 14px),
-      calc(100% - 14px) 100%,
-      14px 100%,
-      0 calc(100% - 14px)
-    );
-  }
-  .clip-tab {
-    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
-  }
-  .clip-notch {
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
-  }
-
-  .panel {
-    background: linear-gradient(160deg, rgba(19, 28, 40, 0.92), rgba(10, 15, 23, 0.92));
-    border: 1px solid var(--color-edge);
-  }
-  .panel-glow {
-    box-shadow: var(--shadow-glow-cyan);
-    border-color: color-mix(in srgb, var(--color-cyan) 45%, var(--color-edge));
-  }
-
+  /* tabular numerals for every stat, cost and count */
   .num {
-    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
 
-  /* category colour tokens + leading diamond, shared by every stat display */
-  .cat-crit {
-    --cat-color: var(--color-gold);
+  /* ============================================================
+     buttons — ivory pill with the detached outline ring
+     Behaviour lives in src/app/ui/button.ts; skin lives here.
+     ============================================================ */
+  [ww-button] {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 116px;
+    padding: 8px 26px;
+    border-radius: calc(infinity * 1px);
+    border: none;
+    font: 700 14.5px/1.4 var(--font-sans);
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition:
+      filter 0.15s ease,
+      box-shadow 0.15s ease;
   }
-  .cat-amplify {
-    --cat-color: #ff9d5c;
-  }
-  .cat-percent {
-    --cat-color: var(--color-cyan);
-  }
-  .cat-flat {
-    --cat-color: var(--color-ink-faint);
-  }
-  .cat-utility {
-    --cat-color: #7fb0ff;
-  }
-  .cat-diamond::before {
+  [ww-button]::after {
+    /* the game's signature: a thin ring floating just off the pill */
     content: '';
-    display: inline-block;
-    width: 6px;
-    height: 6px;
-    margin-right: 6px;
-    transform: rotate(45deg);
-    vertical-align: middle;
-    background: var(--cat-color, var(--color-ink-faint));
-  }
-
-  /* shared buttons */
-  .btn-primary {
-    padding: 0.5rem 1rem;
-    color: var(--color-void);
-    font-weight: 700;
-    background: linear-gradient(120deg, var(--color-cyan-bright), var(--color-cyan));
-    border: 1px solid transparent;
-    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    position: absolute;
+    inset: -5px;
+    border-radius: calc(infinity * 1px);
+    border: 1px solid rgba(242, 246, 250, 0.3);
+    pointer-events: none;
     transition:
-      box-shadow 0.15s ease,
-      filter 0.15s ease;
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
   }
-  .btn-primary:hover:not(:disabled) {
-    box-shadow: var(--shadow-glow-cyan);
-    filter: brightness(1.08);
+  [ww-button]:hover:not(:disabled)::after {
+    border-color: rgba(242, 246, 250, 0.65);
   }
-  .btn-gold {
-    color: var(--color-void);
-    font-weight: 700;
-    background: linear-gradient(120deg, var(--color-gold-bright), var(--color-gold));
+  [ww-button]:focus-visible {
+    outline: none;
   }
-  .btn-gold:hover:not(:disabled) {
-    box-shadow: var(--shadow-glow-gold);
+  [ww-button]:focus-visible::after {
+    border-color: var(--color-gold);
+    box-shadow: var(--glow-gold);
   }
-  .btn-ghost {
-    padding: 0.4rem 0.75rem;
-    color: var(--color-ink-dim);
-    background: color-mix(in srgb, var(--color-panel) 70%, transparent);
-    border: 1px solid var(--color-edge);
-    transition:
-      color 0.15s ease,
-      border-color 0.15s ease;
-  }
-  .btn-ghost:hover:not(:disabled) {
-    color: var(--color-ink);
-    border-color: var(--color-edge-bright);
-  }
-  .btn-primary:disabled,
-  .btn-ghost:disabled,
-  .stepper:disabled,
-  .stepper-wide:disabled {
-    opacity: 0.35;
+  [ww-button]:disabled {
+    opacity: 0.45;
     cursor: not-allowed;
   }
-  .stepper,
-  .stepper-wide {
-    display: grid;
-    place-items: center;
-    height: 1.75rem;
-    color: var(--color-ink);
-    background: var(--color-panel-2);
-    border: 1px solid var(--color-edge);
-    transition: border-color 0.12s ease;
-  }
-  .stepper {
-    width: 1.75rem;
-  }
-  .stepper-wide {
-    padding-inline: 0.4rem;
-    font-size: 0.65rem;
-  }
-  .stepper:hover:not(:disabled),
-  .stepper-wide:hover:not(:disabled) {
-    border-color: var(--color-cyan);
-    color: var(--color-cyan-bright);
-  }
-
-  /* thin animated hairline used under headers */
-  .hairline {
-    height: 1px;
+  [ww-button][data-variant='primary'] {
+    color: #202a36;
+    text-shadow: none;
     background: linear-gradient(
-      90deg,
-      transparent,
-      var(--color-cyan) 20%,
-      var(--color-cyan-bright) 50%,
-      var(--color-cyan) 80%,
-      transparent
+      180deg,
+      #fcfbf7 0%,
+      var(--color-ivory) 55%,
+      var(--color-ivory-deep) 100%
     );
-    opacity: 0.7;
+    box-shadow:
+      inset 0 -2px 0 rgba(146, 136, 106, 0.35),
+      0 3px 10px rgba(3, 8, 14, 0.4);
   }
-}
+  [ww-button][data-variant='primary']:hover:not(:disabled) {
+    filter: brightness(1.05);
+  }
+  [ww-button][data-variant='ghost'] {
+    color: var(--color-ink);
+    background: rgba(8, 16, 27, 0.38);
+    box-shadow: inset 0 0 0 1px var(--color-line-strong);
+    backdrop-filter: blur(6px);
+  }
+  [ww-button][data-variant='ghost']:hover:not(:disabled) {
+    box-shadow: inset 0 0 0 1px rgba(242, 246, 250, 0.75);
+  }
+  /* small pills drop the detached ring — too busy at this scale */
+  [ww-button][data-size='sm'] {
+    min-width: 0;
+    padding: 4px 16px;
+    font-size: 12.5px;
+  }
+  [ww-button][data-size='sm']::after {
+    content: none;
+  }
+  [ww-button][data-size='sm']:focus-visible {
+    outline: 1px solid var(--color-gold);
+    outline-offset: 3px;
+  }
 
-/* custom scrollbars */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-edge-bright) transparent;
+  /* round icon buttons */
+  [ww-icon-button] {
+    display: inline-grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: none;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      filter 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+  [ww-icon-button][data-variant='solid'] {
+    background: var(--color-ivory);
+    color: #202a36;
+    text-shadow: none;
+    box-shadow: 0 2px 8px rgba(3, 8, 14, 0.45);
+  }
+  [ww-icon-button][data-variant='ghost'] {
+    background: rgba(8, 16, 27, 0.3);
+    color: var(--color-ink);
+    box-shadow: inset 0 0 0 1px var(--color-line);
+  }
+  [ww-icon-button][data-variant='ghost']:hover:not(:disabled) {
+    box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  }
+  [ww-icon-button][data-size='sm'] {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+  }
+  [ww-icon-button]:hover:not(:disabled) {
+    filter: brightness(1.12);
+  }
+  [ww-icon-button]:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* ---------- tab pill: nav links ---------- */
+  .tab {
+    min-width: 0;
+    padding: 6px 20px;
+    text-align: center;
+    border-radius: calc(infinity * 1px);
+    border: none;
+    font: 700 13.5px/1.4 var(--font-sans);
+    color: var(--color-ink);
+    text-shadow: var(--shadow-text);
+    background: rgba(8, 16, 27, 0.4);
+    box-shadow: inset 0 0 0 1px var(--color-line);
+    cursor: pointer;
+    transition: box-shadow 0.15s ease;
+  }
+  .tab:hover {
+    box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  }
+  .tab.is-active {
+    color: #202a36;
+    text-shadow: none;
+    background: linear-gradient(180deg, #fcfbf7, var(--color-ivory-deep));
+    box-shadow: 0 2px 10px rgba(3, 8, 14, 0.4);
+  }
+
+  /* ============================================================
+     stat rows — skin for the <ww-stat-row> atom
+     ============================================================ */
+  ww-stat-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 32px;
+    padding: 3px 12px;
+    border-radius: var(--radius-row);
+    background: var(--color-glass);
+  }
+  /* alternate only the plain rows so variants read as intentional
+     (also when each row is hosted by a wrapper component) */
+  ww-stat-row:nth-child(even):not([data-variant]),
+  app-substat-slot:nth-child(even) ww-stat-row:not([data-variant]) {
+    background: var(--color-glass-lift);
+  }
+  ww-stat-row .pip {
+    color: var(--cat-color, rgba(242, 246, 250, 0.6));
+    font-size: 10px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  ww-stat-row .label {
+    flex: 1;
+    min-width: 0;
+    font-size: 13.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  ww-stat-row .value {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    font-size: 14px;
+  }
+  ww-stat-row[data-variant='main'] {
+    min-height: 38px;
+    background: var(--color-glass-main);
+  }
+  ww-stat-row[data-variant='main'] .label {
+    font-weight: 700;
+    font-size: 14.5px;
+  }
+  ww-stat-row[data-variant='main'] .value {
+    font-size: 15.5px;
+  }
+  /* khaki highlight — locked / notable (ref 4) */
+  ww-stat-row[data-variant='gold'] {
+    background: linear-gradient(180deg, rgba(150, 144, 94, 0.8), rgba(128, 122, 74, 0.8));
+  }
+  /* empty / not yet unlocked */
+  ww-stat-row[data-variant='muted'] {
+    background: rgba(6, 14, 24, 0.28);
+    box-shadow: inset 0 0 0 1px rgba(242, 246, 250, 0.07);
+    color: var(--color-ink-faint);
+  }
+  /* target substat hit */
+  ww-stat-row.is-highlight {
+    box-shadow:
+      inset 0 0 0 1px rgba(230, 203, 133, 0.75),
+      var(--glow-gold);
+  }
+
+  /* ---------- meter — skin for <ww-meter> ---------- */
+  ww-meter {
+    display: block;
+    height: 6px;
+    border-radius: calc(infinity * 1px);
+    background: rgba(3, 8, 14, 0.55);
+    box-shadow: inset 0 0 0 1px rgba(242, 246, 250, 0.12);
+    overflow: hidden;
+  }
+  ww-meter .fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #d9bd72, var(--color-gold-bright));
+    box-shadow: 0 0 8px rgba(247, 231, 174, 0.55);
+    transition: width 0.35s ease;
+  }
+
+  /* ============================================================
+     micro-atoms — no behaviour, so no component: just classes
+     ============================================================ */
+
+  /* section header with the trailing hairline */
+  .sec {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .sec::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--color-line-strong), transparent);
+  }
+
+  /* translucent panel for tool consoles */
+  .pane {
+    padding: 16px;
+    border-radius: 6px;
+    background: var(--color-glass-panel);
+    box-shadow: inset 0 0 0 1px var(--color-line);
+    backdrop-filter: blur(6px);
+  }
+  .pane-title {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-gold);
+  }
+
+  /* chips */
+  .chip-max {
+    display: inline-block;
+    padding: 1px 8px 2px;
+    border-radius: 2px;
+    background: var(--color-gold-chip);
+    color: #232014;
+    text-shadow: none;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+  }
+  .chip-plus {
+    display: inline-block;
+    padding: 1px 9px 2px;
+    border-radius: calc(infinity * 1px);
+    background: rgba(3, 8, 14, 0.6);
+    box-shadow: inset 0 0 0 1px rgba(242, 246, 250, 0.22);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .chip-plus b {
+    color: var(--color-gold);
+    font-weight: 700;
+  }
+
+  /* stat capsule: small key + value pill */
+  .capsule {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 5px 15px;
+    border-radius: calc(infinity * 1px);
+    background: rgba(8, 16, 27, 0.42);
+    box-shadow: inset 0 0 0 1px var(--color-line-strong);
+    font-weight: 700;
+  }
+  .capsule .k {
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    color: var(--color-ink-dim);
+  }
+  .capsule .v {
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .capsule .v em {
+    font-style: normal;
+    color: var(--color-gold);
+  }
+  .capsule--danger .v em {
+    color: var(--color-ember);
+  }
+
+  /* success banner */
+  .banner-success {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px 16px;
+    border-radius: var(--radius-row);
+    background: linear-gradient(180deg, rgba(70, 177, 142, 0.92), rgba(58, 156, 124, 0.92));
+    font-size: 14.5px;
+    font-weight: 700;
+  }
+
+  /* selectable stat chip (substat picker) */
+  .stat-chip {
+    padding: 7px 12px;
+    text-align: left;
+    border: none;
+    border-radius: var(--radius-row);
+    background: var(--color-glass);
+    box-shadow: inset 0 0 0 1px var(--color-line);
+    color: var(--color-ink);
+    font: inherit;
+    text-shadow: var(--shadow-text);
+    cursor: pointer;
+    transition:
+      box-shadow 0.15s ease,
+      background 0.15s ease;
+  }
+  .stat-chip:hover:not(:disabled) {
+    box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  }
+  .stat-chip:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .stat-chip.chip-on {
+    background: linear-gradient(180deg, rgba(150, 144, 94, 0.8), rgba(128, 122, 74, 0.8));
+    box-shadow: inset 0 0 0 1px rgba(230, 203, 133, 0.55);
+  }
+
+  /* substat category pip — colours the ✦ before a stat label */
+  .cat-crit {
+    --cat-color: var(--cat-crit);
+  }
+  .cat-amplify {
+    --cat-color: var(--cat-amplify);
+  }
+  .cat-percent {
+    --cat-color: var(--cat-percent);
+  }
+  .cat-flat {
+    --cat-color: var(--cat-flat);
+  }
+  .cat-utility {
+    --cat-color: var(--cat-utility);
+  }
+  .pip {
+    color: var(--cat-color, rgba(242, 246, 250, 0.6));
+  }
+
+  /* rarity-coloured text (stars, counts) */
+  [data-rarity='5'] {
+    color: var(--color-r5);
+  }
+  [data-rarity='4'] {
+    color: var(--color-r4);
+  }
+  [data-rarity='3'] {
+    color: var(--color-r3);
+  }
+  [data-rarity='2'] {
+    color: var(--color-r2);
+  }
 }

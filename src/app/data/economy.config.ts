@@ -2,7 +2,8 @@ import { Rarity } from '../core/models';
 
 /**
  * Echo leveling economy — OFFICIAL values.
- * Source: Wuthering Waves Wiki · Echo/Leveling.
+ * Source: game data (Dimbreath/WutheringData · ConfigDB/PhantomLevel.json and
+ * PhantomExpItem.json); EXP ladders below are the per-level values summed.
  *
  * These are exact in-game numbers. Isolated here so they can be corrected in one
  * place if the game rebalances. (Substat *probabilities* live in substats.data.ts.)
@@ -12,16 +13,52 @@ import { Rarity } from '../core/models';
 export interface SealedTube {
   readonly id: string;
   readonly label: string;
+  /** Short name for compact cost lines, e.g. "2 Premium · 1 Basic". */
+  readonly short: string;
   readonly exp: number;
   readonly shell: number;
 }
 
 export const SEALED_TUBES: readonly SealedTube[] = [
-  { id: 'basic', label: 'Basic Sealed Tube', exp: 500, shell: 50 },
-  { id: 'medium', label: 'Medium Sealed Tube', exp: 1_000, shell: 100 },
-  { id: 'advanced', label: 'Advanced Sealed Tube', exp: 2_000, shell: 200 },
-  { id: 'premium', label: 'Premium Sealed Tube', exp: 5_000, shell: 500 },
+  { id: 'basic', label: 'Basic Sealed Tube', short: 'Basic', exp: 500, shell: 50 },
+  { id: 'medium', label: 'Medium Sealed Tube', short: 'Medium', exp: 1_000, shell: 100 },
+  { id: 'advanced', label: 'Advanced Sealed Tube', short: 'Advanced', exp: 2_000, shell: 200 },
+  { id: 'premium', label: 'Premium Sealed Tube', short: 'Premium', exp: 5_000, shell: 500 },
 ];
+
+export interface TubeCount {
+  readonly tube: SealedTube;
+  readonly count: number;
+}
+
+/**
+ * Smallest tube combo covering `xp`, greedy largest-first. Tubes convert by
+ * their XP ratios (1 Premium = 2.5 Advanced = 5 Medium = 10 Basic), so this is
+ * also the cheapest combo; a sub-Basic remainder rounds up to one Basic.
+ */
+export function tubesForXp(xp: number): TubeCount[] {
+  const out: TubeCount[] = [];
+  let left = xp;
+  for (const tube of [...SEALED_TUBES].reverse()) {
+    const count = Math.floor(left / tube.exp);
+    if (count > 0) {
+      out.push({ tube, count });
+      left -= count * tube.exp;
+    }
+  }
+  if (left > 0) {
+    const basic = SEALED_TUBES[0];
+    const last = out.find((t) => t.tube === basic);
+    if (last) out[out.indexOf(last)] = { tube: basic, count: last.count + 1 };
+    else out.push({ tube: basic, count: 1 });
+  }
+  return out;
+}
+
+/** {@link tubesForXp} as a `tubeId → count` record, for feeding. */
+export function tubeCounts(xp: number): Record<string, number> {
+  return Object.fromEntries(tubesForXp(xp).map((t) => [t.tube.id, t.count]));
+}
 
 /** Shell Credit spent per point of Echo EXP fed (baked into each tube's cost of use). */
 export const SHELL_PER_EXP = 0.1;
@@ -47,18 +84,18 @@ export interface RarityConfig {
 // Cumulative EXP-to-reach-level ladders, transcribed from the official leveling table.
 const EXP_5: readonly number[] = [
   0, 400, 1_000, 1_900, 3_000, 4_400, 6_100, 8_100, 10_500, 13_300, 16_500, 20_100, 24_200, 28_800,
-  33_900, 39_600, 46_000, 53_100, 60_900, 69_600, 79_100, 89_600, 101_100, 113_700, 127_500, 142_600,
+  33_900, 39_600, 46_000, 53_100, 60_900, 69_600, 79_100, 89_600, 101_100, 113_700, 127_500,
+  142_600,
 ];
 const EXP_4: readonly number[] = [
   0, 320, 800, 1_520, 2_400, 3_520, 4_880, 6_480, 8_400, 10_640, 13_200, 16_080, 19_360, 23_040,
-  27_120, 31_680, 36_800, 42_480, 48_720, 55_680, 63_380,
+  27_120, 31_680, 36_800, 42_480, 48_720, 55_680, 63_280,
 ];
 const EXP_3: readonly number[] = [
-  0, 160, 400, 760, 1_200, 1_760, 2_440, 3_240, 4_200, 5_320, 6_600, 8_040, 9_680, 11_520, 13_560, 15_840,
+  0, 160, 400, 760, 1_200, 1_760, 2_440, 3_240, 4_200, 5_320, 6_600, 8_040, 9_680, 11_520, 13_560,
+  15_840,
 ];
-const EXP_2: readonly number[] = [
-  0, 100, 250, 475, 750, 1_100, 1_525, 2_025, 2_625, 3_325, 4_125,
-];
+const EXP_2: readonly number[] = [0, 100, 250, 475, 750, 1_100, 1_525, 2_025, 2_625, 3_325, 4_125];
 
 export const RARITIES: Readonly<Record<Rarity, RarityConfig>> = {
   5: { stars: 5, maxLevel: 25, substatSlots: 5, cumulativeExp: EXP_5 },

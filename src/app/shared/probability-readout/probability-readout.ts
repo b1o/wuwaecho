@@ -6,20 +6,22 @@ import { formatOneIn, formatPercent } from '../../core/format';
 @Component({
   selector: 'app-probability-readout',
   template: `
-    <div class="panel panel-glow clip-panel p-5 text-center">
-      <div class="num text-[0.65rem] uppercase tracking-[0.3em] text-cyan/70">Probability</div>
-      <div class="num mt-2 text-4xl font-bold text-cyan-bright">{{ pct(result().probability) }}</div>
-      <div class="num mt-1 text-sm text-ink-dim">≈ 1 in {{ oneIn(result().oneIn) }}</div>
+    <div class="pane p-4 text-center sm:p-5">
+      <div class="pane-title">Probability</div>
+      <div class="num mt-1 text-[28px] font-black leading-none sm:text-[34px]">
+        {{ pct(result().probability) }}
+      </div>
+      <div class="num mt-2 text-sm text-ink-dim">≈ 1 in {{ oneIn(result().oneIn) }}</div>
 
       @if (showBreakdown()) {
-        <div class="mt-4 grid grid-cols-2 gap-2 border-t border-edge/60 pt-3 text-left">
-          <div>
-            <div class="num text-[0.6rem] uppercase tracking-widest text-ink-faint">Types</div>
-            <div class="num text-sm text-ink">{{ pct(result().typeProbability) }}</div>
+        <div class="mt-4 grid grid-cols-2 gap-2 border-t border-line pt-3">
+          <div class="text-left">
+            <div class="text-[11px] text-ink-faint">Types</div>
+            <div class="num text-sm font-bold">{{ pct(result().typeProbability) }}</div>
           </div>
-          <div>
-            <div class="num text-[0.6rem] uppercase tracking-widest text-ink-faint">Values</div>
-            <div class="num text-sm text-gold">{{ pct(result().valueProbability) }}</div>
+          <div class="text-right">
+            <div class="text-[11px] text-ink-faint">Values</div>
+            <div class="num text-sm font-bold text-gold">{{ pct(result().valueProbability) }}</div>
           </div>
         </div>
       }

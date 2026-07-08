@@ -23,7 +23,6 @@ const GROUP_LABELS: Record<StatCategory, string> = {
   selector: 'app-substat-picker',
   imports: [StatBadge],
   templateUrl: './substat-picker.html',
-  styleUrl: './substat-picker.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SubstatPicker {

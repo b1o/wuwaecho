@@ -41,22 +41,82 @@ export const STAT_TYPES: readonly StatType[] = [
   stat('def', 'DEF', 'flat', false, buckets([40, 50, 60, 70], [14.5631, 44.6602, 32.0388, 8.7379])),
 
   // ---- Percentage main-stat mirrors ----
-  stat('hp_pct', 'HP%', 'percent', true, buckets([6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], PCT_WEIGHTS)),
-  stat('atk_pct', 'ATK%', 'percent', true, buckets([6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], PCT_WEIGHTS)),
-  stat('def_pct', 'DEF%', 'percent', true, buckets([8.1, 9.0, 10.0, 10.9, 11.8, 12.8, 13.8, 14.7], PCT_WEIGHTS)),
+  stat(
+    'hp_pct',
+    'HP%',
+    'percent',
+    true,
+    buckets([6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], PCT_WEIGHTS),
+  ),
+  stat(
+    'atk_pct',
+    'ATK%',
+    'percent',
+    true,
+    buckets([6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], PCT_WEIGHTS),
+  ),
+  stat(
+    'def_pct',
+    'DEF%',
+    'percent',
+    true,
+    buckets([8.1, 9.0, 10.0, 10.9, 11.8, 12.8, 13.8, 14.7], PCT_WEIGHTS),
+  ),
 
   // ---- Damage amplification stats ----
-  stat('basic_pct', 'Basic Attack DMG%', 'amplify', true, buckets([6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], PCT_WEIGHTS)),
-  stat('heavy_pct', 'Heavy Attack DMG%', 'amplify', true, buckets([6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], PCT_WEIGHTS)),
-  stat('skill_pct', 'Resonance Skill DMG%', 'amplify', true, buckets([6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], PCT_WEIGHTS)),
-  stat('lib_pct', 'Resonance Liberation DMG%', 'amplify', true, buckets([6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], PCT_WEIGHTS)),
+  stat(
+    'basic_pct',
+    'Basic Attack DMG%',
+    'amplify',
+    true,
+    buckets([6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], PCT_WEIGHTS),
+  ),
+  stat(
+    'heavy_pct',
+    'Heavy Attack DMG%',
+    'amplify',
+    true,
+    buckets([6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], PCT_WEIGHTS),
+  ),
+  stat(
+    'skill_pct',
+    'Resonance Skill DMG%',
+    'amplify',
+    true,
+    buckets([6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], PCT_WEIGHTS),
+  ),
+  stat(
+    'lib_pct',
+    'Resonance Liberation DMG%',
+    'amplify',
+    true,
+    buckets([6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], PCT_WEIGHTS),
+  ),
 
   // ---- Crit stats (own weight ladder) ----
-  stat('crit_rate', 'Crit Rate%', 'crit', true, buckets([6.3, 6.9, 7.5, 8.1, 8.7, 9.3, 9.9, 10.5], CRIT_WEIGHTS)),
-  stat('crit_dmg', 'Crit DMG%', 'crit', true, buckets([12.6, 13.8, 15.0, 16.2, 17.4, 18.6, 19.8, 21.0], CRIT_WEIGHTS)),
+  stat(
+    'crit_rate',
+    'Crit Rate%',
+    'crit',
+    true,
+    buckets([6.3, 6.9, 7.5, 8.1, 8.7, 9.3, 9.9, 10.5], CRIT_WEIGHTS),
+  ),
+  stat(
+    'crit_dmg',
+    'Crit DMG%',
+    'crit',
+    true,
+    buckets([12.6, 13.8, 15.0, 16.2, 17.4, 18.6, 19.8, 21.0], CRIT_WEIGHTS),
+  ),
 
   // ---- Utility ----
-  stat('energy', 'Energy Regen%', 'utility', true, buckets([6.8, 7.6, 8.4, 9.2, 10.0, 10.8, 11.6, 12.4], PCT_WEIGHTS)),
+  stat(
+    'energy',
+    'Energy Regen%',
+    'utility',
+    true,
+    buckets([6.8, 7.6, 8.4, 9.2, 10.0, 10.8, 11.6, 12.4], PCT_WEIGHTS),
+  ),
 ];
 
 export const TOTAL_STAT_TYPES = STAT_TYPES.length; // 13

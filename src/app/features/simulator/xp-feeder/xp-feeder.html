@@ -1,53 +1,43 @@
-<div class="panel clip-panel p-4">
-  <div class="mb-3 flex items-center justify-between">
-    <span class="num text-[0.65rem] uppercase tracking-[0.25em] text-ink-faint">XP Console</span>
-    <button
-      type="button"
-      (click)="store.feedToMilestone()"
-      [disabled]="store.isMaxLevel() || store.nextMilestone() === null"
-      class="btn-ghost num text-[0.65rem] uppercase tracking-widest"
-    >
-      ⇥ To next milestone
-    </button>
-  </div>
-
-  <!-- tube steppers -->
-  <div class="flex flex-col gap-2">
-    @for (tube of tubes; track tube.id) {
-      <div class="flex items-center gap-3 border border-edge/60 bg-void/40 clip-notch px-3 py-2">
-        <div class="min-w-0 flex-1">
-          <div class="truncate text-xs text-ink">{{ tube.label }}</div>
-          <div class="num text-[0.65rem] text-cyan/70">{{ fmt(tube.exp) }} EXP · {{ fmt(tube.shell) }} shell</div>
-        </div>
-        <div class="flex items-center gap-1">
-          <button type="button" (click)="adjust(tube.id, -1)" [disabled]="!count(tube.id)" class="stepper">−</button>
-          <span class="num w-8 text-center text-sm text-ink">{{ count(tube.id) }}</span>
-          <button type="button" (click)="adjust(tube.id, 1)" class="stepper">+</button>
-          <button type="button" (click)="adjust(tube.id, 10)" class="stepper-wide num">+10</button>
-        </div>
+<!-- tube steppers -->
+<div class="flex flex-col gap-1.5">
+  @for (tube of tubes; track tube.id) {
+    <ww-stat-row>
+      <div class="min-w-0 flex-1 py-1">
+        <div class="truncate text-[13px]">{{ tube.label }}</div>
+        <div class="num text-[11px] text-ink-faint">{{ fmt(tube.exp) }} XP</div>
       </div>
-    }
-  </div>
-
-  <!-- staged totals + feed -->
-  <div class="mt-3 flex items-center justify-between border-t border-edge/60 pt-3">
-    <div class="num text-xs text-ink-dim">
-      Staged: <span class="text-cyan-bright">{{ fmt(stagedExp()) }}</span> EXP
-      <span class="text-ink-faint">·</span>
-      <span class="text-gold">{{ fmt(stagedShell()) }}</span> shell
-    </div>
-    <div class="flex gap-2">
-      @if (hasStaged()) {
-        <button type="button" (click)="clearStaged()" class="btn-ghost num text-[0.65rem] uppercase">Clear</button>
-      }
       <button
-        type="button"
-        (click)="feedStaged()"
-        [disabled]="!hasStaged() || store.isMaxLevel()"
-        class="btn-primary num text-xs uppercase tracking-widest"
+        ww-icon-button
+        size="sm"
+        (click)="adjust(tube.id, -1)"
+        [disabled]="!count(tube.id)"
+        aria-label="Remove one"
       >
-        ▸ Feed
+        −
       </button>
-    </div>
+      <span class="num w-7 text-center text-sm font-bold">{{ count(tube.id) }}</span>
+      <button ww-icon-button size="sm" (click)="adjust(tube.id, 1)" aria-label="Add one">+</button>
+      <button ww-button variant="ghost" size="sm" (click)="adjust(tube.id, 10)">+10</button>
+    </ww-stat-row>
+  }
+</div>
+
+<!-- staged totals + feed -->
+<div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+  <div class="num text-xs text-ink-dim">
+    Staged: <span class="font-bold text-ink">{{ fmt(stagedExp()) }}</span> XP
+  </div>
+  <div class="flex items-center gap-3">
+    @if (hasStaged()) {
+      <button ww-button variant="ghost" size="sm" (click)="clearStaged()">Clear</button>
+    }
+    <button
+      ww-button
+      size="sm"
+      (click)="feedStaged()"
+      [disabled]="!hasStaged() || store.isMaxLevel()"
+    >
+      Feed
+    </button>
   </div>
 </div>

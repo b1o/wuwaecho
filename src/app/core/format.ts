@@ -8,10 +8,12 @@ export function formatPercent(p: number): string {
   const pct = p * 100;
   if (pct >= 1) return pct.toFixed(2) + '%';
   // Below 1%, show 2–3 significant figures in standard (non-exponential) notation.
-  return pct.toLocaleString('en-US', {
-    maximumSignificantDigits: pct >= 0.01 ? 3 : 2,
-    notation: 'standard',
-  }) + '%';
+  return (
+    pct.toLocaleString('en-US', {
+      maximumSignificantDigits: pct >= 0.01 ? 3 : 2,
+      notation: 'standard',
+    }) + '%'
+  );
 }
 
 /** Format a "1 in N" odds value. */

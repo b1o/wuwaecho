@@ -10,7 +10,7 @@ import { formatPercent } from '../../core/format';
   template: `
     <div class="flex items-center justify-between gap-2">
       <select
-        class="num flex-1 border border-edge bg-void px-2 py-1 text-[0.7rem] text-ink outline-none focus:border-cyan"
+        class="num min-w-0 flex-1 text-xs"
         [value]="min() ?? ''"
         (change)="onChange($any($event.target).value)"
       >
@@ -19,7 +19,7 @@ import { formatPercent } from '../../core/format';
           <option [value]="b.value">≥ {{ formatStatValue(stat(), b.value) }}</option>
         }
       </select>
-      <span class="num w-14 text-right text-[0.7rem] text-gold">{{ prob() }}</span>
+      <span class="num w-14 text-right text-xs font-bold text-gold">{{ prob() }}</span>
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

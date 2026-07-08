@@ -1,49 +1,31 @@
 <div class="flex min-h-screen flex-col">
-  <header class="sticky top-0 z-30 border-b border-edge/70 bg-abyss/85 backdrop-blur">
-    <div class="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3 sm:px-6">
+  <header class="sticky top-0 z-30 border-b border-line bg-glass-panel backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3 sm:px-6">
       <!-- brand -->
-      <a routerLink="/" class="group flex items-center gap-3">
-        <span
-          class="grid h-9 w-9 place-items-center border border-cyan/60 bg-cyan/10 text-cyan clip-notch shadow-glow-cyan"
-        >
-          <span class="text-lg leading-none">◈</span>
-        </span>
-        <span class="flex flex-col leading-none">
-          <span class="text-sm font-bold tracking-[0.3em] text-ink">ECHO</span>
-          <span class="text-[0.6rem] tracking-[0.35em] text-cyan/80">TERMINAL</span>
-        </span>
+      <a routerLink="/" class="flex items-center gap-3">
+        <span class="text-xl leading-none" aria-hidden="true">✦</span>
+        <span class="text-[17px] font-bold tracking-wide">Echo Sim</span>
       </a>
 
-      <div class="mx-2 hidden h-8 w-px bg-edge sm:block"></div>
-
       <!-- mode tabs -->
-      <nav class="flex items-stretch gap-2">
+      <nav class="flex items-center gap-2.5">
         @for (tab of tabs; track tab.path) {
-          <a
-            [routerLink]="tab.path"
-            routerLinkActive="tab-active"
-            class="tab-link num flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-widest text-ink-dim clip-tab"
-          >
-            <span class="text-base leading-none">{{ tab.icon }}</span>
-            <span>{{ tab.label }}</span>
-          </a>
+          <a [routerLink]="tab.path" routerLinkActive="is-active" class="tab">{{ tab.label }}</a>
         }
       </nav>
 
       <div class="ml-auto hidden text-right sm:block">
-        <div class="num text-[0.6rem] uppercase tracking-[0.25em] text-ink-faint">Data · Official</div>
-        <div class="num text-[0.6rem] text-cyan/70">13 substats · WW echo model</div>
+        <div class="num text-[11px] text-ink-faint">13 substats · official probabilities</div>
       </div>
     </div>
-    <div class="hairline"></div>
   </header>
 
   <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
     <router-outlet />
   </main>
 
-  <footer class="border-t border-edge/60 px-4 py-4 text-center">
-    <p class="num text-[0.65rem] tracking-wide text-ink-faint">
+  <footer class="px-4 py-5 text-center">
+    <p class="num text-[11px] text-ink-faint">
       Fan-made · Probabilities from the official echo sheet · Not affiliated with Kuro Games
     </p>
   </footer>

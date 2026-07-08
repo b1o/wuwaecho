@@ -1,98 +1,100 @@
-<section class="grid gap-6 lg:grid-cols-[1fr_23rem]">
-  <!-- ===================== echo + build ===================== -->
-  <div class="flex flex-col gap-4">
-    <div class="flex items-center justify-between gap-3">
-      <h1 class="text-xl font-bold tracking-widest text-ink">ECHO SIMULATOR</h1>
-      <!-- rarity selector -->
-      <div class="flex gap-1">
-        @for (r of rarities; track r) {
-          <button
-            type="button"
-            (click)="setRarity(r)"
-            class="rarity-btn num text-xs"
-            [class.rarity-on]="store.rarity() === r"
-          >{{ r }}★</button>
-        }
+<section class="mx-auto flex w-full max-w-160 flex-col gap-5">
+  <h1 class="text-[22px]">Echo Simulator</h1>
+
+  <app-echo-card />
+
+  <!-- ===================== command bar: the whole loop, one button ===================== -->
+  <div class="pane">
+    @if (store.isComplete()) {
+      <div class="banner-success">✓ Echo fully tuned</div>
+      <div class="mt-3 grid grid-cols-2 gap-3">
+        <button ww-button (click)="store.reset()">Start a new echo</button>
+        <button ww-button variant="ghost" (click)="store.undo()" [disabled]="!store.canUndo()">
+          Undo
+        </button>
       </div>
-    </div>
-
-    <app-echo-card />
-
-    <!-- target build overlay -->
-    <div class="panel clip-panel p-4">
-      <button
-        type="button"
-        (click)="showTargets.set(!showTargets())"
-        class="flex w-full items-center justify-between text-left"
-      >
-        <span class="num text-[0.65rem] uppercase tracking-[0.25em] text-ink-faint">
-          Target build
-          @if (store.targetIds().size) {
-            <span class="ml-1 text-gold">· {{ store.targetIds().size }} marked</span>
+    } @else {
+      @if (store.canTune()) {
+        <p class="num mb-2.5 mt-0 text-center text-xs text-ink-dim">
+          {{ pct(perStatChance()) }} per remaining stat
+          @if (targetsRemaining().length) {
+            · <span class="font-bold text-gold">{{ pct(chanceHitTarget()) }} to hit a target</span>
           }
-        </span>
-        <span class="num text-cyan">{{ showTargets() ? '▴' : '▾' }}</span>
-      </button>
-      @if (showTargets()) {
-        <p class="my-3 text-xs text-ink-dim">
-          Mark the substats you're hunting. Matches light up on the echo and the tuning odds update live.
         </p>
-        <app-substat-picker [selectedIds]="store.targetIds()" (pick)="onTargetPick($event)" />
-        @if (store.targetIds().size) {
-          <button type="button" (click)="store.clearTargets()" class="num text-[0.65rem] text-danger/80 hover:text-danger">
-            CLEAR TARGETS
-          </button>
-        }
+        <button ww-button class="w-full" (click)="store.tune()">Tune substat</button>
+      } @else {
+        <p class="num mb-2.5 mt-0 text-center text-xs text-ink-dim">Costs {{ tubesToTarget() }}</p>
+        <button ww-button class="w-full" (click)="levelUp()">Level to +{{ levelTarget() }}</button>
       }
-    </div>
+      <div class="mt-3 grid grid-cols-3 gap-3">
+        <button ww-button variant="ghost" size="sm" (click)="store.levelAndTuneToMax()">
+          Max out
+        </button>
+        <button
+          ww-button
+          variant="ghost"
+          size="sm"
+          (click)="store.undo()"
+          [disabled]="!store.canUndo()"
+        >
+          Undo
+        </button>
+        <button ww-button variant="ghost" size="sm" (click)="store.reset()">Reset</button>
+      </div>
+    }
+    <p class="num mb-0 mt-3 text-center text-[11px] text-ink-faint">
+      @if (sessionTubes()) {
+        Session cost: <span class="text-gold">{{ sessionTubes() }}</span>
+      } @else {
+        No tubes spent this session
+      }
+    </p>
   </div>
 
-  <!-- ===================== console ===================== -->
-  <aside class="flex flex-col gap-4">
-    <app-xp-feeder />
-    <app-tune-panel />
-
-    <!-- one-click helpers -->
-    <div class="panel clip-panel p-4">
-      <span class="num mb-3 block text-[0.65rem] uppercase tracking-[0.25em] text-ink-faint">Quick actions</span>
-      <div class="flex flex-col gap-2">
-        <button
-          type="button"
-          (click)="store.levelAndTuneToMax()"
-          [disabled]="store.isComplete()"
-          class="btn-primary btn-gold num text-sm uppercase tracking-widest"
-        >
-          ⚡ Level &amp; tune to +{{ store.maxLevel() }}
+  <!-- ===================== target build (optional) ===================== -->
+  <div class="pane">
+    <button
+      type="button"
+      (click)="showTargets.set(!showTargets())"
+      class="flex w-full items-center justify-between gap-3 text-left"
+    >
+      <span class="pane-title">
+        Target build
+        @if (store.targetIds().size) {
+          <span class="num font-normal text-ink-dim">· {{ store.targetIds().size }} marked</span>
+        }
+      </span>
+      <span class="text-ink-dim" aria-hidden="true">{{ showTargets() ? '▴' : '▾' }}</span>
+    </button>
+    @if (showTargets()) {
+      <p class="mb-4 mt-2 text-[13px] text-ink-dim">
+        Mark the substats you're hunting. Matches light up on the echo and the tuning odds update
+        live.
+      </p>
+      <app-substat-picker [selectedIds]="store.targetIds()" (pick)="onTargetPick($event)" />
+      @if (store.targetIds().size) {
+        <button ww-button variant="ghost" size="sm" class="mt-2" (click)="store.clearTargets()">
+          Clear targets
         </button>
-        <div class="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            (click)="store.undo()"
-            [disabled]="!store.canUndo()"
-            class="btn-ghost num text-xs uppercase tracking-widest"
-          >↩ Undo</button>
-          <button
-            type="button"
-            (click)="store.reset()"
-            class="btn-ghost num text-xs uppercase tracking-widest"
-          >⟲ Reset</button>
-        </div>
-      </div>
-    </div>
+      }
+    }
+  </div>
 
-    <!-- spend summary -->
-    <div class="panel clip-panel p-4">
-      <span class="num mb-2 block text-[0.65rem] uppercase tracking-[0.25em] text-ink-faint">Session cost</span>
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <div class="num text-[0.6rem] uppercase tracking-widest text-ink-faint">EXP fed</div>
-          <div class="num text-lg text-cyan-bright">{{ fmt(store.expFed()) }}</div>
-        </div>
-        <div>
-          <div class="num text-[0.6rem] uppercase tracking-widest text-ink-faint">Shell spent</div>
-          <div class="num text-lg text-gold">{{ fmt(store.shellSpent()) }}</div>
-        </div>
-      </div>
-    </div>
-  </aside>
+  <!-- ===================== manual xp (optional) ===================== -->
+  <div class="pane">
+    <button
+      type="button"
+      (click)="showFeeder.set(!showFeeder())"
+      class="flex w-full items-center justify-between gap-3 text-left"
+    >
+      <span class="pane-title">Feed XP manually</span>
+      <span class="text-ink-dim" aria-hidden="true">{{ showFeeder() ? '▴' : '▾' }}</span>
+    </button>
+    @if (showFeeder()) {
+      <p class="mb-4 mt-2 text-[13px] text-ink-dim">
+        Stage individual sealed tubes to feed exact XP amounts.
+      </p>
+      <app-xp-feeder />
+    }
+  </div>
 </section>

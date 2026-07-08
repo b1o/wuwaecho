@@ -4,12 +4,19 @@ import { fullEchoProbability } from '../../../core/probability';
 import { MAX_SUBSTATS, statById } from '../../../data/substats.data';
 import { SubstatPicker } from '../../../shared/substat-picker/substat-picker';
 import { ProbabilityReadout } from '../../../shared/probability-readout/probability-readout';
-import { StatBadge } from '../../../shared/stat-badge/stat-badge';
 import { RollThresholdSelect } from '../../../shared/roll-threshold-select/roll-threshold-select';
+import { WwButton, WwIconButton, WwStatRow } from '../../../ui';
 
 @Component({
   selector: 'app-calculator-page',
-  imports: [SubstatPicker, ProbabilityReadout, StatBadge, RollThresholdSelect],
+  imports: [
+    SubstatPicker,
+    ProbabilityReadout,
+    RollThresholdSelect,
+    WwButton,
+    WwIconButton,
+    WwStatRow,
+  ],
   templateUrl: './calculator-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

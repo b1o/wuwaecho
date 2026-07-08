@@ -97,7 +97,10 @@ export function tuneNext(echo: EchoState, rng: Rng = Math.random): TuneResult {
   const present = new Set(echo.substats.map((s) => s.typeId));
   const pool = STAT_TYPES.filter((s) => !present.has(s.id));
   // Equal weight per remaining type ⇒ the 1/(13-n) ladder.
-  const idx = weightedIndex(pool.map(() => 1), rng);
+  const idx = weightedIndex(
+    pool.map(() => 1),
+    rng,
+  );
   const type = pool[idx];
   const revealed: SubstatRoll = { typeId: type.id, value: rollValue(type.rolls, rng) };
   return {

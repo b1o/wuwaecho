@@ -26,10 +26,19 @@ describe('EchoStore', () => {
     expect(store.canTune()).toBe(true);
   });
 
-  it('feedToMilestone reaches the next +5 exactly and unlocks a tune', () => {
+  it('feedToMilestone reaches the next +5 and unlocks a tune', () => {
     store.feedToMilestone();
     expect(store.level()).toBe(5);
     expect(store.unlockedSlots()).toBe(1);
+  });
+
+  it('feeds discrete tubes with carryover, like the game', () => {
+    store.feedToMilestone(); // needs 4,400 → smallest combo is 2 Advanced + 1 Basic = 4,500
+    expect(store.tubesSpent()).toEqual({ advanced: 2, basic: 1 });
+    expect(store.expFed()).toBe(4_500); // the 100 XP overshoot carries toward +6
+    expect(store.level()).toBe(5);
+    store.undo();
+    expect(store.tubesSpent()).toEqual({});
   });
 
   it('tune reveals a substat and charges the flat tune fee', () => {

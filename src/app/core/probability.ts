@@ -69,10 +69,7 @@ export function fullEchoProbability(
   totalTypes = TOTAL_STAT_TYPES,
 ): ProbabilityResult {
   const typeProbability = typeSetProbability(constraints.length, slots, totalTypes);
-  const valueProbability = constraints.reduce(
-    (p, c) => p * valueConstraintProbability(c),
-    1,
-  );
+  const valueProbability = constraints.reduce((p, c) => p * valueConstraintProbability(c), 1);
   const probability = typeProbability * valueProbability;
   return {
     typeProbability,
@@ -83,7 +80,10 @@ export function fullEchoProbability(
 }
 
 /** Probability that the next tuned substat is one specific not-yet-present type. */
-export function nextSubstatProbability(alreadyTuned: number, totalTypes = TOTAL_STAT_TYPES): number {
+export function nextSubstatProbability(
+  alreadyTuned: number,
+  totalTypes = TOTAL_STAT_TYPES,
+): number {
   const remaining = totalTypes - alreadyTuned;
   return remaining > 0 ? 1 / remaining : 0;
 }

@@ -15,13 +15,32 @@ import {
   xpForLevel,
   xpToNextLevel,
 } from '../core/echo-engine';
-import { RARITIES } from '../data/economy.config';
+import { RARITIES, SEALED_TUBES, tubeCounts } from '../data/economy.config';
 
 /** A full, undoable snapshot of a crafting session. */
 interface Snapshot {
   echo: EchoState;
   shellSpent: number;
   expFed: number;
+  /** Sealed tubes consumed this session, by tube id. */
+  tubes: Readonly<Record<string, number>>;
+}
+
+/** Total XP a set of tubes provides. */
+function tubesExp(counts: Readonly<Record<string, number>>): number {
+  return SEALED_TUBES.reduce((sum, t) => sum + t.exp * (counts[t.id] ?? 0), 0);
+}
+
+/** Merge two tube-count records. */
+function addTubes(
+  a: Readonly<Record<string, number>>,
+  b: Readonly<Record<string, number>>,
+): Record<string, number> {
+  const out: Record<string, number> = { ...a };
+  for (const [id, n] of Object.entries(b)) {
+    if (n > 0) out[id] = (out[id] ?? 0) + n;
+  }
+  return out;
 }
 
 const STORAGE_KEY = 'wuwa-echo-sim.session.v1';
@@ -53,6 +72,8 @@ export class EchoStore {
   readonly nextMilestone = computed(() => nextMilestoneLevel(this.echo()));
   readonly shellSpent = computed(() => this.state().shellSpent);
   readonly expFed = computed(() => this.state().expFed);
+  /** Sealed tubes consumed this session, by tube id. */
+  readonly tubesSpent = computed(() => this.state().tubes);
   readonly canUndo = computed(() => this.history().length > 0);
   /** True when fully leveled and every slot tuned — nothing left to do. */
   readonly isComplete = computed(() => this.isMaxLevel() && !this.canTune());
@@ -80,7 +101,10 @@ export class EchoStore {
     this.setRarity(this.rarity());
   }
 
-  /** Feed Echo EXP; shell cost is derived from the amount actually absorbed. */
+  /**
+   * Feed raw Echo EXP; shell cost is derived from the amount actually absorbed.
+   * Bypasses the tube ledger — UI paths should feed discrete tubes instead.
+   */
   feed(exp: number): void {
     const cur = this.state();
     const next = feedXp(cur.echo, exp);
@@ -90,20 +114,35 @@ export class EchoStore {
       echo: next,
       shellSpent: cur.shellSpent + feedShellCost(absorbed),
       expFed: cur.expFed + absorbed,
+      tubes: cur.tubes,
     });
   }
 
-  /** Feed exactly enough to reach the next substat milestone. */
+  /**
+   * Feed a set of sealed tubes (`tubeId → count`), like the game: leftover XP
+   * carries into the next level, and XP past the cap is wasted (the tubes are
+   * still spent; shell is only charged on what's absorbed).
+   */
+  feedTubes(counts: Readonly<Record<string, number>>): void {
+    const cur = this.state();
+    const next = feedXp(cur.echo, tubesExp(counts));
+    const absorbed = next.xp - cur.echo.xp;
+    if (absorbed <= 0) return;
+    this.push({
+      echo: next,
+      shellSpent: cur.shellSpent + feedShellCost(absorbed),
+      expFed: cur.expFed + absorbed,
+      tubes: addTubes(cur.tubes, counts),
+    });
+  }
+
+  /** Feed the smallest tube combo that reaches the next substat milestone. */
   feedToMilestone(): void {
     const cur = this.state();
     const target = feedToNextMilestone(cur.echo);
-    const absorbed = target.xp - cur.echo.xp;
-    if (absorbed <= 0) return;
-    this.push({
-      echo: target,
-      shellSpent: cur.shellSpent + feedShellCost(absorbed),
-      expFed: cur.expFed + absorbed,
-    });
+    const needed = target.xp - cur.echo.xp;
+    if (needed <= 0) return;
+    this.feedTubes(tubeCounts(needed));
   }
 
   /** Reveal the next substat (throws-safe: no-op if nothing to tune). */
@@ -116,6 +155,7 @@ export class EchoStore {
       echo: res.echo,
       shellSpent: cur.shellSpent + res.shellSpent,
       expFed: cur.expFed,
+      tubes: cur.tubes,
     });
   }
 
@@ -133,28 +173,25 @@ export class EchoStore {
           echo: res.echo,
           shellSpent: cur.shellSpent + res.shellSpent,
           expFed: cur.expFed,
+          tubes: cur.tubes,
         };
         continue;
       }
-      // otherwise advance to the next milestone
+      // otherwise feed tubes up to the next milestone
       const target = feedToNextMilestone(cur.echo);
-      const absorbed = target.xp - cur.echo.xp;
-      if (absorbed <= 0) {
-        // no more milestones but not maxed → top off to max level
-        const maxed = feedXp(cur.echo, xpForLevel(cur.echo.rarity, maxLevel(cur.echo)) - cur.echo.xp);
-        const topOff = maxed.xp - cur.echo.xp;
-        if (topOff <= 0) break;
-        cur = {
-          echo: maxed,
-          shellSpent: cur.shellSpent + feedShellCost(topOff),
-          expFed: cur.expFed + topOff,
-        };
-        continue;
-      }
+      let needed = target.xp - cur.echo.xp;
+      // no more milestones but not maxed → top off to max level
+      if (needed <= 0) needed = xpForLevel(cur.echo.rarity, maxLevel(cur.echo)) - cur.echo.xp;
+      if (needed <= 0) break;
+      const counts = tubeCounts(needed);
+      const next = feedXp(cur.echo, tubesExp(counts));
+      const absorbed = next.xp - cur.echo.xp;
+      if (absorbed <= 0) break;
       cur = {
-        echo: target,
+        echo: next,
         shellSpent: cur.shellSpent + feedShellCost(absorbed),
         expFed: cur.expFed + absorbed,
+        tubes: addTubes(cur.tubes, counts),
       };
     }
     if (cur === start) return; // nothing happened
@@ -185,7 +222,7 @@ export class EchoStore {
   // ---- internals ----
 
   private fresh(rarity: Rarity): Snapshot {
-    return { echo: createEcho(rarity), shellSpent: 0, expFed: 0 };
+    return { echo: createEcho(rarity), shellSpent: 0, expFed: 0, tubes: {} };
   }
 
   /** Commit a new snapshot, pushing the previous one onto the undo stack. */
@@ -208,7 +245,9 @@ export class EchoStore {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return null;
       const s = JSON.parse(raw) as Snapshot;
-      if (s?.echo && [2, 3, 4, 5].includes(s.echo.rarity)) return s;
+      // The UI is 5★-only; discard sessions persisted before lower rarities were dropped.
+      // Older sessions predate the tube ledger — default it.
+      if (s?.echo && s.echo.rarity === 5) return { ...s, tubes: s.tubes ?? {} };
     } catch {
       /* ignore malformed */
     }

@@ -3,18 +3,19 @@ import { StatType } from '../../core/models';
 import { formatStatValue, statById } from '../../data/substats.data';
 
 /**
- * Atomic display of a substat: a category-coloured diamond, the stat label, and
- * (optionally) a rolled/threshold value. Reused in the picker, selected list,
- * echo card and tune panel.
+ * Atomic display of a substat: a category-coloured ✦ pip, the stat label,
+ * and (optionally) a rolled/threshold value. Reused wherever a stat is
+ * named outside a ww-stat-row (picker chips, summaries).
  */
 @Component({
   selector: 'app-stat-badge',
   template: `
     @if (resolved(); as s) {
-      <span class="inline-flex w-full items-center gap-1">
-        <span class="cat-diamond num truncate text-inherit" [class]="'cat-' + s.category">{{ s.label }}</span>
+      <span class="inline-flex w-full min-w-0 items-center gap-2" [class]="'cat-' + s.category">
+        <span class="pip num text-[10px]" aria-hidden="true">✦</span>
+        <span class="truncate">{{ s.label }}</span>
         @if (valueText()) {
-          <span class="num ml-auto whitespace-nowrap font-semibold text-gold">{{ valueText() }}</span>
+          <span class="num ml-auto whitespace-nowrap font-bold text-gold">{{ valueText() }}</span>
         }
       </span>
     }
