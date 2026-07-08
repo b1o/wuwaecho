@@ -60,6 +60,11 @@ export function tubeCounts(xp: number): Record<string, number> {
   return Object.fromEntries(tubesForXp(xp).map((t) => [t.tube.id, t.count]));
 }
 
+/** Total Echo EXP a `tubeId → count` record provides. */
+export function tubesExp(counts: Readonly<Record<string, number>>): number {
+  return SEALED_TUBES.reduce((sum, t) => sum + t.exp * (counts[t.id] ?? 0), 0);
+}
+
 /** Shell Credit spent per point of Echo EXP fed (baked into each tube's cost of use). */
 export const SHELL_PER_EXP = 0.1;
 

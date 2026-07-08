@@ -134,12 +134,4 @@ describe('EchoStore', () => {
     expect(store.echo()).toBe(before);
     expect(store.transducersSpent()).toBe(0);
   });
-
-  it('target toggles are tracked', () => {
-    store.toggleTarget('crit_rate');
-    store.toggleTarget('crit_dmg');
-    expect(store.targetIds().size).toBe(2);
-    store.toggleTarget('crit_rate');
-    expect(store.targetIds().has('crit_rate')).toBe(false);
-  });
 });

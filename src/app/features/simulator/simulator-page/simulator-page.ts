@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { EchoStore } from '../../../services/echo-store';
+import { GoalStore } from '../../../services/goal-store';
 import { StatType } from '../../../core/models';
 import { formatInt, formatPercent } from '../../../core/format';
 import { nextSubstatProbability } from '../../../core/probability';
+import { estimateFullSend } from '../../../core/estimate';
 import { xpForLevel } from '../../../core/echo-engine';
 import {
   SEALED_TUBES,
@@ -13,7 +15,8 @@ import {
 import { EchoCard } from '../echo-card/echo-card';
 import { XpFeeder } from '../xp-feeder/xp-feeder';
 import { RerollPanel } from '../reroll-panel/reroll-panel';
-import { SubstatPicker } from '../../../shared/substat-picker/substat-picker';
+import { GoalPicker, MinChange } from '../../../shared/goal-picker/goal-picker';
+import { EstimateReadout } from '../../../shared/estimate-readout/estimate-readout';
 import { WwButton } from '../../../ui';
 
 /** "2 Premium · 1 Basic" for an XP amount ("" when zero). */
@@ -25,18 +28,24 @@ function tubeLabel(xp: number): string {
 
 @Component({
   selector: 'app-simulator-page',
-  imports: [EchoCard, XpFeeder, RerollPanel, SubstatPicker, WwButton],
+  imports: [EchoCard, XpFeeder, RerollPanel, GoalPicker, EstimateReadout, WwButton],
   templateUrl: './simulator-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SimulatorPage {
   protected readonly store = inject(EchoStore);
+  protected readonly goalStore = inject(GoalStore);
   protected readonly fmt = formatInt;
   protected readonly pct = formatPercent;
   protected readonly tunerCost = TUNE_TUNER_COST;
 
-  /** Whether the "target build" picker overlay is expanded. */
+  /** Whether the goal picker is expanded. */
   protected readonly showTargets = signal(false);
+
+  /** Live full-send cost forecast for the current goal (null until a stat is set). */
+  protected readonly estimate = computed(() =>
+    this.goalStore.size() ? estimateFullSend(this.goalStore.goal()) : null,
+  );
   /** Whether the manual tube-feeding console is expanded. */
   protected readonly showFeeder = signal(false);
 
@@ -71,13 +80,13 @@ export class SimulatorPage {
     nextSubstatProbability(this.store.echo().substats.length),
   );
 
-  /** Desired targets not yet on the echo. */
+  /** Goal stats not yet on the echo. */
   protected readonly targetsRemaining = computed(() => {
     const present = new Set(this.store.echo().substats.map((s) => s.typeId));
-    return [...this.store.targetIds()].filter((id) => !present.has(id));
+    return [...this.goalStore.ids()].filter((id) => !present.has(id));
   });
 
-  /** Chance the next tune reveals ANY still-wanted target. */
+  /** Chance the next tune reveals ANY still-wanted goal stat. */
   protected readonly chanceHitTarget = computed(
     () => this.targetsRemaining().length * this.perStatChance(),
   );
@@ -87,7 +96,11 @@ export class SimulatorPage {
     else this.store.feedTubes(tubeCounts(this.xpToTarget()));
   }
 
-  protected onTargetPick(stat: StatType): void {
-    this.store.toggleTarget(stat.id);
+  protected onGoalPick(stat: StatType): void {
+    this.goalStore.toggle(stat.id);
+  }
+
+  protected onGoalMin(change: MinChange): void {
+    this.goalStore.setMin(change.id, change.min);
   }
 }

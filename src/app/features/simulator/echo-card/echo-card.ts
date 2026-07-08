@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { EchoStore } from '../../../services/echo-store';
+import { GoalStore } from '../../../services/goal-store';
 import { LEVELS_PER_SUBSTAT } from '../../../data/economy.config';
 import { SubstatRoll } from '../../../core/models';
 import { formatInt } from '../../../core/format';
@@ -24,6 +25,7 @@ interface SlotView {
 })
 export class EchoCard {
   protected readonly store = inject(EchoStore);
+  private readonly goalStore = inject(GoalStore);
   protected readonly fmt = formatInt;
   protected readonly levelsPerSubstat = LEVELS_PER_SUBSTAT;
 
@@ -33,7 +35,7 @@ export class EchoCard {
     const substats = this.store.echo().substats;
     const total = this.store.substatSlots();
     const unlocked = this.store.unlockedSlots();
-    const targets = this.store.targetIds();
+    const targets = this.goalStore.ids();
     const last = this.store.lastReveal();
     return Array.from({ length: total }, (_, i): SlotView => {
       const roll = i < substats.length ? substats[i] : null;

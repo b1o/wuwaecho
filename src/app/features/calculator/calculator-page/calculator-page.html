@@ -21,7 +21,8 @@
             Pick what the reroll should land.
           } @else {
             {{ modifyCost() }} Transducer{{ modifyCost() === 1 ? '' : 's' }} per Modify · expected ≈
-            <span class="font-bold text-gold">{{ fmt(expectedTransducers()) }}</span> to hit
+            <span class="font-bold text-gold">{{ fmt(expectedTransducers()) }}</span> total,
+            relocking hits
           }
         </div>
         @if (hitBreakdown().length) {

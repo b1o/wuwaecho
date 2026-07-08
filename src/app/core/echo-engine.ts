@@ -8,6 +8,8 @@ import {
   SHELL_PER_EXP,
   TUNE_SHELL_COST,
   transducerCost,
+  tubeCounts,
+  tubesExp,
 } from '../data/economy.config';
 
 /** Create a fresh, level-0, un-tuned echo of the given rarity. */
@@ -179,4 +181,39 @@ export function feedToNextMilestone(echo: EchoState): EchoState {
   if (milestone == null) return echo;
   const target = xpForLevel(echo.rarity, milestone);
   return target > echo.xp ? feedXp(echo, target - echo.xp) : echo;
+}
+
+/**
+ * The ordered tube feeds that take a fresh echo 0 → max level, one feed per
+ * substat milestone (the smallest tube combo for each gap, with XP carryover).
+ * Pure and deterministic — the single source of truth for what leveling costs,
+ * shared by the store's {@link levelAndTuneToMax} and the cost estimates.
+ */
+export function milestoneFeeds(rarity: Rarity = DEFAULT_RARITY): Record<string, number>[] {
+  const feeds: Record<string, number>[] = [];
+  let echo = createEcho(rarity);
+  const cap = xpForLevel(rarity, maxLevel(echo));
+  let guard = 0;
+  while (!isMaxLevel(echo) && guard++ < 50) {
+    const milestone = feedToNextMilestone(echo);
+    let needed = milestone.xp - echo.xp;
+    if (needed <= 0) needed = cap - echo.xp; // no milestone left but not maxed → top off
+    if (needed <= 0) break;
+    const counts = tubeCounts(needed);
+    feeds.push(counts);
+    echo = feedXp(echo, tubesExp(counts));
+  }
+  return feeds;
+}
+
+/** Tube/XP plan for crafting one echo 0 → max with carryover (pure, no RNG). */
+export function fullCraftPlan(rarity: Rarity = DEFAULT_RARITY): {
+  tubes: Record<string, number>;
+  xp: number;
+} {
+  const tubes: Record<string, number> = {};
+  for (const feed of milestoneFeeds(rarity)) {
+    for (const [id, n] of Object.entries(feed)) tubes[id] = (tubes[id] ?? 0) + n;
+  }
+  return { tubes, xp: xpForLevel(rarity, RARITIES[rarity].maxLevel) };
 }

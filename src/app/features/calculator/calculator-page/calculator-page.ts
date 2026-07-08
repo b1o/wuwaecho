@@ -5,6 +5,7 @@ import {
   rerollHitDistribution,
   rerollProbability,
 } from '../../../core/probability';
+import { estimateAdaptiveReroll } from '../../../core/estimate';
 import { MAX_SUBSTATS, statById } from '../../../data/substats.data';
 import { transducerCost } from '../../../data/economy.config';
 import { formatInt, formatPercent } from '../../../core/format';
@@ -104,10 +105,17 @@ export class CalculatorPage {
     return rows;
   });
 
-  /** Expected Transducers until one Modify hits, at this lock setup. */
+  /**
+   * Expected Transducers to land the whole goal playing optimally: reroll, lock
+   * every new hit, repeat. Strictly ≤ the fixed-locks figure — securing hits as
+   * they come shrinks the pool and shortens the hunt.
+   */
   protected readonly expectedTransducers = computed(() => {
-    const p = this.result().probability;
-    return p > 0 ? Math.ceil(this.modifyCost() / p) : Infinity;
+    if (this.overCommitted()) return Infinity;
+    const constraints = this.advanced()
+      ? this.chosen()
+      : this.chosen().map((c) => ({ typeId: c.typeId }));
+    return estimateAdaptiveReroll(constraints, this.locked());
   });
 
   /** Wanted picker: toggle a stat the roll must land (stealing it from the locks). */

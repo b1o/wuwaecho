@@ -10,6 +10,7 @@ import {
   isMaxLevel,
   levelOf,
   maxLevel,
+  milestoneFeeds,
   nextMilestoneLevel,
   rerollEcho,
   tuneNext,
@@ -17,7 +18,7 @@ import {
   xpForLevel,
   xpToNextLevel,
 } from '../core/echo-engine';
-import { RARITIES, SEALED_TUBES, TUNE_TUNER_COST, tubeCounts } from '../data/economy.config';
+import { RARITIES, TUNE_TUNER_COST, tubeCounts, tubesExp } from '../data/economy.config';
 
 /** A full, undoable snapshot of a crafting session. */
 interface Snapshot {
@@ -28,11 +29,6 @@ interface Snapshot {
   tubes: Readonly<Record<string, number>>;
   /** Transducers consumed on Data-Modify rerolls this session. */
   transducers: number;
-}
-
-/** Total XP a set of tubes provides. */
-function tubesExp(counts: Readonly<Record<string, number>>): number {
-  return SEALED_TUBES.reduce((sum, t) => sum + t.exp * (counts[t.id] ?? 0), 0);
 }
 
 /** Merge two tube-count records. */
@@ -60,8 +56,6 @@ export class EchoStore {
 
   /** Most recently revealed substat, for reveal animations. */
   readonly lastReveal = signal<SubstatRoll | null>(null);
-  /** Desired substats for the optional "target build" overlay. */
-  readonly targetIds = signal<ReadonlySet<string>>(new Set());
 
   // ---- derived, read-only views ----
   readonly echo = computed(() => this.state().echo);
@@ -187,32 +181,25 @@ export class EchoStore {
   levelAndTuneToMax(): void {
     const start = this.state();
     let cur = start;
-    let guard = 0;
-    while (guard++ < 50 && !(isMaxLevel(cur.echo) && !canTune(cur.echo))) {
-      // fill any unlocked-but-empty slot first
+    // Feed each milestone's tubes (shared with the estimates), tuning the newly
+    // unlocked slot after each feed — so the tube ledger can never drift.
+    for (const counts of milestoneFeeds(cur.echo.rarity)) {
+      const next = feedXp(cur.echo, tubesExp(counts));
+      const absorbed = next.xp - cur.echo.xp;
+      if (absorbed > 0) {
+        cur = {
+          ...cur,
+          echo: next,
+          shellSpent: cur.shellSpent + feedShellCost(absorbed),
+          expFed: cur.expFed + absorbed,
+          tubes: addTubes(cur.tubes, counts),
+        };
+      }
       if (canTune(cur.echo)) {
         const res = tuneNext(cur.echo);
         this.lastReveal.set(res.revealed);
         cur = { ...cur, echo: res.echo, shellSpent: cur.shellSpent + res.shellSpent };
-        continue;
       }
-      // otherwise feed tubes up to the next milestone
-      const target = feedToNextMilestone(cur.echo);
-      let needed = target.xp - cur.echo.xp;
-      // no more milestones but not maxed → top off to max level
-      if (needed <= 0) needed = xpForLevel(cur.echo.rarity, maxLevel(cur.echo)) - cur.echo.xp;
-      if (needed <= 0) break;
-      const counts = tubeCounts(needed);
-      const next = feedXp(cur.echo, tubesExp(counts));
-      const absorbed = next.xp - cur.echo.xp;
-      if (absorbed <= 0) break;
-      cur = {
-        ...cur,
-        echo: next,
-        shellSpent: cur.shellSpent + feedShellCost(absorbed),
-        expFed: cur.expFed + absorbed,
-        tubes: addTubes(cur.tubes, counts),
-      };
     }
     if (cur === start) return; // nothing happened
     this.history.set([...this.history(), start]);
@@ -227,16 +214,6 @@ export class EchoStore {
     this.history.set(hist.slice(0, -1));
     this.lastReveal.set(null);
     this.persist();
-  }
-
-  toggleTarget(id: string): void {
-    const next = new Set(this.targetIds());
-    next.has(id) ? next.delete(id) : next.add(id);
-    this.targetIds.set(next);
-  }
-
-  clearTargets(): void {
-    this.targetIds.set(new Set());
   }
 
   // ---- internals ----
