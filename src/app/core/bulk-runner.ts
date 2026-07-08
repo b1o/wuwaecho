@@ -10,7 +10,13 @@ import {
   tuneNext,
 } from './echo-engine';
 import { statById } from '../data/substats.data';
-import { DEFAULT_RARITY, TUNE_SHELL_COST, TUNE_TUNER_COST, tubesExp } from '../data/economy.config';
+import {
+  DEFAULT_RARITY,
+  TUNE_SHELL_COST,
+  TUNE_TUNER_COST,
+  TubePolicy,
+  tubesExp,
+} from '../data/economy.config';
 import { Strategy, evaluateRules } from './strategy';
 
 /** The lowest roll value of a stat that satisfies a min threshold (for goal checks). */
@@ -47,8 +53,9 @@ export function* runCrafts(
   goal: readonly ValueConstraint[],
   strategy: Strategy,
   rng: Rng,
+  policy: TubePolicy = 'smallest-exact',
 ): Generator<CraftResult> {
-  const feeds = milestoneFeeds(DEFAULT_RARITY);
+  const feeds = milestoneFeeds(DEFAULT_RARITY, policy);
   const goalIds = new Set(goal.map((c) => c.typeId));
   goal.forEach((c) => statById(c.typeId)); // fail fast on an unknown goal stat id
 

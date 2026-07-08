@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { EchoStore } from './echo-store';
+import { SimConfig } from './sim-config';
 import { RARITIES, TUNE_SHELL_COST, TUNE_TUNER_COST } from '../data/economy.config';
 
 describe('EchoStore', () => {
@@ -124,6 +125,13 @@ describe('EchoStore', () => {
     // milestones 4,400 / 16,500 / 39,600 / 79,100 / 142,600 with tube carryover
     expect(store.tubesSpent()).toEqual({ premium: 25, advanced: 7, medium: 2, basic: 4 });
     expect(store.expFed()).toBe(142_600);
+  });
+
+  it('max-out honors the premium-only tube policy', () => {
+    TestBed.inject(SimConfig).setTubePolicy('premium-only');
+    store.levelAndTuneToMax();
+    expect(store.tubesSpent()).toEqual({ premium: 29 });
+    expect(store.expFed()).toBe(142_600); // still fully leveled; only the tube mix changed
   });
 
   it('reroll is a no-op before the echo is fully tuned', () => {

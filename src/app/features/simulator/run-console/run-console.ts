@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { GoalStore } from '../../../services/goal-store';
 import { SimRunner } from '../../../services/sim-runner';
+import { SimConfig } from '../../../services/sim-config';
 import { formatInt } from '../../../core/format';
 import { estimateStrategy } from '../../../core/estimate';
 import { SubstatRoll } from '../../../core/models';
@@ -50,6 +51,7 @@ interface WinnerSlot {
 export class RunConsole {
   protected readonly goalStore = inject(GoalStore);
   protected readonly runner = inject(SimRunner);
+  private readonly config = inject(SimConfig);
   protected readonly fmt = formatInt;
 
   protected readonly method = signal<Method>('full');
@@ -69,7 +71,14 @@ export class RunConsole {
   );
 
   protected readonly estimate = computed(() =>
-    this.hasGoal() ? estimateStrategy(this.goalStore.goal(), this.activeStrategy()) : null,
+    this.hasGoal()
+      ? estimateStrategy(this.goalStore.goal(), this.activeStrategy(), {
+          policy: this.config.tubePolicy(),
+          warn: this.config.warnThreshold(),
+          extreme: this.config.runCap(),
+          mcTrials: this.config.mcTrials(),
+        })
+      : null,
   );
 
   protected readonly goalChips = computed<GoalChip[]>(() =>
@@ -92,7 +101,12 @@ export class RunConsole {
 
   protected start(): void {
     if (!this.hasGoal() || this.runner.running) return;
-    void this.runner.start(this.goalStore.goal(), this.activeStrategy());
+    void this.runner.start(this.goalStore.goal(), this.activeStrategy(), {
+      cap: this.config.runCap(),
+      chunk: this.config.chunkSize(),
+      policy: this.config.tubePolicy(),
+      seed: this.config.seedOverride() ?? undefined,
+    });
   }
 
   protected stop(): void {

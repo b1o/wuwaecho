@@ -5,6 +5,7 @@ import { runCrafts } from '../core/bulk-runner';
 import { Strategy } from '../core/strategy';
 import { mulberry32 } from '../core/rng';
 import { EXTREME_ECHOES } from '../core/estimate';
+import { TubePolicy } from '../data/economy.config';
 
 export type RunStatus = 'idle' | 'running' | 'done' | 'capped' | 'stopped';
 
@@ -15,6 +16,8 @@ export interface RunOptions {
   chunk?: number;
   /** Fixed seed for reproducibility; defaults to a time-based seed. */
   seed?: number;
+  /** How XP is converted to tubes for the cost ledger. */
+  policy?: TubePolicy;
 }
 
 /**
@@ -59,7 +62,7 @@ export class SimRunner {
     this.status.set('running');
     this.winner.set(null);
 
-    const gen = runCrafts(goal, strategy, mulberry32(seed));
+    const gen = runCrafts(goal, strategy, mulberry32(seed), opts.policy);
     const t0 = performance.now();
     let echoes = 0;
     let totals: CostLedger = EMPTY_LEDGER;

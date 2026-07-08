@@ -1,5 +1,6 @@
-import { computed, Service, signal } from '@angular/core';
+import { computed, inject, Service, signal } from '@angular/core';
 import { EchoState, Rarity, SubstatRoll } from '../core/models';
+import { SimConfig } from './sim-config';
 import {
   canTune,
   createEcho,
@@ -51,6 +52,7 @@ const STORAGE_KEY = 'wuwa-echo-sim.session.v1';
  */
 @Service()
 export class EchoStore {
+  private readonly config = inject(SimConfig);
   private readonly state = signal<Snapshot>(this.load() ?? this.fresh(5));
   private readonly history = signal<Snapshot[]>([]);
 
@@ -145,7 +147,7 @@ export class EchoStore {
     const target = feedToNextMilestone(cur.echo);
     const needed = target.xp - cur.echo.xp;
     if (needed <= 0) return;
-    this.feedTubes(tubeCounts(needed));
+    this.feedTubes(tubeCounts(needed, this.config.tubePolicy()));
   }
 
   /** Reveal the next substat (throws-safe: no-op if nothing to tune). */
@@ -183,7 +185,7 @@ export class EchoStore {
     let cur = start;
     // Feed each milestone's tubes (shared with the estimates), tuning the newly
     // unlocked slot after each feed — so the tube ledger can never drift.
-    for (const counts of milestoneFeeds(cur.echo.rarity)) {
+    for (const counts of milestoneFeeds(cur.echo.rarity, this.config.tubePolicy())) {
       const next = feedXp(cur.echo, tubesExp(counts));
       const absorbed = next.xp - cur.echo.xp;
       if (absorbed > 0) {

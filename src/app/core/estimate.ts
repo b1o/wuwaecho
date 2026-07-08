@@ -6,17 +6,37 @@ import { runCrafts } from './bulk-runner';
 import { mulberry32 } from './rng';
 import { Strategy } from './strategy';
 import { MAX_SUBSTATS, STAT_TYPES, TOTAL_STAT_TYPES } from '../data/substats.data';
-import { TUNE_SHELL_COST, TUNE_TUNER_COST, transducerCost, tubesExp } from '../data/economy.config';
+import {
+  TUNE_SHELL_COST,
+  TUNE_TUNER_COST,
+  transducerCost,
+  TubePolicy,
+  tubesExp,
+} from '../data/economy.config';
 
 /** Expected echoes past which a run is impractical / effectively endless. */
 export const WARN_ECHOES = 2_500;
 export const EXTREME_ECHOES = 50_000;
+/** Default Monte-Carlo trials for mixed-pool strategy estimates. */
+export const DEFAULT_MC_TRIALS = 10_000;
 
 export type EstimateWarning = 'none' | 'long' | 'extreme';
 
-export function warningFor(expectedEchoes: number): EstimateWarning {
-  if (expectedEchoes > EXTREME_ECHOES) return 'extreme';
-  if (expectedEchoes > WARN_ECHOES) return 'long';
+/** Tunable knobs for the estimates, defaulting to the shipped constants. */
+export interface EstimateOptions {
+  policy?: TubePolicy;
+  warn?: number;
+  extreme?: number;
+  mcTrials?: number;
+}
+
+export function warningFor(
+  expectedEchoes: number,
+  warn = WARN_ECHOES,
+  extreme = EXTREME_ECHOES,
+): EstimateWarning {
+  if (expectedEchoes > extreme) return 'extreme';
+  if (expectedEchoes > warn) return 'long';
   return 'none';
 }
 
@@ -40,8 +60,8 @@ export interface Estimate {
  * Deterministic cost of taking one echo from 0 → fully-tuned +25: the tube plan,
  * one tune per slot (tuners + flat tune shell), and the leveling shell.
  */
-export function fullSendPerEcho(): CostLedger {
-  const plan = fullCraftPlan();
+export function fullSendPerEcho(policy: TubePolicy = 'smallest-exact'): CostLedger {
+  const plan = fullCraftPlan(undefined, policy);
   const slots = MAX_SUBSTATS;
   return {
     echoes: 1,
@@ -53,16 +73,19 @@ export function fullSendPerEcho(): CostLedger {
 }
 
 /** Full-send estimate: craft complete echoes until one matches the goal. */
-export function estimateFullSend(goal: readonly ValueConstraint[]): Estimate {
+export function estimateFullSend(
+  goal: readonly ValueConstraint[],
+  opts: EstimateOptions = {},
+): Estimate {
   const pHit = fullEchoProbability(goal).probability;
   const expectedEchoes = pHit > 0 ? 1 / pHit : Infinity;
-  const perEcho = fullSendPerEcho();
+  const perEcho = fullSendPerEcho(opts.policy);
   return {
     pHit,
     expectedEchoes,
     perEcho,
     expected: scaleLedger(perEcho, expectedEchoes),
-    warning: warningFor(expectedEchoes),
+    warning: warningFor(expectedEchoes, opts.warn, opts.extreme),
   };
 }
 
@@ -179,8 +202,8 @@ export function estimateAdaptiveReroll(
 // ---------------------------------------------------------------------------
 
 /** Cumulative cost of crafting through each milestone (index m = m feeds + m tunes). */
-function milestoneLedgers(): CostLedger[] {
-  const feeds = milestoneFeeds();
+function milestoneLedgers(policy: TubePolicy): CostLedger[] {
+  const feeds = milestoneFeeds(undefined, policy);
   const cum: CostLedger[] = [EMPTY_LEDGER];
   let echo = createEcho();
   let running = EMPTY_LEDGER;
@@ -238,11 +261,12 @@ function analyzeSinglePool(
   goal: readonly ValueConstraint[],
   pool: ReadonlySet<string>,
   strategy: Strategy,
+  policy: TubePolicy,
 ): StrategyTypeAnalysis {
   const goalIds = new Set(goal.map((c) => c.typeId));
   const goalSize = goalIds.size;
   const req = requirementsByMilestone(strategy);
-  const cum = milestoneLedgers();
+  const cum = milestoneLedgers(policy);
   const perAttempt = (m: number): CostLedger => ({ ...cum[m], echoes: 1 });
 
   // Split the 13 types into four disjoint categories.
@@ -315,7 +339,7 @@ export function strategySurvival(goal: readonly ValueConstraint[], strategy: Str
   const goalIds = new Set(goal.map((c) => c.typeId));
   const pool = sharedPool(strategy, goalIds);
   if (!pool) throw new Error('strategySurvival: rules do not share one pool');
-  return analyzeSinglePool(goal, pool, strategy).survival;
+  return analyzeSinglePool(goal, pool, strategy, 'smallest-exact').survival;
 }
 
 function assembleEstimate(
@@ -323,6 +347,7 @@ function assembleEstimate(
   eCost: CostLedger,
   pDiscard: number,
   method: 'analytic' | 'mc',
+  opts: EstimateOptions,
 ): Estimate {
   const expectedEchoes = pHit > 0 ? 1 / pHit : Infinity;
   return {
@@ -330,7 +355,7 @@ function assembleEstimate(
     expectedEchoes,
     perEcho: eCost,
     expected: scaleLedger(eCost, expectedEchoes),
-    warning: warningFor(expectedEchoes),
+    warning: warningFor(expectedEchoes, opts.warn, opts.extreme),
     expectedDiscards: pDiscard * expectedEchoes,
     method,
   };
@@ -340,10 +365,11 @@ function assembleEstimate(
 function monteCarloStrategy(
   goal: readonly ValueConstraint[],
   strategy: Strategy,
-  trials = 10_000,
+  opts: EstimateOptions,
   seed = 0x5c2a,
 ): Estimate {
-  const gen = runCrafts(goal, strategy, mulberry32(seed));
+  const trials = opts.mcTrials ?? DEFAULT_MC_TRIALS;
+  const gen = runCrafts(goal, strategy, mulberry32(seed), opts.policy);
   let hits = 0;
   let discards = 0;
   let total = EMPTY_LEDGER;
@@ -355,26 +381,31 @@ function monteCarloStrategy(
   }
   const pHit = hits / trials;
   const eCost = scaleLedger(total, 1 / trials);
-  return assembleEstimate(pHit, eCost, discards / trials, 'mc');
+  return assembleEstimate(pHit, eCost, discards / trials, 'mc', opts);
 }
 
 /**
  * Cost estimate for a tune & scrap {@link Strategy}. Exact when every rule shares
  * one pool (a hypergeometric DP over the 5-draw process); otherwise a seeded
- * 10k-trial Monte-Carlo through {@link runCrafts}. Empty strategy → full send.
+ * Monte-Carlo through {@link runCrafts}. Empty strategy → full send.
  */
-export function estimateStrategy(goal: readonly ValueConstraint[], strategy: Strategy): Estimate {
-  if (!strategy.length) return { ...estimateFullSend(goal), method: 'analytic' };
+export function estimateStrategy(
+  goal: readonly ValueConstraint[],
+  strategy: Strategy,
+  opts: EstimateOptions = {},
+): Estimate {
+  if (!strategy.length) return { ...estimateFullSend(goal, opts), method: 'analytic' };
   const goalIds = new Set(goal.map((c) => c.typeId));
   const pool = sharedPool(strategy, goalIds);
-  if (!pool) return monteCarloStrategy(goal, strategy);
+  if (!pool) return monteCarloStrategy(goal, strategy, opts);
 
-  const analysis = analyzeSinglePool(goal, pool, strategy);
+  const analysis = analyzeSinglePool(goal, pool, strategy, opts.policy ?? 'smallest-exact');
   const valueProb = goal.reduce((p, c) => p * valueConstraintProbability(c), 1);
   return assembleEstimate(
     analysis.pHitTypes * valueProb,
     analysis.eCost,
     analysis.pDiscard,
     'analytic',
+    opts,
   );
 }

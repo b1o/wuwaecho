@@ -32,11 +32,25 @@ export interface TubeCount {
 }
 
 /**
- * Smallest tube combo covering `xp`, greedy largest-first. Tubes convert by
- * their XP ratios (1 Premium = 2.5 Advanced = 5 Medium = 10 Basic), so this is
- * also the cheapest combo; a sub-Basic remainder rounds up to one Basic.
+ * How a required XP amount is turned into concrete tubes.
+ * - `smallest-exact`: the cheapest combo (greedy largest-first, sub-Basic rounds up).
+ * - `premium-only`: `ceil(xp / 5000)` Premium tubes — inventory-realistic bulk feeding
+ *   that deliberately wastes carryover XP.
  */
-export function tubesForXp(xp: number): TubeCount[] {
+export type TubePolicy = 'smallest-exact' | 'premium-only';
+
+const PREMIUM = SEALED_TUBES.find((t) => t.id === 'premium')!;
+
+/**
+ * The tubes covering `xp` under a {@link TubePolicy} (default `smallest-exact`).
+ * Tubes convert by their XP ratios (1 Premium = 2.5 Advanced = 5 Medium = 10
+ * Basic), so the smallest combo is also the cheapest.
+ */
+export function tubesForXp(xp: number, policy: TubePolicy = 'smallest-exact'): TubeCount[] {
+  if (xp <= 0) return [];
+  if (policy === 'premium-only') {
+    return [{ tube: PREMIUM, count: Math.ceil(xp / PREMIUM.exp) }];
+  }
   const out: TubeCount[] = [];
   let left = xp;
   for (const tube of [...SEALED_TUBES].reverse()) {
@@ -56,8 +70,11 @@ export function tubesForXp(xp: number): TubeCount[] {
 }
 
 /** {@link tubesForXp} as a `tubeId → count` record, for feeding. */
-export function tubeCounts(xp: number): Record<string, number> {
-  return Object.fromEntries(tubesForXp(xp).map((t) => [t.tube.id, t.count]));
+export function tubeCounts(
+  xp: number,
+  policy: TubePolicy = 'smallest-exact',
+): Record<string, number> {
+  return Object.fromEntries(tubesForXp(xp, policy).map((t) => [t.tube.id, t.count]));
 }
 
 /** Total Echo EXP a `tubeId → count` record provides. */

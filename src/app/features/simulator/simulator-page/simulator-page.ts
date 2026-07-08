@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { EchoStore } from '../../../services/echo-store';
 import { GoalStore } from '../../../services/goal-store';
+import { SimConfig } from '../../../services/sim-config';
 import { StatType } from '../../../core/models';
 import { formatInt, formatPercent } from '../../../core/format';
 import { nextSubstatProbability } from '../../../core/probability';
@@ -9,22 +10,25 @@ import { xpForLevel } from '../../../core/echo-engine';
 import {
   SEALED_TUBES,
   TUNE_TUNER_COST,
+  TubePolicy,
   tubeCounts,
   tubesForXp,
 } from '../../../data/economy.config';
 import { EchoCard } from '../echo-card/echo-card';
 import { XpFeeder } from '../xp-feeder/xp-feeder';
 import { RerollPanel } from '../reroll-panel/reroll-panel';
+import { ActivatedRoute } from '@angular/router';
 import { GoalPicker, MinChange } from '../../../shared/goal-picker/goal-picker';
 import { EstimateReadout } from '../../../shared/estimate-readout/estimate-readout';
 import { RunConsole } from '../run-console/run-console';
+import { SimConfigPanel } from '../sim-config-panel/sim-config-panel';
 import { WwButton, WwSegmented, WwSegOption } from '../../../ui';
 
 type SimMode = 'manual' | 'auto';
 
 /** "2 Premium · 1 Basic" for an XP amount ("" when zero). */
-function tubeLabel(xp: number): string {
-  return tubesForXp(xp)
+function tubeLabel(xp: number, policy: TubePolicy): string {
+  return tubesForXp(xp, policy)
     .map((t) => `${t.count} ${t.tube.short}`)
     .join(' · ');
 }
@@ -38,6 +42,7 @@ function tubeLabel(xp: number): string {
     GoalPicker,
     EstimateReadout,
     RunConsole,
+    SimConfigPanel,
     WwButton,
     WwSegmented,
   ],
@@ -47,9 +52,13 @@ function tubeLabel(xp: number): string {
 export class SimulatorPage {
   protected readonly store = inject(EchoStore);
   protected readonly goalStore = inject(GoalStore);
+  protected readonly config = inject(SimConfig);
   protected readonly fmt = formatInt;
   protected readonly pct = formatPercent;
   protected readonly tunerCost = TUNE_TUNER_COST;
+
+  /** Dev-only SimConfig panel, gated once on the `?dev` query flag. */
+  protected readonly showDevPanel = inject(ActivatedRoute).snapshot.queryParamMap.has('dev');
 
   /** Manual single-echo crafting vs. bulk automation. */
   protected readonly mode = signal<SimMode>('manual');
@@ -63,7 +72,13 @@ export class SimulatorPage {
 
   /** Live full-send cost forecast for the current goal (null until a stat is set). */
   protected readonly estimate = computed(() =>
-    this.goalStore.size() ? estimateFullSend(this.goalStore.goal()) : null,
+    this.goalStore.size()
+      ? estimateFullSend(this.goalStore.goal(), {
+          policy: this.config.tubePolicy(),
+          warn: this.config.warnThreshold(),
+          extreme: this.config.runCap(),
+        })
+      : null,
   );
   /** Whether the manual tube-feeding console is expanded. */
   protected readonly showFeeder = signal(false);
@@ -78,7 +93,9 @@ export class SimulatorPage {
     return Math.max(0, xpForLevel(echo.rarity, this.levelTarget()) - echo.xp);
   });
   /** The XP cost expressed as sealed tubes, e.g. "2 Premium · 1 Basic". */
-  protected readonly tubesToTarget = computed(() => tubeLabel(this.xpToTarget()));
+  protected readonly tubesToTarget = computed(() =>
+    tubeLabel(this.xpToTarget(), this.config.tubePolicy()),
+  );
 
   /** Everything consumed this session — tubes, tuners, transducers ("" when nothing). */
   protected readonly sessionCost = computed(() => {
@@ -112,7 +129,7 @@ export class SimulatorPage {
 
   protected levelUp(): void {
     if (this.store.nextMilestone() !== null) this.store.feedToMilestone();
-    else this.store.feedTubes(tubeCounts(this.xpToTarget()));
+    else this.store.feedTubes(tubeCounts(this.xpToTarget(), this.config.tubePolicy()));
   }
 
   protected onGoalPick(stat: StatType): void {
