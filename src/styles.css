@@ -599,6 +599,12 @@
     font-weight: 700;
   }
 
+  /* method-comparison: the leanest route card */
+  .route-lean {
+    background: color-mix(in srgb, var(--color-gold) 9%, var(--color-glass));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold) 50%, transparent);
+  }
+
   /* guardrail / low-odds warning banner */
   .banner-warn {
     display: flex;

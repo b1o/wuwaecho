@@ -29,6 +29,8 @@
 
   <!-- method + strategy + estimate -->
   @if (hasGoal()) {
+    <app-method-comparison />
+
     <div class="pane">
       <ww-segmented [options]="methodOptions" [(value)]="method" />
     </div>

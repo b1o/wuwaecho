@@ -1,0 +1,50 @@
+@if (routes().length) {
+  <div class="pane flex flex-col gap-3">
+    <div class="flex items-baseline justify-between gap-3">
+      <span class="pane-title">Cheapest path to this goal</span>
+      <span class="num text-[11px] text-ink-faint">✦ = fewest echoes</span>
+    </div>
+
+    <div class="grid gap-2.5 sm:grid-cols-3">
+      @for (route of routes(); track route.id) {
+        <div class="flex flex-col gap-2 rounded-md bg-glass p-3" [class.route-lean]="route.leanest">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[13px] font-bold">{{ route.label }}</span>
+            @if (route.leanest) {
+              <span class="num text-[10px] font-bold tracking-wide text-gold">✦ LEANEST</span>
+            }
+          </div>
+
+          @if (route.viable) {
+            <div class="num text-sm font-bold text-gold">{{ route.headline }}</div>
+          } @else {
+            <div class="num text-sm font-bold text-ember">{{ route.headline }}</div>
+          }
+
+          <p class="my-0 text-[11.5px] leading-snug text-ink-dim">{{ route.blurb }}</p>
+
+          @if (route.viable) {
+            <div class="mt-auto border-t border-line pt-2">
+              <app-cost-ledger [ledger]="route.ledger" [compact]="true" />
+            </div>
+            @if (route.warning !== 'none') {
+              <span class="num text-[11px] font-semibold text-ember">
+                {{ route.warning === 'extreme' ? 'Hits the run cap' : 'Very long run' }}
+              </span>
+            }
+            @if (route.toCalculator) {
+              <a routerLink="/calculator" class="num text-[11px] font-bold text-gold underline">
+                Plan it in the Calculator →
+              </a>
+            }
+          }
+        </div>
+      }
+    </div>
+
+    <p class="my-0 text-[11px] text-ink-faint">
+      Costs are in different currencies — tubes &amp; tuners for crafting, Transducers for rerolling
+      — so pick by what you actually have. "Leanest" just means the fewest echoes to build.
+    </p>
+  </div>
+}

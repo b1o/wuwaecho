@@ -10,6 +10,7 @@ import { formatStatValue, statById } from '../../../data/substats.data';
 import { EstimateReadout } from '../../../shared/estimate-readout/estimate-readout';
 import { CostLedgerComponent } from '../../../shared/cost-ledger/cost-ledger';
 import { StatFrequency } from '../../../shared/stat-frequency/stat-frequency';
+import { MethodComparison } from '../../../shared/method-comparison/method-comparison';
 import { StrategyBuilder } from '../strategy-builder/strategy-builder';
 import { SubstatSlot } from '../substat-slot/substat-slot';
 import { WwButton, WwSegmented, WwSegOption } from '../../../ui';
@@ -40,6 +41,7 @@ interface WinnerSlot {
     EstimateReadout,
     CostLedgerComponent,
     StatFrequency,
+    MethodComparison,
     StrategyBuilder,
     SubstatSlot,
     WwButton,
