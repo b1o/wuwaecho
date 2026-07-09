@@ -13,6 +13,7 @@ import {
 } from '../../core/estimate';
 import { STRATEGY_PRESETS } from '../../core/strategy';
 import { formatInt, formatOneIn } from '../../core/format';
+import { tubesExp } from '../../data/economy.config';
 import { CostLedgerComponent } from '../cost-ledger/cost-ledger';
 
 type RouteId = 'full' | 'scrap' | 'modify';
@@ -22,12 +23,14 @@ interface RouteView {
   label: string;
   blurb: string;
   headline: string;
+  /** Net cost after discard refunds (Modify keeps its echo, so net = gross). */
   ledger: CostLedger;
   warning: EstimateWarning;
   viable: boolean;
-  /** Expected echoes crafted — the common yardstick for the "leanest" tag. */
-  echoes: number;
-  leanest: boolean;
+  /** Spends Transducers — the scarce, pull-gated currency. */
+  premium: boolean;
+  /** Short highlight badge. */
+  badge: string;
   /** The Modify route can't be run by the bulk runner; point at the Calculator. */
   toCalculator: boolean;
 }
@@ -67,59 +70,62 @@ export class MethodComparison {
     const scrap = estimateStrategy(goal, strict, opts);
     const transducers = estimateAdaptiveReroll(goal, new Set());
     const modifyViable = Number.isFinite(transducers);
-    const modifyLedger = addLedgers(fullSendPerEcho(policy), {
-      ...EMPTY_LEDGER,
-      transducers,
-    });
+    const modifyLedger = addLedgers(fullSendPerEcho(policy), { ...EMPTY_LEDGER, transducers });
 
     const list: RouteView[] = [
       {
         id: 'full',
         label: 'Full send',
         blurb:
-          'Craft complete echoes from scratch until one matches. Best if you have tubes and tuners to burn.',
+          'Craft complete echoes until one matches. Farmable tubes & tuners; discards refund most of it back.',
         headline: `≈ 1 in ${formatOneIn(full.expectedEchoes)} echoes`,
-        ledger: full.expected,
+        ledger: full.expectedNet ?? full.expected,
         warning: full.warning,
         viable: Number.isFinite(full.expectedEchoes),
-        echoes: full.expectedEchoes,
-        leanest: false,
+        premium: false,
+        badge: '',
         toCalculator: false,
       },
       {
         id: 'scrap',
         label: 'Tune & scrap',
         blurb:
-          'Scrap the moment a tune misses a goal stat (Strict preset). Saves Tuners, but burns through more echoes.',
+          'Scrap the moment a tune misses a goal stat (Strict preset). More echoes, but each scrap refunds 75% of its EXP.',
         headline: `≈ 1 in ${formatOneIn(scrap.expectedEchoes)} echoes · ${formatInt(
           scrap.expectedDiscards ?? 0,
         )} scrapped`,
-        ledger: scrap.expected,
+        ledger: scrap.expectedNet ?? scrap.expected,
         warning: scrap.warning,
         viable: Number.isFinite(scrap.expectedEchoes),
-        echoes: scrap.expectedEchoes,
-        leanest: false,
+        premium: false,
+        badge: '',
         toCalculator: false,
       },
       {
         id: 'modify',
         label: 'Craft one + Data Modify',
         blurb:
-          'Build a single maxed echo, then reroll & relock until the goal lands — spends only Transducers after.',
+          'Build one maxed echo, then reroll & relock until the goal lands. Spends Transducers — the scarcest, pull-gated currency.',
         headline: modifyViable
           ? `1 echo + ≈ ${formatInt(transducers)} Transducers`
           : 'Goal too large to reroll',
         ledger: modifyLedger,
         warning: 'none',
         viable: modifyViable,
-        echoes: modifyViable ? 1 : Infinity,
-        leanest: false,
+        premium: true,
+        badge: modifyViable ? 'PREMIUM CURRENCY' : '',
         toCalculator: true,
       },
     ];
 
-    const fewest = Math.min(...list.filter((r) => r.viable).map((r) => r.echoes));
-    for (const r of list) r.leanest = r.viable && r.echoes === fewest;
+    // Among the farmable routes, flag the one that sinks the fewest tubes (net of refunds).
+    const farmable = list.filter((r) => r.viable && !r.premium);
+    if (farmable.length) {
+      const fewest = Math.min(...farmable.map((r) => tubesExp(r.ledger.tubes)));
+      for (const r of farmable) {
+        if (tubesExp(r.ledger.tubes) === fewest) r.badge = '✦ FEWEST TUBES';
+      }
+    }
     return list;
   });
 }

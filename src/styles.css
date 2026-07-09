@@ -599,10 +599,13 @@
     font-weight: 700;
   }
 
-  /* method-comparison: the leanest route card */
+  /* method-comparison: farmable-cheapest vs premium-currency route cards */
   .route-lean {
     background: color-mix(in srgb, var(--color-gold) 9%, var(--color-glass));
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold) 50%, transparent);
+  }
+  .route-premium {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ember) 40%, transparent);
   }
 
   /* guardrail / low-odds warning banner */

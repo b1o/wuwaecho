@@ -7,6 +7,8 @@ import { mulberry32 } from './rng';
 import { Strategy } from './strategy';
 import { MAX_SUBSTATS, STAT_TYPES, TOTAL_STAT_TYPES } from '../data/substats.data';
 import {
+  DISCARD_EXP_REFUND,
+  DISCARD_TUNER_REFUND,
   TUNE_SHELL_COST,
   TUNE_TUNER_COST,
   transducerCost,
@@ -47,13 +49,46 @@ export interface Estimate {
   expectedEchoes: number;
   /** Cost of one echo — deterministic for full send, expected per attempt for a strategy. */
   perEcho: CostLedger;
-  /** perEcho × expectedEchoes. */
+  /** perEcho × expectedEchoes (gross spend). */
   expected: CostLedger;
+  /**
+   * True net cost: {@link expected} minus what discarding every echo but the
+   * winner refunds (75% of their EXP as tubes, 30% of their tuners). Shell isn't
+   * refunded. Undefined when the run never terminates.
+   */
+  expectedNet?: CostLedger;
   warning: EstimateWarning;
   /** Expected echoes scrapped mid-craft (Method 2 only). */
   expectedDiscards?: number;
   /** How the estimate was derived. */
   method?: 'analytic' | 'mc';
+}
+
+/**
+ * Subtract discard refunds from a gross run cost. Every echo but the one you keep
+ * is discarded, returning {@link DISCARD_EXP_REFUND} of its EXP (as tubes) and
+ * {@link DISCARD_TUNER_REFUND} of its tuners; Shell is never refunded. The kept
+ * echo is one completed 5★ (142,600 EXP, 50 tuners).
+ */
+export function applyDiscardRefund(
+  gross: CostLedger,
+  policy: TubePolicy = 'smallest-exact',
+): CostLedger {
+  if (!Number.isFinite(gross.echoes) || gross.echoes <= 0) return gross;
+  const grossExp = tubesExp(gross.tubes);
+  const keptExp = tubesExp(fullCraftPlan(undefined, policy).tubes); // one echo you keep
+  const keptTuners = MAX_SUBSTATS * TUNE_TUNER_COST;
+  const discardedExp = Math.max(0, grossExp - keptExp);
+  const discardedTuners = Math.max(0, gross.tuners - keptTuners);
+  const netExp = grossExp - DISCARD_EXP_REFUND * discardedExp;
+  const scale = grossExp > 0 ? netExp / grossExp : 1;
+  const tubes: Record<string, number> = {};
+  for (const [id, n] of Object.entries(gross.tubes)) tubes[id] = n * scale;
+  return {
+    ...gross,
+    tubes,
+    tuners: gross.tuners - DISCARD_TUNER_REFUND * discardedTuners,
+  };
 }
 
 /**
@@ -80,11 +115,13 @@ export function estimateFullSend(
   const pHit = fullEchoProbability(goal).probability;
   const expectedEchoes = pHit > 0 ? 1 / pHit : Infinity;
   const perEcho = fullSendPerEcho(opts.policy);
+  const expected = scaleLedger(perEcho, expectedEchoes);
   return {
     pHit,
     expectedEchoes,
     perEcho,
-    expected: scaleLedger(perEcho, expectedEchoes),
+    expected,
+    expectedNet: applyDiscardRefund(expected, opts.policy),
     warning: warningFor(expectedEchoes, opts.warn, opts.extreme),
   };
 }
@@ -350,11 +387,13 @@ function assembleEstimate(
   opts: EstimateOptions,
 ): Estimate {
   const expectedEchoes = pHit > 0 ? 1 / pHit : Infinity;
+  const expected = scaleLedger(eCost, expectedEchoes);
   return {
     pHit,
     expectedEchoes,
     perEcho: eCost,
-    expected: scaleLedger(eCost, expectedEchoes),
+    expected,
+    expectedNet: applyDiscardRefund(expected, opts.policy),
     warning: warningFor(expectedEchoes, opts.warn, opts.extreme),
     expectedDiscards: pDiscard * expectedEchoes,
     method,

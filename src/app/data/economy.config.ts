@@ -95,8 +95,21 @@ export const TUNE_SHELL_COST = 2_000;
 export const TUNE_TUNER_COST = 10;
 
 /**
+ * Fraction of a leveled echo's Echo EXP returned when it is discarded or fed into
+ * another echo — reclaimed as reusable tubes (in-game rounds the EXP down).
+ * Source: WuWa echo leveling — discard returns 75% EXP, 30% tuners; Shell is lost.
+ */
+export const DISCARD_EXP_REFUND = 0.75;
+/** Fraction of the Premium Tuners spent that a discard returns. */
+export const DISCARD_TUNER_REFUND = 0.3;
+
+/**
  * Transducers consumed by one Data-Modify reroll, by locked-substat count:
  * ≤2 locks → 1, 3 locks → 2, 4 locks → 3. (Only fully-tuned 5★ echoes.)
+ *
+ * Transducers are the scarcest echo currency: bought only with Afterglow Corals
+ * (the 4★/5★ Resonator dupe-refund) from a per-patch-limited shop — effectively
+ * pull-gated, unlike tubes/tuners which farm freely and refund on discard.
  */
 export function transducerCost(lockedCount: number): number {
   if (lockedCount >= 4) return 3;

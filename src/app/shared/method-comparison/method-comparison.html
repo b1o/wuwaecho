@@ -2,16 +2,26 @@
   <div class="pane flex flex-col gap-3">
     <div class="flex items-baseline justify-between gap-3">
       <span class="pane-title">Cheapest path to this goal</span>
-      <span class="num text-[11px] text-ink-faint">✦ = fewest echoes</span>
+      <span class="num text-[11px] text-ink-faint">net of discard refunds</span>
     </div>
 
     <div class="grid gap-2.5 sm:grid-cols-3">
       @for (route of routes(); track route.id) {
-        <div class="flex flex-col gap-2 rounded-md bg-glass p-3" [class.route-lean]="route.leanest">
+        <div
+          class="flex flex-col gap-2 rounded-md bg-glass p-3"
+          [class.route-lean]="route.badge.startsWith('✦')"
+          [class.route-premium]="route.premium && route.viable"
+        >
           <div class="flex items-center justify-between gap-2">
             <span class="text-[13px] font-bold">{{ route.label }}</span>
-            @if (route.leanest) {
-              <span class="num text-[10px] font-bold tracking-wide text-gold">✦ LEANEST</span>
+            @if (route.badge) {
+              <span
+                class="num text-[10px] font-bold tracking-wide"
+                [class.text-gold]="!route.premium"
+                [class.text-ember]="route.premium"
+              >
+                {{ route.badge }}
+              </span>
             }
           </div>
 
@@ -42,9 +52,12 @@
       }
     </div>
 
-    <p class="my-0 text-[11px] text-ink-faint">
-      Costs are in different currencies — tubes &amp; tuners for crafting, Transducers for rerolling
-      — so pick by what you actually have. "Leanest" just means the fewest echoes to build.
+    <p class="my-0 text-[11px] leading-snug text-ink-faint">
+      Tubes &amp; tuners farm freely, and every discarded echo refunds
+      <span class="num">75%</span> of its EXP and <span class="num">30%</span> of its tuners (Shell
+      isn't refunded) — so the figures above are already <em>net</em> of that. Transducers don't
+      refund and are bought only from a per-patch-limited shop with Afterglow Corals (the 4★/5★ pull
+      refund), so the Modify route trades that scarce currency for speed.
     </p>
   </div>
 }

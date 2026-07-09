@@ -1,4 +1,5 @@
 import {
+  applyDiscardRefund,
   estimateAdaptiveReroll,
   estimateFullSend,
   estimateStrategy,
@@ -8,6 +9,7 @@ import {
   WARN_ECHOES,
   warningFor,
 } from './estimate';
+import { tubesExp } from '../data/economy.config';
 import { canTune, createEcho, rerollEcho, tuneNext, feedXp, xpForLevel } from './echo-engine';
 import { runCrafts } from './bulk-runner';
 import { STRATEGY_PRESETS, Strategy } from './strategy';
@@ -49,6 +51,34 @@ describe('estimateFullSend', () => {
     const est = estimateFullSend(goal);
     expect(est.expectedEchoes).toBeGreaterThan(WARN_ECHOES);
     expect(est.warning).not.toBe('none');
+  });
+});
+
+describe('discard refunds (expectedNet)', () => {
+  const goal: ValueConstraint[] = [{ typeId: 'crit_rate' }, { typeId: 'crit_dmg' }];
+
+  it('returns 75% of discarded EXP and 30% of discarded tuners', () => {
+    const est = estimateFullSend(goal);
+    const gross = est.expected;
+    const net = est.expectedNet!;
+    const keptExp = tubesExp(fullSendPerEcho().tubes);
+    const keptTuners = 50;
+
+    const grossExp = tubesExp(gross.tubes);
+    const expectedNetExp = grossExp - 0.75 * (grossExp - keptExp);
+    const expectedNetTuners = gross.tuners - 0.3 * (gross.tuners - keptTuners);
+
+    expect(tubesExp(net.tubes)).toBeCloseTo(expectedNetExp, 4);
+    expect(net.tuners).toBeCloseTo(expectedNetTuners, 6);
+    // net is strictly cheaper than gross in materials, but Shell is untouched
+    expect(net.tuners).toBeLessThan(gross.tuners);
+    expect(tubesExp(net.tubes)).toBeLessThan(grossExp);
+    expect(net.shell).toBe(gross.shell);
+  });
+
+  it('a single-echo run refunds nothing (you keep it)', () => {
+    const single = { echoes: 1, tubes: { premium: 25 }, tuners: 50, transducers: 0, shell: 100 };
+    expect(applyDiscardRefund(single).tuners).toBe(50);
   });
 });
 
