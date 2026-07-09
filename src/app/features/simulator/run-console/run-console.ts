@@ -4,9 +4,11 @@ import { SimRunner } from '../../../services/sim-runner';
 import { SimConfig } from '../../../services/sim-config';
 import { formatInt } from '../../../core/format';
 import { estimateStrategy } from '../../../core/estimate';
+import { CostLedger, EMPTY_LEDGER, scaleLedger } from '../../../core/cost';
 import { SubstatRoll } from '../../../core/models';
 import { Strategy } from '../../../core/strategy';
 import { formatStatValue, statById } from '../../../data/substats.data';
+import { tubesExp } from '../../../data/economy.config';
 import { EstimateReadout } from '../../../shared/estimate-readout/estimate-readout';
 import { CostLedgerComponent } from '../../../shared/cost-ledger/cost-ledger';
 import { StatFrequency } from '../../../shared/stat-frequency/stat-frequency';
@@ -99,6 +101,25 @@ export class RunConsole {
   protected readonly winnerSlots = computed<WinnerSlot[]>(() => {
     const w = this.runner.winner();
     return w ? w.substats.map((roll, index) => ({ index, roll })) : [];
+  });
+
+  /**
+   * Split the tubes fed into what came back from discarded echoes vs what you
+   * actually supply from your own stock. Both are the gross tube ledger scaled
+   * by the recycled EXP fraction, so they sum back to the tubes fed.
+   */
+  protected readonly tubeSplit = computed(() => {
+    const gross = this.runner.totals().tubes;
+    const grossExp = tubesExp(gross);
+    const recovered = this.runner.returnedExp();
+    const recycledFraction = grossExp > 0 ? Math.min(1, recovered / grossExp) : 0;
+    const tubesOnly: CostLedger = { ...EMPTY_LEDGER, tubes: gross };
+    return {
+      hasRecycled: recovered > 0 && grossExp > 0,
+      recycledPct: Math.round(recycledFraction * 100),
+      fromStock: scaleLedger(tubesOnly, 1 - recycledFraction),
+      recycled: scaleLedger(tubesOnly, recycledFraction),
+    };
   });
 
   protected start(): void {

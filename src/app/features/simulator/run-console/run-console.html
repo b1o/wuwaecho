@@ -94,12 +94,19 @@
       <div class="pane">
         <div class="sec mb-2.5"><h3 class="text-[15px]">Spent so far</h3></div>
         <app-cost-ledger [ledger]="runner.totals()" />
-        @if (runner.returnedExp() > 0) {
-          <div class="mt-2 flex items-baseline justify-between gap-3 border-t border-line pt-2">
-            <span class="text-xs text-ink-dim">EXP recovered from discards</span>
-            <span class="num text-xs font-bold text-gold">
-              +{{ fmt(runner.returnedExp()) }} <span class="font-normal text-ink-faint">EXP</span>
-            </span>
+        @if (tubeSplit().hasRecycled) {
+          <div class="mt-2.5 flex flex-col gap-1.5 border-t border-line pt-2.5">
+            <div class="text-[11px] text-ink-faint">
+              Of the tubes fed, {{ tubeSplit().recycledPct }}% came back from discarded echoes:
+            </div>
+            <div class="flex items-baseline justify-between gap-3">
+              <span class="text-xs font-bold text-gold">From your stock</span>
+              <app-cost-ledger [ledger]="tubeSplit().fromStock" [compact]="true" />
+            </div>
+            <div class="flex items-baseline justify-between gap-3">
+              <span class="text-xs text-ink-dim">Recycled from discards</span>
+              <app-cost-ledger [ledger]="tubeSplit().recycled" [compact]="true" />
+            </div>
           </div>
         }
       </div>
