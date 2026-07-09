@@ -104,6 +104,16 @@ export const DISCARD_EXP_REFUND = 0.75;
 export const DISCARD_TUNER_REFUND = 0.3;
 
 /**
+ * Echo EXP returned when discarding an echo that absorbed `absorbedExp`: 75% of
+ * it, materialised as tubes and so floored to Basic-tube (500 EXP) granularity —
+ * which is exactly why the in-game round-down loss caps at 499.
+ */
+export function discardExpRefund(absorbedExp: number): number {
+  const basic = SEALED_TUBES[0].exp; // 500
+  return Math.floor((DISCARD_EXP_REFUND * absorbedExp) / basic) * basic;
+}
+
+/**
  * Transducers consumed by one Data-Modify reroll, by locked-substat count:
  * ≤2 locks → 1, 3 locks → 2, 4 locks → 3. (Only fully-tuned 5★ echoes.)
  *

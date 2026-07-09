@@ -5,7 +5,7 @@ import { runCrafts } from '../core/bulk-runner';
 import { Strategy } from '../core/strategy';
 import { mulberry32 } from '../core/rng';
 import { EXTREME_ECHOES } from '../core/estimate';
-import { TubePolicy } from '../data/economy.config';
+import { discardExpRefund, TubePolicy } from '../data/economy.config';
 
 export type RunStatus = 'idle' | 'running' | 'done' | 'capped' | 'stopped';
 
@@ -36,6 +36,8 @@ export class SimRunner {
   readonly winner = signal<EchoState | null>(null);
   readonly seed = signal(0);
   readonly elapsedMs = signal(0);
+  /** Echo EXP recovered by discarding every non-winning echo (75%, tube-floored). */
+  readonly returnedExp = signal(0);
 
   private cancelled = false;
 
@@ -68,12 +70,14 @@ export class SimRunner {
     let totals: CostLedger = EMPTY_LEDGER;
     const counts: Record<string, number> = {};
     let winner: EchoState | null = null;
+    let returnedExp = 0;
 
     return new Promise<RunStatus>((resolve) => {
       const publish = () => {
         this.echoesUsed.set(echoes);
         this.totals.set(totals);
         this.statCounts.set({ ...counts });
+        this.returnedExp.set(returnedExp);
         this.elapsedMs.set(performance.now() - t0);
       };
       const finish = (status: RunStatus) => {
@@ -91,8 +95,10 @@ export class SimRunner {
           for (const r of res.reveals) counts[r.typeId] = (counts[r.typeId] ?? 0) + 1;
           if (res.hit) {
             winner = res.echo;
-            return finish('done');
+            return finish('done'); // the winner is kept, so it refunds nothing
           }
+          returnedExp += discardExpRefund(res.echo.xp); // this echo gets scrapped
+          if (echoes >= cap) return finish('capped');
           if (echoes >= cap) return finish('capped');
         }
         publish();

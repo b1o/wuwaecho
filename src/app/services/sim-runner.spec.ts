@@ -44,6 +44,15 @@ describe('SimRunner', () => {
     expect(ids.has('crit_rate') && ids.has('crit_dmg')).toBe(true);
   });
 
+  it('tracks EXP recovered from the scrapped (non-winning) echoes', async () => {
+    await runner.start(TWO_STAT, [], { seed: 5, chunk: 500 });
+    // Full send: every non-winner is a completed +25 echo (142,600 EXP), each
+    // refunding floor(0.75 × 142,600 / 500) × 500 = 106,500 EXP. The kept winner
+    // refunds nothing.
+    const nonWinners = runner.echoesUsed() - 1;
+    expect(runner.returnedExp()).toBe(nonWinners * 106_500);
+  });
+
   it('is reproducible for a fixed seed', async () => {
     await runner.start(TWO_STAT, [], { seed: 42, chunk: 500 });
     const echoes = runner.echoesUsed();
