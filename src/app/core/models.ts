@@ -9,7 +9,7 @@ export interface RollBucket {
   readonly weight: number;
 }
 
-/** A substat type and its full value distribution, straight from the official sheet. */
+/** A substat type and its full value distribution, from Kuro Games' probability disclosure. */
 export interface StatType {
   readonly id: string;
   readonly label: string;
