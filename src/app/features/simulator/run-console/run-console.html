@@ -96,17 +96,21 @@
         <app-cost-ledger [ledger]="runner.totals()" />
         @if (tubeSplit().hasRecycled) {
           <div class="mt-2.5 flex flex-col gap-1.5 border-t border-line pt-2.5">
-            <div class="text-[11px] text-ink-faint">
-              Of the tubes fed, {{ tubeSplit().recycledPct }}% came back from discarded echoes:
-            </div>
             <div class="flex items-baseline justify-between gap-3">
-              <span class="text-xs font-bold text-gold">From your stock</span>
+              <span class="text-xs font-bold text-gold">Net tube cost (out of pocket)</span>
               <app-cost-ledger [ledger]="tubeSplit().fromStock" [compact]="true" />
             </div>
-            <div class="flex items-baseline justify-between gap-3">
-              <span class="text-xs text-ink-dim">Recycled from discards</span>
-              <app-cost-ledger [ledger]="tubeSplit().recycled" [compact]="true" />
+            <div class="flex items-baseline justify-between gap-3 text-ink-dim">
+              <span class="text-xs">Refunded by discarding</span>
+              <span class="flex items-baseline gap-1">
+                <span class="num text-xs">−</span>
+                <app-cost-ledger [ledger]="tubeSplit().recycled" [compact]="true" />
+              </span>
             </div>
+            <p class="my-0 text-[11px] leading-snug text-ink-faint">
+              Each discarded echo refunds 75% of its EXP as tubes, so {{ tubeSplit().recycledPct }}%
+              of what you fed cycles straight back — the net is your real cost.
+            </p>
           </div>
         }
       </div>
