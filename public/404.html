@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Echo Terminal</title>
+    <!--
+      GitHub Pages SPA routing — encode the deep-link path and redirect
+      back to index.html so the Angular router can handle it.
+
+      Paired with the decode script in src/index.html.
+      segmentCount = 1 because this is a project page (repo name is one segment).
+
+      Credit: https://github.com/rafgraph/spa-github-pages
+    -->
+    <script>
+      var segmentCount = 1;
+      var l = window.location;
+      l.replace(
+        l.protocol +
+          '//' +
+          l.host +
+          '/' +
+          l.pathname
+            .split('/')
+            .slice(0, 1 + segmentCount)
+            .join('/') +
+          '/?/' +
+          l.pathname
+            .slice(1)
+            .split('/')
+            .slice(segmentCount)
+            .join('/')
+            .replace(/&/g, '~and~') +
+          (l.search ? '&' + l.search.slice(1).replace(/&/g, '~and~') : '') +
+          l.hash
+      );
+    </script>
+  </head>
+  <body></body>
+</html>

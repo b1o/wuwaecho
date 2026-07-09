@@ -2,13 +2,67 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Echo Terminal · WuWa Sim</title>
+    <title>Echo Terminal — Wuthering Waves Echo Simulator & Substat Calculator</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- Restore the deep-link path stashed by 404.html (GitHub Pages SPA routing) -->
+    <script>
+      (function (l) {
+        if (l.search[1] === '/') {
+          var decoded = l.search
+            .slice(1)
+            .split('&')
+            .map(function (s) {
+              return s.replace(/~and~/g, '&');
+            })
+            .join('?');
+          window.history.replaceState(null, null, l.pathname.slice(0, -1) + decoded + l.hash);
+        }
+      })(window.location);
+    </script>
+
+    <!-- Primary meta -->
     <meta
       name="description"
-      content="Wuthering Waves echo crafting simulator & substat probability calculator."
+      content="Wuthering Waves echo crafting simulator and substat probability calculator. Set a substat goal, compare crafting methods, and see the true cost in tubes, tuners, and transducers — all from the official probability disclosure."
     />
+    <meta
+      name="keywords"
+      content="Wuthering Waves, WuWa, echo, substats, echo calculator, echo simulator, substat probability, crit rate, crit damage, tuners, transducers, data modify, echo crafting"
+    />
+    <meta name="author" content="nyctoss" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#05080f" />
+    <link rel="canonical" href="https://b1o.github.io/wuwa-echo-sim/" />
+
+    <!-- Open Graph -->
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Echo Terminal" />
+    <meta property="og:title" content="Echo Terminal — WuWa Echo Simulator & Substat Calculator" />
+    <meta
+      property="og:description"
+      content="Set a substat goal, compare crafting methods, and see the true cost in tubes, tuners, and transducers — built on the official echo probability disclosure."
+    />
+    <meta property="og:url" content="https://b1o.github.io/wuwa-echo-sim/" />
+    <meta property="og:image" content="https://b1o.github.io/wuwa-echo-sim/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Echo Terminal — Wuthering Waves echo simulator and substat calculator"
+    />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Echo Terminal — WuWa Echo Simulator & Substat Calculator" />
+    <meta
+      name="twitter:description"
+      content="Set a substat goal, compare crafting methods, and see the true cost in tubes, tuners, and transducers."
+    />
+    <meta name="twitter:image" content="https://b1o.github.io/wuwa-echo-sim/og.png" />
+
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,6 +70,23 @@
       href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Structured data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Echo Terminal",
+        "alternateName": "WuWa Echo Simulator",
+        "url": "https://b1o.github.io/wuwa-echo-sim/",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web",
+        "browserRequirements": "Requires JavaScript",
+        "description": "Wuthering Waves echo crafting simulator and substat probability calculator.",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
   </head>
   <body>
     <app-root></app-root>
