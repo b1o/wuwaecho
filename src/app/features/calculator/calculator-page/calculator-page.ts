@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { StatType, ValueConstraint } from '../../../core/models';
 import {
   fullEchoProbability,
@@ -24,6 +25,7 @@ const MAX_LOCKS = MAX_SUBSTATS - 1;
 @Component({
   selector: 'app-calculator-page',
   imports: [
+    RouterLink,
     SubstatPicker,
     ProbabilityReadout,
     EstimateReadout,

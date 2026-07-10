@@ -9,8 +9,8 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 })
 export class App {
   protected readonly tabs = [
-    { path: '/simulator', label: 'Simulator' },
     { path: '/calculator', label: 'Calculator' },
+    { path: '/simulator', label: 'Simulator' },
     { path: '/about', label: 'About' },
   ];
 }

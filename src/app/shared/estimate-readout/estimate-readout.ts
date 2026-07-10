@@ -79,6 +79,9 @@ const SPREAD = [
           </div>
         </div>
       }
+
+      <!-- host-provided footer, e.g. the calculator's cheaper-route hint -->
+      <ng-content />
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

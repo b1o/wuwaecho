@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'simulator' },
+  { path: '', pathMatch: 'full', redirectTo: 'calculator' },
   {
     path: 'calculator',
     title: 'Calculator · Echo Terminal',
@@ -19,5 +19,5 @@ export const routes: Routes = [
     title: 'About · Echo Terminal',
     loadComponent: () => import('./features/about/about-page/about-page').then((m) => m.AboutPage),
   },
-  { path: '**', redirectTo: 'simulator' },
+  { path: '**', redirectTo: 'calculator' },
 ];

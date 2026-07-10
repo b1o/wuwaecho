@@ -96,7 +96,16 @@
   <aside class="flex flex-col gap-4 lg:col-start-2 lg:row-start-2 lg:self-start">
     <!-- fresh mode: what crafting until this goal hits will cost -->
     @if (freshEstimate(); as est) {
-      <app-estimate-readout [estimate]="est" />
+      <app-estimate-readout [estimate]="est">
+        <p class="mb-0 mt-3 border-t border-line pt-3 text-xs leading-relaxed text-ink-dim">
+          Priced as full send — every echo leveled to +25 before you judge it. Depending on your
+          goal, scrapping echoes the moment a reveal misses can sink far fewer tubes: you craft
+          more echoes, and the duds stop costing you early.
+          <a routerLink="/simulator" class="font-bold text-gold underline hover:text-gold-bright"
+            >Compare the routes in the Simulator</a
+          >.
+        </p>
+      </app-estimate-readout>
     }
 
     <!-- value thresholds toggle -->
