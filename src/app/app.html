@@ -1,16 +1,21 @@
 <div class="flex min-h-screen flex-col">
   <header class="sticky top-0 z-30 border-b border-line bg-glass-panel backdrop-blur-md">
-    <div class="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3 sm:px-6">
-      <!-- brand -->
+    <div class="mx-auto flex max-w-6xl items-center gap-3 px-3 py-3 sm:gap-6 sm:px-6">
+      <!-- brand — collapses to the ✦ glyph on phones (name stays for screen readers) -->
       <a routerLink="/" class="flex items-center gap-3">
         <span class="text-xl leading-none" aria-hidden="true">✦</span>
-        <span class="text-[17px] font-bold tracking-wide">Echo Sim</span>
+        <span class="text-[17px] font-bold tracking-wide max-sm:sr-only">Echo Sim</span>
       </a>
 
       <!-- mode tabs -->
-      <nav class="flex items-center gap-2.5">
+      <nav class="flex items-center gap-1.5 sm:gap-2.5">
         @for (tab of tabs; track tab.path) {
-          <a [routerLink]="tab.path" routerLinkActive="is-active" class="tab">{{ tab.label }}</a>
+          <a
+            [routerLink]="tab.path"
+            routerLinkActive="is-active"
+            class="tab max-sm:px-3.5"
+            >{{ tab.label }}</a
+          >
         }
       </nav>
 
