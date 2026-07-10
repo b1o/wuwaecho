@@ -35,6 +35,6 @@
     font-size: 14px;
   }
   .cur[data-size='sm'] .cur-val {
-    font-size: 12.5px;
+    /* font-size: 12.5px; */
   }
 }

@@ -209,6 +209,33 @@ export class EchoStore {
     this.persist();
   }
 
+  levelAndTuneToTargetLevel(target: number): void {
+    const start = this.state();
+    let cur = start;
+    while (levelOf(cur.echo) < target) {
+      const next = feedXp(cur.echo, tubesExp(tubeCounts(xpToNextLevel(cur.echo), this.config.tubePolicy())));
+      const absorbed = next.xp - cur.echo.xp;
+      if (absorbed > 0) {
+        cur = {
+          ...cur,
+          echo: next,
+          shellSpent: cur.shellSpent + feedShellCost(absorbed),
+          expFed: cur.expFed + absorbed,
+          tubes: addTubes(cur.tubes, tubeCounts(absorbed, this.config.tubePolicy())),
+        };
+      }
+      if (canTune(cur.echo)) {
+        const res = tuneNext(cur.echo);
+        this.lastReveal.set(res.revealed);
+        cur = { ...cur, echo: res.echo, shellSpent: cur.shellSpent + res.shellSpent };
+      }
+    }
+    if (cur === start) return; // nothing happened
+    this.history.set([...this.history(), start]);
+    this.state.set(cur);
+    this.persist();
+  }
+
   undo(): void {
     const hist = this.history();
     if (!hist.length) return;

@@ -24,7 +24,7 @@ interface CurrencyItem {
     @if (items().length) {
       <ul class="m-0 flex list-none flex-wrap items-center gap-x-3.5 gap-y-2 p-0">
         @for (item of items(); track item.key) {
-          <li>
+          <li class="flex items-center justify-center">
             <ww-currency [kind]="item.kind" [value]="item.value" [size]="compact() ? 'sm' : 'md'" />
           </li>
         }

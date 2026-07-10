@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, model, signal } from '@angular/core';
 import { EchoStore } from '../../../services/echo-store';
 import { GoalStore } from '../../../services/goal-store';
 import { SimConfig } from '../../../services/sim-config';
@@ -65,6 +65,7 @@ export class SimulatorPage {
 
   /** Whether the goal picker is expanded. */
   protected readonly showTargets = signal(false);
+  protected readonly levelToTargetValue = signal<number>(15);
 
   /** Live full-send cost forecast for the current goal (null until a stat is set). */
   protected readonly estimate = computed(() =>
@@ -138,5 +139,14 @@ export class SimulatorPage {
 
   protected onGoalMin(change: MinChange): void {
     this.goalStore.setMin(change.id, change.min);
+  }
+
+  protected levelUpToTarget(): void {
+    if(this.levelToTargetValue() <= this.store.level()) return;
+    if(this.levelToTargetValue() > this.store.maxLevel()) {
+      this.store.levelAndTuneToMax();
+      return;
+    }
+    this.store.levelAndTuneToTargetLevel(this.levelToTargetValue());
   }
 }
