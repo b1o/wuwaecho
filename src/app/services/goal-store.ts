@@ -18,6 +18,11 @@ export class GoalStore {
   readonly ids = computed(() => new Set(this.constraints().map((c) => c.typeId)));
   readonly size = computed(() => this.constraints().length);
 
+  /** Replace the whole goal — e.g. carrying a calculator selection over. */
+  set(constraints: readonly ValueConstraint[]): void {
+    this.commit([...constraints]);
+  }
+
   /** Add or remove a stat from the goal (no threshold when added). */
   toggle(id: string): void {
     const list = this.constraints();

@@ -48,11 +48,16 @@ export class SimulatorPage {
   protected readonly pct = formatPercent;
   protected readonly tunerCost = TUNE_TUNER_COST;
 
-  /** Dev-only SimConfig panel, gated once on the `?dev` query flag. */
-  protected readonly showDevPanel = inject(ActivatedRoute).snapshot.queryParamMap.has('dev');
+  private readonly queryParams = inject(ActivatedRoute).snapshot.queryParamMap;
 
-  /** Manual single-echo crafting vs. bulk automation. */
-  protected readonly mode = signal<SimMode>('manual');
+  /** Dev-only SimConfig panel, gated once on the `?dev` query flag. */
+  protected readonly showDevPanel = this.queryParams.has('dev');
+
+  /** Manual single-echo crafting vs. bulk automation. `?mode=auto` deep-links
+   *  straight to the automation view (the calculator's compare-routes hint). */
+  protected readonly mode = signal<SimMode>(
+    this.queryParams.get('mode') === 'auto' ? 'auto' : 'manual',
+  );
   protected readonly modeOptions: WwSegOption<SimMode>[] = [
     { label: 'Manual', value: 'manual' },
     { label: 'Automation', value: 'auto' },

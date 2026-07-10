@@ -10,6 +10,7 @@ import { estimateAdaptiveReroll, estimateFullSend } from '../../../core/estimate
 import { MAX_SUBSTATS, statById } from '../../../data/substats.data';
 import { transducerCost } from '../../../data/economy.config';
 import { formatInt, formatPercent } from '../../../core/format';
+import { GoalStore } from '../../../services/goal-store';
 import { SimConfig } from '../../../services/sim-config';
 import { SubstatPicker } from '../../../shared/substat-picker/substat-picker';
 import { ProbabilityReadout } from '../../../shared/probability-readout/probability-readout';
@@ -40,6 +41,7 @@ const MAX_LOCKS = MAX_SUBSTATS - 1;
 })
 export class CalculatorPage {
   private readonly config = inject(SimConfig);
+  private readonly goalStore = inject(GoalStore);
 
   protected readonly maxSubstats = MAX_SUBSTATS;
   protected readonly maxLocks = MAX_LOCKS;
@@ -134,6 +136,14 @@ export class CalculatorPage {
     if (this.overCommitted()) return Infinity;
     return estimateAdaptiveReroll(this.constraints(), this.locked());
   });
+
+  /**
+   * The compare-routes link: hand the current selection to the simulator's
+   * shared goal so its comparison table prices THIS goal on arrival.
+   */
+  protected carryGoalToSimulator(): void {
+    this.goalStore.set(this.constraints());
+  }
 
   /** Wanted picker: toggle a stat the roll must land (stealing it from the locks). */
   protected toggle(stat: StatType): void {

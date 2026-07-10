@@ -101,8 +101,12 @@
           Priced as full send — every echo leveled to +25 before you judge it. Depending on your
           goal, scrapping echoes the moment a reveal misses can sink far fewer tubes: you craft
           more echoes, and the duds stop costing you early.
-          <a routerLink="/simulator" class="font-bold text-gold underline hover:text-gold-bright"
-            >Compare the routes in the Simulator</a
+          <a
+            routerLink="/simulator"
+            [queryParams]="{ mode: 'auto' }"
+            (click)="carryGoalToSimulator()"
+            class="font-bold text-gold underline hover:text-gold-bright"
+            >Compare the routes for this goal</a
           >.
         </p>
       </app-estimate-readout>

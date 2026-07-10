@@ -41,6 +41,13 @@ describe('GoalStore', () => {
     expect(revived.goal()).toEqual([{ typeId: 'atk_pct', min: 9.4 }]);
   });
 
+  it('set replaces the whole goal and persists it', () => {
+    store.toggle('energy');
+    store.set([{ typeId: 'crit_rate' }, { typeId: 'crit_dmg', min: 13.8 }]);
+    expect(store.goal()).toEqual([{ typeId: 'crit_rate' }, { typeId: 'crit_dmg', min: 13.8 }]);
+    expect(new GoalStore().goal()).toEqual(store.goal());
+  });
+
   it('clear empties the goal', () => {
     store.toggle('energy');
     store.clear();
