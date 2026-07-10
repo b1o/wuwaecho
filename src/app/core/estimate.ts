@@ -42,6 +42,19 @@ export function warningFor(
   return 'none';
 }
 
+/**
+ * Echoes needed for a fraction `q` of runs to have hit the goal. Every craft is
+ * an independent attempt with probability {@link Estimate.pHit}, so echoes to
+ * the first hit is geometric and the q-quantile is exact: the smallest n with
+ * 1 − (1 − pHit)^n ≥ q. This is what turns the expected value into a spread —
+ * e.g. half of runs finish well under the mean, 1 in 100 takes ~4.6× it.
+ */
+export function echoesQuantile(pHit: number, q: number): number {
+  if (pHit <= 0) return Infinity;
+  if (pHit >= 1) return 1;
+  return Math.max(1, Math.ceil(Math.log1p(-q) / Math.log1p(-pHit)));
+}
+
 export interface Estimate {
   /** Probability a single finished echo satisfies the whole goal. */
   pHit: number;

@@ -1,5 +1,6 @@
 import {
   applyDiscardRefund,
+  echoesQuantile,
   estimateAdaptiveReroll,
   estimateFullSend,
   estimateStrategy,
@@ -19,6 +20,31 @@ import { ValueConstraint } from './models';
 
 const strictFor = (goal: ValueConstraint[]): Strategy =>
   STRATEGY_PRESETS.find((p) => p.id === 'strict')!.build(new Set(goal.map((c) => c.typeId)));
+
+describe('echoesQuantile', () => {
+  it('is the smallest n whose geometric CDF reaches q', () => {
+    for (const p of [0.001, 0.02, 0.13, 0.5]) {
+      for (const q of [0.5, 0.9, 0.99]) {
+        const n = echoesQuantile(p, q);
+        const cdf = (k: number) => 1 - Math.pow(1 - p, k);
+        expect(cdf(n)).toBeGreaterThanOrEqual(q);
+        expect(cdf(n - 1)).toBeLessThan(q);
+      }
+    }
+  });
+
+  it('pins known values: pHit 10% → median 7, 90% by 22, 99% by 44', () => {
+    expect(echoesQuantile(0.1, 0.5)).toBe(7);
+    expect(echoesQuantile(0.1, 0.9)).toBe(22);
+    expect(echoesQuantile(0.1, 0.99)).toBe(44);
+  });
+
+  it('handles the edges: impossible goals never finish, sure goals take one echo', () => {
+    expect(echoesQuantile(0, 0.9)).toBe(Infinity);
+    expect(echoesQuantile(1, 0.99)).toBe(1);
+    expect(echoesQuantile(0.3, 0)).toBe(1);
+  });
+});
 
 describe('fullSendPerEcho', () => {
   it('spends the pinned deterministic tube ledger for a 5★ max-out', () => {
