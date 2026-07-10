@@ -31,18 +31,18 @@ interface CurrencyMeta {
  * in-game blue) and Echoes (inline SVG four-point star).
  */
 export const CURRENCY: Readonly<Record<CurrencyKind, CurrencyMeta>> = {
-  tube: { label: 'Premium Sealed Tubes (equivalent)', icon: '/currencies/premium-sealed-tube.png' },
-  'tube-basic': { label: 'Basic Sealed Tube', icon: '/currencies/basic-sealed-tube.png' },
+  tube: { label: 'Premium Sealed Tubes (equivalent)', icon: 'currencies/premium-sealed-tube.png' },
+  'tube-basic': { label: 'Basic Sealed Tube', icon: 'currencies/basic-sealed-tube.png' },
   'tube-medium': {
     label: 'Medium Sealed Tube',
-    icon: '/currencies/premium-sealed-tube.png',
+    icon: 'currencies/premium-sealed-tube.png',
     tint: 'medium',
   },
-  'tube-advanced': { label: 'Advanced Sealed Tube', icon: '/currencies/advanced-sealed-tube.png' },
-  'tube-premium': { label: 'Premium Sealed Tube', icon: '/currencies/premium-sealed-tube.png' },
-  tuners: { label: 'Premium Tuners', icon: '/currencies/premium-tuner.png' },
-  transducers: { label: 'Transducers', icon: '/currencies/transducer.png' },
-  shell: { label: 'Shell Credits', icon: '/currencies/shell-credit.png' },
+  'tube-advanced': { label: 'Advanced Sealed Tube', icon: 'currencies/advanced-sealed-tube.png' },
+  'tube-premium': { label: 'Premium Sealed Tube', icon: 'currencies/premium-sealed-tube.png' },
+  tuners: { label: 'Premium Tuners', icon: 'currencies/premium-tuner.png' },
+  transducers: { label: 'Transducers', icon: 'currencies/transducer.png' },
+  shell: { label: 'Shell Credits', icon: 'currencies/shell-credit.png' },
   echoes: { label: 'Echoes', icon: null },
 };
 
