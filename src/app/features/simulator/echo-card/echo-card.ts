@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ViewEncapsulation,
+  computed,
+  inject,
+} from '@angular/core';
 import { EchoStore } from '../../../services/echo-store';
 import { GoalStore } from '../../../services/goal-store';
 import { LEVELS_PER_SUBSTAT } from '../../../data/economy.config';
@@ -21,6 +27,9 @@ interface SlotView {
   selector: 'app-echo-card',
   imports: [SubstatSlot, WwMeter],
   templateUrl: './echo-card.html',
+  // ViewEncapsulation.None keeps the chip skin under @layer components.
+  styleUrl: './echo-card.css',
+  encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EchoCard {

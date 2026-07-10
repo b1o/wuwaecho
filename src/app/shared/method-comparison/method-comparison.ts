@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ViewEncapsulation,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { GoalStore } from '../../services/goal-store';
 import { SimConfig } from '../../services/sim-config';
@@ -55,6 +62,10 @@ interface CompRow {
   selector: 'app-method-comparison',
   imports: [RouterLink, WwCurrency],
   templateUrl: './method-comparison.html',
+  // ViewEncapsulation.None: the .pane:has() popover lift targets this
+  // component's own root, and the skin must stay under @layer components.
+  styleUrl: './method-comparison.css',
+  encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MethodComparison {

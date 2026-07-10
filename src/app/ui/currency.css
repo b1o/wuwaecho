@@ -1,0 +1,40 @@
+/* Skin for <ww-currency> — icon + value. ViewEncapsulation.None +
+   @layer components keeps the cascade identical to when this lived in
+   styles.css. */
+@layer components {
+  .cur {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    line-height: 1;
+  }
+  .cur-ic {
+    display: block;
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    object-fit: contain;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+  }
+  .cur[data-size='sm'] .cur-ic {
+    width: 17px;
+    height: 17px;
+  }
+  /* SVG fallback for currencies with no icon yet */
+  .cur-fallback {
+    color: var(--color-gold);
+  }
+  /* Medium tube borrows the Premium art, hue-shifted to the in-game blue */
+  .cur-tint-medium {
+    filter: hue-rotate(165deg) saturate(0.85) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+  }
+  .cur-val {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    font-size: 14px;
+  }
+  .cur[data-size='sm'] .cur-val {
+    font-size: 12.5px;
+  }
+}

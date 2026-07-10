@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, booleanAttribute, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ViewEncapsulation,
+  booleanAttribute,
+  input,
+} from '@angular/core';
 
 /**
  * The system's workhorse: a translucent near-square row with an optional
@@ -20,10 +26,13 @@ import { ChangeDetectionStrategy, Component, booleanAttribute, input } from '@an
  * `highlight` adds the gold target ring. Put a `cat-*` class on the host to
  * colour the pip by stat category.
  *
- * Skin: src/styles.css → `ww-stat-row`.
+ * Skin: ./stat-row.css — ViewEncapsulation.None, since the selectors reach
+ * the host, its siblings and projected content.
  */
 @Component({
   selector: 'ww-stat-row',
+  styleUrl: './stat-row.css',
+  encapsulation: ViewEncapsulation.None,
   template: `
     @if (pip() && label()) {
       <span class="pip num" aria-hidden="true">{{ variant() === 'main' ? '❖' : '✦' }}</span>

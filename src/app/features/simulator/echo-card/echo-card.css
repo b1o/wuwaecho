@@ -1,0 +1,29 @@
+/* Level chips on the echo header. ViewEncapsulation.None + @layer
+   components keeps the cascade identical to when this lived in
+   styles.css. */
+@layer components {
+  .chip-max {
+    display: inline-block;
+    padding: 1px 8px 2px;
+    border-radius: 2px;
+    background: var(--color-gold-chip);
+    color: #232014;
+    text-shadow: none;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+  }
+  .chip-plus {
+    display: inline-block;
+    padding: 1px 9px 2px;
+    border-radius: calc(infinity * 1px);
+    background: rgba(3, 8, 14, 0.6);
+    box-shadow: inset 0 0 0 1px rgba(242, 246, 250, 0.22);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .chip-plus b {
+    color: var(--color-gold);
+    font-weight: 700;
+  }
+}

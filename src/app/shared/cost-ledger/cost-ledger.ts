@@ -22,10 +22,7 @@ interface CurrencyItem {
   imports: [WwCurrency],
   template: `
     @if (items().length) {
-      <ul
-        class="cur-strip m-0 flex list-none flex-wrap items-center gap-x-3.5 gap-y-2 p-0"
-        [attr.data-size]="compact() ? 'sm' : null"
-      >
+      <ul class="m-0 flex list-none flex-wrap items-center gap-x-3.5 gap-y-2 p-0">
         @for (item of items(); track item.key) {
           <li>
             <ww-currency [kind]="item.kind" [value]="item.value" [size]="compact() ? 'sm' : 'md'" />

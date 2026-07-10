@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ViewEncapsulation,
+  computed,
+  input,
+} from '@angular/core';
 
 /**
  * Thin gold progress meter.
@@ -7,11 +13,14 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
  * <ww-meter [value]="store.levelProgress()" />   <!-- 0..1 -->
  * <ww-meter [value]="xp()" [max]="xpCap()" />
  * ```
- * Skin: src/styles.css → `ww-meter`.
+ * Skin: ./meter.css — ViewEncapsulation.None, since the selectors style the
+ * host element itself.
  */
 @Component({
   selector: 'ww-meter',
   template: `<span class="fill" [style.width.%]="pct()"></span>`,
+  styleUrl: './meter.css',
+  encapsulation: ViewEncapsulation.None,
   host: {
     role: 'progressbar',
     'aria-valuemin': '0',

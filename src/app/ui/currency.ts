@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ViewEncapsulation,
+  computed,
+  input,
+} from '@angular/core';
 import { formatInt } from '../core/format';
 
 /**
@@ -56,6 +62,8 @@ export const CURRENCY: Readonly<Record<CurrencyKind, CurrencyMeta>> = {
  * <ww-currency kind="tuners" [value]="50" />
  * <ww-currency kind="tube" value="3.9" size="sm" />
  * ```
+ * Skin: ./currency.css — ViewEncapsulation.None, since the `.cur` class sits
+ * on the host element.
  */
 @Component({
   selector: 'ww-currency',
@@ -88,6 +96,8 @@ export const CURRENCY: Readonly<Record<CurrencyKind, CurrencyMeta>> = {
     '[attr.data-size]': "size() === 'md' ? null : size()",
     '[attr.title]': 'meta().label',
   },
+  styleUrl: './currency.css',
+  encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WwCurrency {

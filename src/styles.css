@@ -13,10 +13,15 @@
                     elements (checkbox, select) — plain HTML
                     gets the design system for free.
    3. @layer components
-                    atom skins. Angular atoms in src/app/ui
-                    only add behaviour + data-* variant hooks;
-                    their look is defined here, globally, so
-                    restyling never requires touching TS.
+                    the shared vocabulary: skins for the directive
+                    atoms (buttons — directives can't own a
+                    stylesheet) and classes used across features
+                    (.tab, .sec, .pane, banners, .stat-chip, …).
+                    A skin owned by a single component lives next
+                    to that component instead (stat-row.css,
+                    currency.css, …), still inside
+                    @layer components via ViewEncapsulation.None,
+                    so the cascade is one system either way.
    ============================================================ */
 
 @theme {
@@ -418,89 +423,6 @@
   }
 
   /* ============================================================
-     stat rows — skin for the <ww-stat-row> atom
-     ============================================================ */
-  ww-stat-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 32px;
-    padding: 3px 12px;
-    border-radius: var(--radius-row);
-    background: var(--color-glass);
-  }
-  /* alternate only the plain rows so variants read as intentional
-     (also when each row is hosted by a wrapper component) */
-  ww-stat-row:nth-child(even):not([data-variant]),
-  app-substat-slot:nth-child(even) ww-stat-row:not([data-variant]) {
-    background: var(--color-glass-lift);
-  }
-  ww-stat-row .pip {
-    color: var(--cat-color, rgba(242, 246, 250, 0.6));
-    font-size: 10px;
-    line-height: 1;
-    flex-shrink: 0;
-  }
-  ww-stat-row .label {
-    flex: 1;
-    min-width: 0;
-    font-size: 13.5px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  ww-stat-row .value {
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    font-size: 14px;
-  }
-  ww-stat-row[data-variant='main'] {
-    min-height: 38px;
-    background: var(--color-glass-main);
-  }
-  ww-stat-row[data-variant='main'] .label {
-    font-weight: 700;
-    font-size: 14.5px;
-  }
-  ww-stat-row[data-variant='main'] .value {
-    font-size: 15.5px;
-  }
-  /* khaki highlight — locked / notable (ref 4) */
-  ww-stat-row[data-variant='gold'] {
-    background: linear-gradient(180deg, rgba(150, 144, 94, 0.8), rgba(128, 122, 74, 0.8));
-  }
-  /* empty / not yet unlocked */
-  ww-stat-row[data-variant='muted'] {
-    background: rgba(6, 14, 24, 0.28);
-    box-shadow: inset 0 0 0 1px rgba(242, 246, 250, 0.07);
-    color: var(--color-ink-faint);
-  }
-  /* target substat hit */
-  ww-stat-row.is-highlight {
-    box-shadow:
-      inset 0 0 0 1px rgba(230, 203, 133, 0.75),
-      var(--glow-gold);
-  }
-
-  /* ---------- meter — skin for <ww-meter> ---------- */
-  ww-meter {
-    display: block;
-    height: 6px;
-    border-radius: calc(infinity * 1px);
-    background: rgba(3, 8, 14, 0.55);
-    box-shadow: inset 0 0 0 1px rgba(242, 246, 250, 0.12);
-    overflow: hidden;
-  }
-  ww-meter .fill {
-    display: block;
-    height: 100%;
-    border-radius: inherit;
-    background: linear-gradient(90deg, #d9bd72, var(--color-gold-bright));
-    box-shadow: 0 0 8px rgba(247, 231, 174, 0.55);
-    transition: width 0.35s ease;
-  }
-
-  /* ============================================================
      micro-atoms — no behaviour, so no component: just classes
      ============================================================ */
 
@@ -532,60 +454,6 @@
     color: var(--color-gold);
   }
 
-  /* chips */
-  .chip-max {
-    display: inline-block;
-    padding: 1px 8px 2px;
-    border-radius: 2px;
-    background: var(--color-gold-chip);
-    color: #232014;
-    text-shadow: none;
-    font-size: 11px;
-    font-weight: 900;
-    letter-spacing: 0.04em;
-  }
-  .chip-plus {
-    display: inline-block;
-    padding: 1px 9px 2px;
-    border-radius: calc(infinity * 1px);
-    background: rgba(3, 8, 14, 0.6);
-    box-shadow: inset 0 0 0 1px rgba(242, 246, 250, 0.22);
-    font-size: 12px;
-    font-weight: 700;
-  }
-  .chip-plus b {
-    color: var(--color-gold);
-    font-weight: 700;
-  }
-
-  /* stat capsule: small key + value pill */
-  .capsule {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    padding: 5px 15px;
-    border-radius: calc(infinity * 1px);
-    background: rgba(8, 16, 27, 0.42);
-    box-shadow: inset 0 0 0 1px var(--color-line-strong);
-    font-weight: 700;
-  }
-  .capsule .k {
-    font-size: 11.5px;
-    letter-spacing: 0.08em;
-    color: var(--color-ink-dim);
-  }
-  .capsule .v {
-    font-size: 14px;
-    font-variant-numeric: tabular-nums;
-  }
-  .capsule .v em {
-    font-style: normal;
-    color: var(--color-gold);
-  }
-  .capsule--danger .v em {
-    color: var(--color-ember);
-  }
-
   /* success banner */
   .banner-success {
     display: flex;
@@ -597,41 +465,6 @@
     background: linear-gradient(180deg, rgba(70, 177, 142, 0.92), rgba(58, 156, 124, 0.92));
     font-size: 14.5px;
     font-weight: 700;
-  }
-
-  /* method-comparison: farmable-cheapest vs premium-currency route cards */
-  /* plan comparison table (method-comparison): currencies as rows, plans as columns */
-  .comp {
-    border-collapse: collapse;
-    font-size: 13px;
-  }
-  .comp thead th,
-  .comp thead td {
-    padding: 2px 12px 9px;
-    text-align: left;
-    vertical-align: bottom;
-  }
-  .comp tbody th,
-  .comp tbody td {
-    padding: 7px 12px;
-    text-align: left;
-    font-weight: 400;
-  }
-  .comp tbody th {
-    color: var(--color-ink-dim);
-    white-space: nowrap;
-  }
-  .comp tbody tr:nth-child(odd) {
-    background: var(--color-glass);
-  }
-  .comp tbody tr > :first-child {
-    border-radius: var(--radius-row) 0 0 var(--radius-row);
-  }
-  .comp tbody tr > :last-child {
-    border-radius: 0 var(--radius-row) var(--radius-row) 0;
-  }
-  .comp tfoot td {
-    padding: 12px 12px 0;
   }
 
   /* guardrail / low-odds warning banner */
@@ -694,116 +527,6 @@
   }
   .pip {
     color: var(--cat-color, rgba(242, 246, 250, 0.6));
-  }
-
-  /* ============================================================
-     currency — icon + value, skin for <ww-currency>
-     ============================================================ */
-  .cur {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    white-space: nowrap;
-    line-height: 1;
-  }
-  .cur-ic {
-    display: block;
-    width: 22px;
-    height: 22px;
-    flex-shrink: 0;
-    object-fit: contain;
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
-  }
-  .cur[data-size='sm'] .cur-ic,
-  .cur-strip[data-size='sm'] .cur-ic {
-    width: 17px;
-    height: 17px;
-  }
-  /* SVG fallback for currencies with no icon yet */
-  .cur-fallback {
-    color: var(--color-gold);
-  }
-  /* Medium tube borrows the Premium art, hue-shifted to the in-game blue */
-  .cur-tint-medium {
-    filter: hue-rotate(165deg) saturate(0.85) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
-  }
-  .cur-val {
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    font-size: 14px;
-  }
-  .cur[data-size='sm'] .cur-val,
-  .cur-strip[data-size='sm'] .cur-val {
-    font-size: 12.5px;
-  }
-
-  /* ---------- tube breakdown popover ---------- */
-  .cur-trigger {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    padding: 2px 6px 2px 2px;
-    margin: -2px -4px;
-    border: none;
-    border-radius: calc(infinity * 1px);
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
-    transition: background 0.15s ease;
-  }
-  .cur-trigger:hover,
-  .cur-trigger[aria-expanded='true'] {
-    background: var(--color-glass-lift);
-  }
-  .cur-caret {
-    font-size: 9px;
-    color: var(--color-ink-faint);
-  }
-  .cur-panel {
-    position: absolute;
-    top: calc(100% + 8px);
-    left: 0;
-    z-index: 50;
-    padding: 10px 12px;
-    border-radius: 8px;
-    background: rgba(9, 17, 28, 0.97);
-    box-shadow:
-      inset 0 0 0 1px var(--color-line-strong),
-      0 10px 28px rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(8px);
-    /* display:none (not visibility) — a hidden panel must not add phantom
-       overflow to scroll containers like the comparison table wrapper */
-    display: none;
-  }
-  .cur-pop:hover .cur-panel,
-  .cur-pop:focus-within .cur-panel,
-  .cur-panel.is-open {
-    display: block;
-    animation: cur-pop-in 0.14s ease;
-  }
-  @keyframes cur-pop-in {
-    from {
-      opacity: 0;
-      transform: translateY(-4px);
-    }
-  }
-  /* a .pane's backdrop-filter creates a stacking context that would trap the
-     popover beneath later siblings — lift the whole pane while one is open */
-  .pane:has(.cur-pop:hover),
-  .pane:has(.cur-trigger:focus-visible),
-  .pane:has(.cur-panel.is-open) {
-    position: relative;
-    z-index: 40;
-  }
-  .cur-panel-title {
-    margin: 0 0 7px;
-    padding-bottom: 6px;
-    border-bottom: 1px solid var(--color-line);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.03em;
-    color: var(--color-gold);
   }
 
   /* rarity-coloured text (stars, counts) */

@@ -1,10 +1,13 @@
 /**
  * WuWa Echo Sim UI kit — atoms only.
  *
- * The skin for every atom lives in src/styles.css (global, token-driven);
- * these classes only add typed variants and behaviour. Micro-atoms with no
- * behaviour (chips, capsules, panes, `.sec` headers, `.ww-switch`) are plain
- * global classes — see the same file.
+ * Atoms add typed variants and behaviour; skins are token-driven CSS. The
+ * directive atoms (buttons) are skinned in src/styles.css because a directive
+ * can't own a stylesheet. Component atoms colocate their skin (stat-row.css,
+ * meter.css, currency.css) via ViewEncapsulation.None inside
+ * `@layer components`, so the cascade matches the global sheet. Micro-atoms
+ * with no behaviour (panes, `.sec` headers, `.ww-switch`) stay as global
+ * classes in src/styles.css.
  */
 export { WwButton, WwIconButton } from './button';
 export { WwCurrency, CURRENCY, type CurrencyKind } from './currency';
