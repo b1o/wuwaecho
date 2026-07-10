@@ -61,6 +61,11 @@
       reroll = draw (5 − L) slots from (13 − L) types
     </p>
     <p class="my-0 text-[13px] text-ink-dim">
+      The "at least k" rows under the odds come from the same draw: how many wanted stats one
+      reroll lands is hypergeometric over the shrunken pool, and each landed stat independently
+      passes its value threshold.
+    </p>
+    <p class="my-0 text-[13px] text-ink-dim">
       The "expected Transducers, relocking hits" figure assumes you play optimally: reroll, lock
       every new goal stat you land, and repeat. That's a small Markov chain over "which goal stats
       are secured" — the secured set only grows, so it solves exactly. Each reroll costs
