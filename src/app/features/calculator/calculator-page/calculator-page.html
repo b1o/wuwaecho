@@ -92,8 +92,13 @@
     }
   </div>
 
-  <!-- ===================== thresholds + selected ===================== -->
+  <!-- ===================== cost + thresholds + selected ===================== -->
   <aside class="flex flex-col gap-4 lg:col-start-2 lg:row-start-2 lg:self-start">
+    <!-- fresh mode: what crafting until this goal hits will cost -->
+    @if (freshEstimate(); as est) {
+      <app-estimate-readout [estimate]="est" />
+    }
+
     <!-- value thresholds toggle -->
     <label class="pane flex cursor-pointer items-center justify-between gap-3">
       <span class="text-[13px] font-bold">Value thresholds</span>

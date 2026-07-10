@@ -1,16 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { StatType, ValueConstraint } from '../../../core/models';
 import {
   fullEchoProbability,
   rerollHitDistribution,
   rerollProbability,
 } from '../../../core/probability';
-import { estimateAdaptiveReroll } from '../../../core/estimate';
+import { estimateAdaptiveReroll, estimateFullSend } from '../../../core/estimate';
 import { MAX_SUBSTATS, statById } from '../../../data/substats.data';
 import { transducerCost } from '../../../data/economy.config';
 import { formatInt, formatPercent } from '../../../core/format';
+import { SimConfig } from '../../../services/sim-config';
 import { SubstatPicker } from '../../../shared/substat-picker/substat-picker';
 import { ProbabilityReadout } from '../../../shared/probability-readout/probability-readout';
+import { EstimateReadout } from '../../../shared/estimate-readout/estimate-readout';
 import { RollThresholdSelect } from '../../../shared/roll-threshold-select/roll-threshold-select';
 import { WwButton, WwIconButton, WwSegmented, WwSegOption, WwStatRow } from '../../../ui';
 
@@ -24,6 +26,7 @@ const MAX_LOCKS = MAX_SUBSTATS - 1;
   imports: [
     SubstatPicker,
     ProbabilityReadout,
+    EstimateReadout,
     RollThresholdSelect,
     WwButton,
     WwIconButton,
@@ -34,6 +37,8 @@ const MAX_LOCKS = MAX_SUBSTATS - 1;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CalculatorPage {
+  private readonly config = inject(SimConfig);
+
   protected readonly maxSubstats = MAX_SUBSTATS;
   protected readonly maxLocks = MAX_LOCKS;
   protected readonly statById = statById;
@@ -71,14 +76,30 @@ export class CalculatorPage {
     () => this.mode() === 'reroll' && this.chosen().length > this.openSlots(),
   );
 
+  /** The effective goal: value thresholds count only while the toggle is on. */
+  private readonly constraints = computed<ValueConstraint[]>(() =>
+    this.advanced() ? this.chosen() : this.chosen().map((c) => ({ typeId: c.typeId })),
+  );
+
   protected readonly result = computed(() => {
-    // Drop value constraints unless the advanced toggle is on.
-    const constraints = this.advanced()
-      ? this.chosen()
-      : this.chosen().map((c) => ({ typeId: c.typeId }));
+    const constraints = this.constraints();
     return this.mode() === 'reroll'
       ? rerollProbability(constraints, this.locked())
       : fullEchoProbability(constraints);
+  });
+
+  /**
+   * Fresh-mode cost forecast: full send is the calculator's premise — craft
+   * complete echoes until one matches. Uses the simulator's tube policy and
+   * warning thresholds so both pages quote the same numbers.
+   */
+  protected readonly freshEstimate = computed(() => {
+    if (this.mode() !== 'fresh' || !this.chosen().length) return null;
+    return estimateFullSend(this.constraints(), {
+      policy: this.config.tubePolicy(),
+      warn: this.config.warnThreshold(),
+      extreme: this.config.runCap(),
+    });
   });
 
   protected readonly modifyCost = computed(() => transducerCost(this.locked().size));
@@ -88,10 +109,7 @@ export class CalculatorPage {
     if (this.mode() !== 'reroll' || this.overCommitted()) return [];
     const wanted = this.chosen().length;
     if (wanted < 2) return []; // headline already answers W ≤ 1
-    const constraints = this.advanced()
-      ? this.chosen()
-      : this.chosen().map((c) => ({ typeId: c.typeId }));
-    const exact = rerollHitDistribution(constraints, this.locked());
+    const exact = rerollHitDistribution(this.constraints(), this.locked());
     const rows: { k: number; label: string; p: number }[] = [];
     let cumulative = 0;
     for (let k = wanted; k >= 1; k--) {
@@ -112,10 +130,7 @@ export class CalculatorPage {
    */
   protected readonly expectedTransducers = computed(() => {
     if (this.overCommitted()) return Infinity;
-    const constraints = this.advanced()
-      ? this.chosen()
-      : this.chosen().map((c) => ({ typeId: c.typeId }));
-    return estimateAdaptiveReroll(constraints, this.locked());
+    return estimateAdaptiveReroll(this.constraints(), this.locked());
   });
 
   /** Wanted picker: toggle a stat the roll must land (stealing it from the locks). */
