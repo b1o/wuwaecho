@@ -41,7 +41,7 @@ import { CostLedgerComponent } from '../cost-ledger/cost-ledger';
         <app-cost-ledger [ledger]="estimate().expectedNet ?? estimate().expected" />
         @if (estimate().expectedNet) {
           <p class="num mb-0 mt-2 text-[11px] text-ink-faint">
-            Net of discard refunds — 75% of EXP and 30% of Tuners come back from scrapped echoes.
+            Refunds from scrapped echoes are already subtracted.
           </p>
         }
       </div>

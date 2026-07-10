@@ -1,4 +1,4 @@
-<section class="mx-auto flex w-full max-w-160 flex-col gap-5">
+<section class="mx-auto flex w-full max-w-3xl flex-col gap-5">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <h1 class="text-[22px]">Echo Simulator</h1>
     <ww-segmented [options]="modeOptions" [(value)]="mode" />
@@ -24,17 +24,21 @@
         </div>
       } @else {
         @if (store.canTune()) {
-          <p class="num mb-2.5 mt-0 text-center text-xs text-ink-dim">
-            Costs {{ tunerCost }} Tuners · {{ pct(perStatChance()) }} per remaining stat
+          <p class="num mb-2.5 mt-0 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-ink-dim">
+            <span>Costs</span>
+            <ww-currency kind="tuners" [value]="tunerCost" size="sm" />
+            <span>· {{ pct(perStatChance()) }} per remaining stat</span>
             @if (targetsRemaining().length) {
-              ·
-              <span class="font-bold text-gold">{{ pct(chanceHitTarget()) }} to hit a target</span>
+              <span class="font-bold text-gold">· {{ pct(chanceHitTarget()) }} to hit a target</span>
             }
           </p>
           <button ww-button class="w-full" (click)="store.tune()">Tune substat</button>
         } @else {
-          <p class="num mb-2.5 mt-0 text-center text-xs text-ink-dim">
-            Costs {{ tubesToTarget() }}
+          <p class="num mb-2.5 mt-0 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-ink-dim">
+            <span>Costs</span>
+            @for (t of tubesToTarget(); track t.tube.id) {
+              <ww-currency [kind]="tubeKind(t.tube.id)" [value]="t.count" size="sm" />
+            }
           </p>
           <button ww-button class="w-full" (click)="levelUp()">
             Level to +{{ levelTarget() }}
@@ -56,13 +60,14 @@
           <button ww-button variant="ghost" size="sm" (click)="store.reset()">Reset</button>
         </div>
       }
-      <p class="num mb-0 mt-3 text-center text-[11px] text-ink-faint">
-        @if (sessionCost()) {
-          Session cost: <span class="text-gold">{{ sessionCost() }}</span>
+      <div class="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
+        @if (hasSpent()) {
+          <span class="num text-[11px] text-ink-faint">This session</span>
+          <app-cost-ledger [ledger]="sessionCost()" [compact]="true" />
         } @else {
-          Nothing spent this session
+          <span class="num text-[11px] text-ink-faint">Nothing spent this session</span>
         }
-      </p>
+      </div>
     </div>
   }
 

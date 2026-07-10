@@ -2,12 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { EchoStore } from '../../../services/echo-store';
 import { SEALED_TUBES } from '../../../data/economy.config';
 import { formatInt } from '../../../core/format';
-import { WwButton, WwIconButton, WwStatRow } from '../../../ui';
+import { CurrencyKind, WwButton, WwCurrency, WwIconButton, WwStatRow } from '../../../ui';
 
 /** XP feeding console: pick tube quantities, see the staged EXP total, feed. */
 @Component({
   selector: 'app-xp-feeder',
-  imports: [WwButton, WwIconButton, WwStatRow],
+  imports: [WwButton, WwCurrency, WwIconButton, WwStatRow],
   templateUrl: './xp-feeder.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -23,6 +23,10 @@ export class XpFeeder {
     this.tubes.reduce((sum, t) => sum + t.exp * this.count(t.id), 0),
   );
   protected readonly hasStaged = computed(() => this.stagedExp() > 0);
+
+  protected tubeKind(id: string): CurrencyKind {
+    return ('tube-' + id) as CurrencyKind;
+  }
 
   protected count(id: string): number {
     return this.counts()[id] ?? 0;

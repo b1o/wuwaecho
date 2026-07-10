@@ -1,63 +1,81 @@
-@if (routes().length) {
+@if (view(); as v) {
   <div class="pane flex flex-col gap-3">
     <div class="flex items-baseline justify-between gap-3">
-      <span class="pane-title">Cheapest path to this goal</span>
-      <span class="num text-[11px] text-ink-faint">net of discard refunds</span>
+      <span class="pane-title">Three ways to get there</span>
+      <span class="num text-[11px] text-ink-faint">what each plan costs on average</span>
     </div>
 
-    <div class="grid gap-2.5 sm:grid-cols-3">
-      @for (route of routes(); track route.id) {
-        <div
-          class="flex flex-col gap-2 rounded-md bg-glass p-3"
-          [class.route-lean]="route.badge.startsWith('✦')"
-          [class.route-premium]="route.premium && route.viable"
-        >
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[13px] font-bold">{{ route.label }}</span>
-            @if (route.badge) {
-              <span
-                class="num text-[10px] font-bold tracking-wide"
-                [class.text-gold]="!route.premium"
-                [class.text-ember]="route.premium"
-              >
-                {{ route.badge }}
-              </span>
+    <!-- becomes a scroll container only when the table genuinely can't fit -->
+    <div class="max-sm:overflow-x-auto">
+      <table class="comp w-full min-w-140 table-fixed">
+        <colgroup>
+          <col class="w-38" />
+          <col span="3" />
+        </colgroup>
+        <thead>
+          <tr>
+            <td></td>
+            @for (plan of v.plans; track plan.id) {
+              <th scope="col">
+                <!-- badge sits above so every plan name lands on the same line -->
+                <div
+                  class="num h-3.5 text-[10px] font-bold tracking-wide"
+                  [class.text-gold]="!plan.premium"
+                  [class.text-ember]="plan.premium"
+                >
+                  {{ plan.badge }}
+                </div>
+                <div class="mt-0.5 flex items-center gap-1.5">
+                  <span
+                    class="text-[13px] font-bold text-ink"
+                    (mouseenter)="toggleInfo(plan.id)"
+                    (mouseleave)="toggleInfo(plan.id)"
+                    >{{ plan.label }}</span
+                  >
+                  <span class="cur-pop relative inline-flex">
+                    <span
+                      class="cur-panel info-panel max-w-10 min-w-50"
+                      [class.is-open]="openInfo() === plan.id"
+                    >
+                      {{ plan.viable ? plan.blurb : plan.invalidReason }}
+                      @if (plan.viable && plan.warning !== 'none') {
+                        <span class="num mt-1.5 block font-semibold text-ember">
+                          {{
+                            plan.warning === 'extreme'
+                              ? 'Practically unreachable — any run will hit the cap.'
+                              : 'Could take a very long time.'
+                          }}
+                        </span>
+                      }
+                    </span>
+                  </span>
+                </div>
+              </th>
             }
-          </div>
-
-          @if (route.viable) {
-            <div class="num text-sm font-bold text-gold">{{ route.headline }}</div>
-          } @else {
-            <div class="num text-sm font-bold text-ember">{{ route.headline }}</div>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of v.rows; track row.kind) {
+            <tr>
+              <th scope="row">
+                <span class="flex items-center gap-2">
+                  <ww-currency [kind]="row.kind" size="sm" />
+                  <span>{{ row.label }}</span>
+                </span>
+              </th>
+              @for (cellValue of row.cells; track $index) {
+                <td>
+                  @if (cellValue !== null) {
+                    <span class="num font-bold">{{ cellValue }}</span>
+                  } @else {
+                    <span class="text-ink-faint" aria-label="none">—</span>
+                  }
+                </td>
+              }
+            </tr>
           }
-
-          <p class="my-0 text-[11.5px] leading-snug text-ink-dim">{{ route.blurb }}</p>
-
-          @if (route.viable) {
-            <div class="mt-auto border-t border-line pt-2">
-              <app-cost-ledger [ledger]="route.ledger" [compact]="true" />
-            </div>
-            @if (route.warning !== 'none') {
-              <span class="num text-[11px] font-semibold text-ember">
-                {{ route.warning === 'extreme' ? 'Hits the run cap' : 'Very long run' }}
-              </span>
-            }
-            @if (route.toCalculator) {
-              <a routerLink="/calculator" class="num text-[11px] font-bold text-gold underline">
-                Plan it in the Calculator →
-              </a>
-            }
-          }
-        </div>
-      }
+        </tbody>
+      </table>
     </div>
-
-    <p class="my-0 text-[11px] leading-snug text-ink-faint">
-      Tubes &amp; tuners farm freely, and every discarded echo refunds
-      <span class="num">75%</span> of its EXP and <span class="num">30%</span> of its tuners (Shell
-      isn't refunded) — so the figures above are already <em>net</em> of that. Transducers don't
-      refund and are bought only from a per-patch-limited shop with Afterglow Corals (the 4★/5★ pull
-      refund), so the Modify route trades that scarce currency for speed.
-    </p>
   </div>
 }

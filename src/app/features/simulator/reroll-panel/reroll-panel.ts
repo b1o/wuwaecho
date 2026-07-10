@@ -3,7 +3,7 @@ import { EchoStore } from '../../../services/echo-store';
 import { StatType, SubstatRoll } from '../../../core/models';
 import { formatStatValue, statById } from '../../../data/substats.data';
 import { transducerCost } from '../../../data/economy.config';
-import { WwButton, WwStatRow } from '../../../ui';
+import { WwButton, WwCurrency, WwStatRow } from '../../../ui';
 
 interface RerollRow {
   roll: SubstatRoll;
@@ -18,7 +18,7 @@ interface RerollRow {
  */
 @Component({
   selector: 'app-reroll-panel',
-  imports: [WwButton, WwStatRow],
+  imports: [WwButton, WwCurrency, WwStatRow],
   templateUrl: './reroll-panel.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

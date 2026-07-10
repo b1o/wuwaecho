@@ -7,6 +7,7 @@
  * global classes — see the same file.
  */
 export { WwButton, WwIconButton } from './button';
+export { WwCurrency, CURRENCY, type CurrencyKind } from './currency';
 export { WwStatRow } from './stat-row';
 export { WwMeter } from './meter';
 export { WwSegmented, type WwSegOption } from './segmented';

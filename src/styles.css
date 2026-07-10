@@ -600,12 +600,38 @@
   }
 
   /* method-comparison: farmable-cheapest vs premium-currency route cards */
-  .route-lean {
-    background: color-mix(in srgb, var(--color-gold) 9%, var(--color-glass));
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold) 50%, transparent);
+  /* plan comparison table (method-comparison): currencies as rows, plans as columns */
+  .comp {
+    border-collapse: collapse;
+    font-size: 13px;
   }
-  .route-premium {
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ember) 40%, transparent);
+  .comp thead th,
+  .comp thead td {
+    padding: 2px 12px 9px;
+    text-align: left;
+    vertical-align: bottom;
+  }
+  .comp tbody th,
+  .comp tbody td {
+    padding: 7px 12px;
+    text-align: left;
+    font-weight: 400;
+  }
+  .comp tbody th {
+    color: var(--color-ink-dim);
+    white-space: nowrap;
+  }
+  .comp tbody tr:nth-child(odd) {
+    background: var(--color-glass);
+  }
+  .comp tbody tr > :first-child {
+    border-radius: var(--radius-row) 0 0 var(--radius-row);
+  }
+  .comp tbody tr > :last-child {
+    border-radius: 0 var(--radius-row) var(--radius-row) 0;
+  }
+  .comp tfoot td {
+    padding: 12px 12px 0;
   }
 
   /* guardrail / low-odds warning banner */
@@ -668,6 +694,116 @@
   }
   .pip {
     color: var(--cat-color, rgba(242, 246, 250, 0.6));
+  }
+
+  /* ============================================================
+     currency — icon + value, skin for <ww-currency>
+     ============================================================ */
+  .cur {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    line-height: 1;
+  }
+  .cur-ic {
+    display: block;
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    object-fit: contain;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+  }
+  .cur[data-size='sm'] .cur-ic,
+  .cur-strip[data-size='sm'] .cur-ic {
+    width: 17px;
+    height: 17px;
+  }
+  /* SVG fallback for currencies with no icon yet */
+  .cur-fallback {
+    color: var(--color-gold);
+  }
+  /* Medium tube borrows the Premium art, hue-shifted to the in-game blue */
+  .cur-tint-medium {
+    filter: hue-rotate(165deg) saturate(0.85) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+  }
+  .cur-val {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    font-size: 14px;
+  }
+  .cur[data-size='sm'] .cur-val,
+  .cur-strip[data-size='sm'] .cur-val {
+    font-size: 12.5px;
+  }
+
+  /* ---------- tube breakdown popover ---------- */
+  .cur-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 6px 2px 2px;
+    margin: -2px -4px;
+    border: none;
+    border-radius: calc(infinity * 1px);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .cur-trigger:hover,
+  .cur-trigger[aria-expanded='true'] {
+    background: var(--color-glass-lift);
+  }
+  .cur-caret {
+    font-size: 9px;
+    color: var(--color-ink-faint);
+  }
+  .cur-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 50;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: rgba(9, 17, 28, 0.97);
+    box-shadow:
+      inset 0 0 0 1px var(--color-line-strong),
+      0 10px 28px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(8px);
+    /* display:none (not visibility) — a hidden panel must not add phantom
+       overflow to scroll containers like the comparison table wrapper */
+    display: none;
+  }
+  .cur-pop:hover .cur-panel,
+  .cur-pop:focus-within .cur-panel,
+  .cur-panel.is-open {
+    display: block;
+    animation: cur-pop-in 0.14s ease;
+  }
+  @keyframes cur-pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+  /* a .pane's backdrop-filter creates a stacking context that would trap the
+     popover beneath later siblings — lift the whole pane while one is open */
+  .pane:has(.cur-pop:hover),
+  .pane:has(.cur-trigger:focus-visible),
+  .pane:has(.cur-panel.is-open) {
+    position: relative;
+    z-index: 40;
+  }
+  .cur-panel-title {
+    margin: 0 0 7px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--color-line);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--color-gold);
   }
 
   /* rarity-coloured text (stars, counts) */

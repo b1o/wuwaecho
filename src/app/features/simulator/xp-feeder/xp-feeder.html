@@ -2,8 +2,9 @@
 <div class="flex flex-col gap-1.5">
   @for (tube of tubes; track tube.id) {
     <ww-stat-row>
+      <ww-currency [kind]="tubeKind(tube.id)" />
       <div class="min-w-0 flex-1 py-1">
-        <div class="truncate text-[13px]">{{ tube.label }}</div>
+        <div class="truncate text-[13px]">{{ tube.short }}</div>
         <div class="num text-[11px] text-ink-faint">{{ fmt(tube.exp) }} XP</div>
       </div>
       <button

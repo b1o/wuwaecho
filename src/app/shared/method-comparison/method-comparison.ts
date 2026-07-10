@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { GoalStore } from '../../services/goal-store';
 import { SimConfig } from '../../services/sim-config';
@@ -12,38 +12,48 @@ import {
   fullSendPerEcho,
 } from '../../core/estimate';
 import { STRATEGY_PRESETS } from '../../core/strategy';
-import { formatInt, formatOneIn } from '../../core/format';
-import { tubesExp } from '../../data/economy.config';
-import { CostLedgerComponent } from '../cost-ledger/cost-ledger';
+import { formatInt } from '../../core/format';
+import { SEALED_TUBES, tubesExp } from '../../data/economy.config';
+import { CurrencyKind, WwCurrency } from '../../ui';
+import { formatQty } from '../cost-ledger/cost-ledger';
 
 type RouteId = 'full' | 'scrap' | 'modify';
 
-interface RouteView {
+const PREMIUM_EXP = SEALED_TUBES.find((t) => t.id === 'premium')!.exp;
+
+interface PlanCol {
   id: RouteId;
   label: string;
+  /** Plain-language explanation, shown in the ⓘ popover. */
   blurb: string;
-  headline: string;
-  /** Net cost after discard refunds (Modify keeps its echo, so net = gross). */
   ledger: CostLedger;
   warning: EstimateWarning;
   viable: boolean;
-  /** Spends Transducers — the scarce, pull-gated currency. */
+  /** Why the plan can't run, shown in the ⓘ popover instead of the blurb. */
+  invalidReason: string;
+  /** Spends Transducers — the hard-to-replace currency. */
   premium: boolean;
-  /** Short highlight badge. */
   badge: string;
   /** The Modify route can't be run by the bulk runner; point at the Calculator. */
   toCalculator: boolean;
 }
 
+interface CompRow {
+  kind: CurrencyKind;
+  label: string;
+  /** One cell per plan; null renders as "—". */
+  cells: (string | null)[];
+}
+
 /**
  * Side-by-side cost of the three ways to reach the current goal — full send,
- * tune & scrap, and craft-one-then-Data-Modify — so the trade-off between
- * spending tubes/tuners vs. Transducers is obvious before committing to a run.
- * Reads the goal from {@link GoalStore}; honours {@link SimConfig}.
+ * tune & scrap, and craft-one-then-Data-Modify — as a comparison table:
+ * currencies as labeled rows, plans as equal-width columns, so figures align
+ * and each icon is introduced by name. Reads the goal from {@link GoalStore}.
  */
 @Component({
   selector: 'app-method-comparison',
-  imports: [CostLedgerComponent, RouterLink],
+  imports: [RouterLink, WwCurrency],
   templateUrl: './method-comparison.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -51,11 +61,16 @@ export class MethodComparison {
   private readonly goalStore = inject(GoalStore);
   private readonly config = inject(SimConfig);
 
-  protected readonly fmt = formatInt;
+  /** Which plan's ⓘ popover is click-pinned open (hover works without it). */
+  protected readonly openInfo = signal<RouteId | null>(null);
 
-  protected readonly routes = computed<RouteView[]>(() => {
+  protected toggleInfo(id: RouteId): void {
+    this.openInfo.set(this.openInfo() === id ? null : id);
+  }
+
+  protected readonly view = computed(() => {
     const goal = this.goalStore.goal();
-    if (!goal.length) return [];
+    if (!goal.length) return null;
 
     const policy = this.config.tubePolicy();
     const opts: EstimateOptions = {
@@ -70,18 +85,19 @@ export class MethodComparison {
     const scrap = estimateStrategy(goal, strict, opts);
     const transducers = estimateAdaptiveReroll(goal, new Set());
     const modifyViable = Number.isFinite(transducers);
-    const modifyLedger = addLedgers(fullSendPerEcho(policy), { ...EMPTY_LEDGER, transducers });
+    const modifyLedger = modifyViable
+      ? addLedgers(fullSendPerEcho(policy), { ...EMPTY_LEDGER, transducers })
+      : EMPTY_LEDGER;
 
-    const list: RouteView[] = [
+    const plans: PlanCol[] = [
       {
         id: 'full',
         label: 'Full send',
-        blurb:
-          'Craft complete echoes until one matches. Farmable tubes & tuners; discards refund most of it back.',
-        headline: `≈ 1 in ${formatOneIn(full.expectedEchoes)} echoes`,
+        blurb: 'Level every echo to the end and hope. The simplest plan, but misses cost the most.',
         ledger: full.expectedNet ?? full.expected,
         warning: full.warning,
         viable: Number.isFinite(full.expectedEchoes),
+        invalidReason: 'This goal is effectively impossible to hit.',
         premium: false,
         badge: '',
         toCalculator: false,
@@ -89,43 +105,84 @@ export class MethodComparison {
       {
         id: 'scrap',
         label: 'Tune & scrap',
-        blurb:
-          'Scrap the moment a tune misses a goal stat (Strict preset). More echoes, but each scrap refunds 75% of its EXP.',
-        headline: `≈ 1 in ${formatOneIn(scrap.expectedEchoes)} echoes · ${formatInt(
+        blurb: `Scrap an echo the moment a reveal misses your goal. Goes through more echoes (≈ ${formatInt(
           scrap.expectedDiscards ?? 0,
-        )} scrapped`,
+        )} scrapped) but wastes far less on duds.`,
         ledger: scrap.expectedNet ?? scrap.expected,
         warning: scrap.warning,
         viable: Number.isFinite(scrap.expectedEchoes),
+        invalidReason: 'This goal is effectively impossible to hit.',
         premium: false,
         badge: '',
         toCalculator: false,
       },
       {
         id: 'modify',
-        label: 'Craft one + Data Modify',
+        label: 'Transducers',
         blurb:
-          'Build one maxed echo, then reroll & relock until the goal lands. Spends Transducers — the scarcest, pull-gated currency.',
-        headline: modifyViable
-          ? `1 echo + ≈ ${formatInt(transducers)} Transducers`
-          : 'Goal too large to reroll',
+          'Max out a single echo, then use Data Modify to reroll its stats until they land. ' +
+          'Transducers only come from a per-patch shop, so supply is limited.',
         ledger: modifyLedger,
         warning: 'none',
         viable: modifyViable,
+        invalidReason: 'Too many goal stats to reroll for.',
         premium: true,
-        badge: modifyViable ? 'PREMIUM CURRENCY' : '',
+        badge: modifyViable ? 'PREMIUM' : '',
         toCalculator: true,
       },
     ];
 
-    // Among the farmable routes, flag the one that sinks the fewest tubes (net of refunds).
-    const farmable = list.filter((r) => r.viable && !r.premium);
+    // Among the farmable plans, flag the one that sinks the fewest tubes (net of refunds).
+    const farmable = plans.filter((p) => p.viable && !p.premium);
     if (farmable.length) {
-      const fewest = Math.min(...farmable.map((r) => tubesExp(r.ledger.tubes)));
-      for (const r of farmable) {
-        if (tubesExp(r.ledger.tubes) === fewest) r.badge = '✦ FEWEST TUBES';
+      const fewest = Math.min(...farmable.map((p) => tubesExp(p.ledger.tubes)));
+      for (const p of farmable) {
+        if (tubesExp(p.ledger.tubes) === fewest) p.badge = '✦ CHEAPEST';
       }
     }
-    return list;
+
+    const cell = (plan: PlanCol, value: number, approx = true): string | null => {
+      if (!plan.viable || !value) return null;
+      return (approx ? '≈ ' : '') + formatInt(value);
+    };
+    const tubeCell = (plan: PlanCol): string | null => {
+      const exp = tubesExp(plan.ledger.tubes);
+      if (!plan.viable || exp <= 0) return null;
+      return '≈ ' + formatQty(exp / PREMIUM_EXP);
+    };
+
+    const rows: CompRow[] = [
+      {
+        kind: 'echoes',
+        label: 'Echoes crafted',
+        cells: [
+          cell(plans[0], full.expectedEchoes),
+          cell(plans[1], scrap.expectedEchoes),
+          cell(plans[2], 1, false),
+        ],
+      },
+      {
+        kind: 'tube',
+        label: 'Premium Tubes',
+        cells: plans.map(tubeCell),
+      },
+      {
+        kind: 'tuners',
+        label: 'Premium Tuners',
+        cells: plans.map((p) => cell(p, p.ledger.tuners)),
+      },
+      {
+        kind: 'shell',
+        label: 'Shell Credits',
+        cells: plans.map((p) => cell(p, p.ledger.shell)),
+      },
+      {
+        kind: 'transducers',
+        label: 'Transducers',
+        cells: plans.map((p) => cell(p, p.ledger.transducers)),
+      },
+    ];
+
+    return { plans, rows };
   });
 }

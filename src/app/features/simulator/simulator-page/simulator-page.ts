@@ -7,13 +7,9 @@ import { formatInt, formatPercent } from '../../../core/format';
 import { nextSubstatProbability } from '../../../core/probability';
 import { estimateFullSend } from '../../../core/estimate';
 import { xpForLevel } from '../../../core/echo-engine';
-import {
-  SEALED_TUBES,
-  TUNE_TUNER_COST,
-  TubePolicy,
-  tubeCounts,
-  tubesForXp,
-} from '../../../data/economy.config';
+import { TUNE_TUNER_COST, tubeCounts, tubesForXp } from '../../../data/economy.config';
+import { CostLedger } from '../../../core/cost';
+import { CostLedgerComponent } from '../../../shared/cost-ledger/cost-ledger';
 import { EchoCard } from '../echo-card/echo-card';
 import { XpFeeder } from '../xp-feeder/xp-feeder';
 import { RerollPanel } from '../reroll-panel/reroll-panel';
@@ -22,16 +18,9 @@ import { GoalPicker, MinChange } from '../../../shared/goal-picker/goal-picker';
 import { EstimateReadout } from '../../../shared/estimate-readout/estimate-readout';
 import { RunConsole } from '../run-console/run-console';
 import { SimConfigPanel } from '../sim-config-panel/sim-config-panel';
-import { WwButton, WwSegmented, WwSegOption } from '../../../ui';
+import { CurrencyKind, WwButton, WwCurrency, WwSegmented, WwSegOption } from '../../../ui';
 
 type SimMode = 'manual' | 'auto';
-
-/** "2 Premium · 1 Basic" for an XP amount ("" when zero). */
-function tubeLabel(xp: number, policy: TubePolicy): string {
-  return tubesForXp(xp, policy)
-    .map((t) => `${t.count} ${t.tube.short}`)
-    .join(' · ');
-}
 
 @Component({
   selector: 'app-simulator-page',
@@ -43,7 +32,9 @@ function tubeLabel(xp: number, policy: TubePolicy): string {
     EstimateReadout,
     RunConsole,
     SimConfigPanel,
+    CostLedgerComponent,
     WwButton,
+    WwCurrency,
     WwSegmented,
   ],
   templateUrl: './simulator-page.html',
@@ -92,23 +83,27 @@ export class SimulatorPage {
     const echo = this.store.echo();
     return Math.max(0, xpForLevel(echo.rarity, this.levelTarget()) - echo.xp);
   });
-  /** The XP cost expressed as sealed tubes, e.g. "2 Premium · 1 Basic". */
+  /** The XP cost expressed as sealed tubes, per tier for the icon strip. */
   protected readonly tubesToTarget = computed(() =>
-    tubeLabel(this.xpToTarget(), this.config.tubePolicy()),
+    tubesForXp(this.xpToTarget(), this.config.tubePolicy()),
   );
 
-  /** Everything consumed this session — tubes, tuners, transducers ("" when nothing). */
-  protected readonly sessionCost = computed(() => {
-    const spent = this.store.tubesSpent();
-    const parts = [...SEALED_TUBES]
-      .reverse()
-      .filter((t) => spent[t.id])
-      .map((t) => `${spent[t.id]} ${t.short}`);
-    const tuners = this.store.tunersSpent();
-    if (tuners) parts.push(`${tuners} Tuners`);
-    const transducers = this.store.transducersSpent();
-    if (transducers) parts.push(`${transducers} Transducer${transducers === 1 ? '' : 's'}`);
-    return parts.join(' · ');
+  protected tubeKind(id: string): CurrencyKind {
+    return ('tube-' + id) as CurrencyKind;
+  }
+
+  /** Everything consumed this session, as a ledger for the icon strip. */
+  protected readonly sessionCost = computed<CostLedger>(() => ({
+    echoes: 0,
+    tubes: this.store.tubesSpent(),
+    tuners: this.store.tunersSpent(),
+    transducers: this.store.transducersSpent(),
+    shell: this.store.shellSpent(),
+  }));
+  /** Whether anything at all has been spent this session. */
+  protected readonly hasSpent = computed(() => {
+    const l = this.sessionCost();
+    return !!(l.tuners || l.transducers || l.shell || Object.values(l.tubes).some(Boolean));
   });
 
   /** Probability a specific not-yet-present type is the next reveal (1/(13-n)). */
