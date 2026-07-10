@@ -1,9 +1,35 @@
+<p class="mb-3 text-[11px] text-ink-faint lg:hidden">Tap a category to pick its substats.</p>
+
 @for (group of groups; track group.category) {
   <div class="mb-4 last:mb-0">
-    <div class="sec mb-2">
+    <!-- header doubles as the mobile collapse toggle; on lg it's an inert label and the grid stays open -->
+    <button
+      type="button"
+      class="flex w-full items-center gap-3 text-left lg:pointer-events-none"
+      [attr.aria-expanded]="isOpen(group.category)"
+      (click)="toggleGroup(group.category)"
+    >
       <span class="text-xs font-bold text-ink-dim">{{ group.label }}</span>
-    </div>
-    <div class="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+      @if (countIn(group); as n) {
+        <span class="num rounded-full bg-glass px-1.5 text-[10px] font-bold text-gold">{{ n }}</span>
+      }
+      <span
+        class="h-px flex-1 bg-[linear-gradient(90deg,var(--color-line-strong),transparent)]"
+      ></span>
+      <svg
+        viewBox="0 0 10 6"
+        class="size-2.5 shrink-0 text-ink-faint transition-transform duration-150 lg:hidden"
+        [class.rotate-180]="isOpen(group.category)"
+        aria-hidden="true"
+      >
+        <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" />
+      </svg>
+    </button>
+
+    <div
+      class="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3"
+      [class.max-lg:hidden]="!isOpen(group.category)"
+    >
       @for (stat of group.stats; track stat.id) {
         <button
           type="button"

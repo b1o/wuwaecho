@@ -30,6 +30,23 @@ jobs:
 
       - run: npm test -- --watch=false
 
+      # Overwrite the checked-in placeholder so the About page shows when
+      # (and from which commit) the live site was built.
+      - name: Stamp build info
+        run: |
+          cat > src/build-info.ts <<EOF
+          // Stamped by CI (deploy.yml) — the checked-in placeholder is for local dev.
+          export interface BuildInfo {
+            readonly builtAt: string;
+            readonly commit: string;
+          }
+
+          export const BUILD_INFO: BuildInfo = {
+            builtAt: '$(date -u +%Y-%m-%dT%H:%M:%SZ)',
+            commit: '${GITHUB_SHA::7}',
+          };
+          EOF
+
       - run: npm run build -- --base-href "/${{ github.event.repository.name }}/"
 
       - name: Add SPA fallback and .nojekyll

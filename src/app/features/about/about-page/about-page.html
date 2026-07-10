@@ -135,4 +135,20 @@
       thresholds is exactly the kind of goal that trips these — the tools are honest about it.
     </p>
   </div>
+
+  <!-- build stamp — filled in by CI, placeholder text on a local dev build -->
+  <footer class="num pb-2 text-center text-[11px] text-ink-faint">
+    @if (build.builtAt) {
+      Last build {{ build.builtAt | date: 'mediumDate' }} ·
+      <a
+        href="https://github.com/b1o/wuwa-echo-sim/commit/{{ build.commit }}"
+        target="_blank"
+        rel="noopener"
+        class="underline hover:text-ink-dim"
+        >{{ build.commit }}</a
+      >
+    } @else {
+      Local dev build
+    }
+  </footer>
 </section>
