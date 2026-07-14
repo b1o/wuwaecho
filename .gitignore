@@ -6,6 +6,9 @@
 /out-tsc
 /bazel-out
 
+# Generated build stamp (scripts/gen-build-info.mjs)
+/src/build-info.generated.ts
+
 # Node
 /node_modules
 npm-debug.log

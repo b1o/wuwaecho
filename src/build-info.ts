@@ -1,18 +1,18 @@
 /**
  * Build stamp shown on the About page.
  *
- * This checked-in version is the local-dev placeholder. The deploy workflow
- * (.github/workflows/deploy.yml, "Stamp build info" step) overwrites it just
- * before `ng build`, so the published site carries the real date and commit.
+ * The real values live in `build-info.generated.ts`, a gitignored build
+ * artifact written by scripts/gen-build-info.mjs (on `postinstall` and every
+ * `prebuild`). This committed wrapper owns the type and re-exports it so the
+ * import path stays stable; values are empty only if generation was skipped.
  */
+import { GENERATED_BUILD_INFO } from './build-info.generated';
+
 export interface BuildInfo {
-  /** ISO timestamp of the deploy build; empty locally. */
+  /** ISO timestamp of the build; empty if the stamp step didn't run. */
   readonly builtAt: string;
-  /** Short commit SHA the build was cut from; empty locally. */
+  /** Short commit SHA the build was cut from; empty if unavailable. */
   readonly commit: string;
 }
 
-export const BUILD_INFO: BuildInfo = {
-  builtAt: '',
-  commit: '',
-};
+export const BUILD_INFO: BuildInfo = GENERATED_BUILD_INFO;

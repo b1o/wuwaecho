@@ -27,12 +27,14 @@ Try it: `curl -A Twitterbot "http://127.0.0.1:8787/calculator?want=crit_rate:8.1
 
 ## Deploy
 
-CI deploys on every push to master (`.github/workflows/deploy.yml`). It needs a
-`CLOUDFLARE_API_TOKEN` repo secret: dashboard → My Profile → API Tokens →
-Create Token → "Edit Cloudflare Workers" template, scoped to this account.
+From the repo root: `npm run deploy`. That runs the tests, stamps the build
+info, builds the Angular app into `dist/`, and runs `wrangler deploy` here —
+the whole pipeline, no CI (see `scripts/deploy.mjs`).
 
-Manual deploy: `npm run build` in the repo root, then `npm run deploy` here.
+Worker-only redeploy (dist/ already built): `npm run deploy` in this folder.
 
 The custom domain routes (`wuwaecho.com`, `www.wuwaecho.com`) are declared in
 `wrangler.jsonc`; the first deploy after the zone exists in the account creates
-the DNS records and certificates automatically.
+the DNS records and certificates automatically. `wrangler` needs Cloudflare
+credentials — either `wrangler login` or a `CLOUDFLARE_API_TOKEN` env var
+("Edit Cloudflare Workers" scope).
