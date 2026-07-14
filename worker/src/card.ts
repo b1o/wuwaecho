@@ -43,12 +43,6 @@ export function buildCard(chosen: readonly ValueConstraint[], result: Probabilit
   const headline = formatPercent(result.probability);
   const headlineSize = headline.length <= 6 ? 130 : headline.length <= 9 ? 96 : 68;
 
-  const hasMins = chosen.some((c) => c.min !== undefined);
-  const breakdown = hasMins
-    ? `<div style="display: flex; color: #7c8ea0; font-size: 24px; margin-top: 14px;">
-         types ${formatPercent(result.typeProbability)} · values ${formatPercent(result.valueProbability)}</div>`
-    : '';
-
   return `
   <div style="display: flex; flex-direction: column; width: 1200px; height: 630px; padding: 52px 64px; font-family: Lato; background: linear-gradient(135deg, #05080f 0%, #081222 55%, #0d2237 100%);">
     <div style="display: flex; align-items: center;">
@@ -65,7 +59,6 @@ export function buildCard(chosen: readonly ValueConstraint[], result: Probabilit
       <div style="display: flex; flex-direction: column; align-items: flex-end;">
         <span style="color: #f7e7ae; font-size: ${headlineSize}px; font-weight: 900;">${headline}</span>
         <span style="color: #b9c6d2; font-size: 36px; white-space: nowrap;">≈ 1 in ${formatOneIn(result.oneIn)} echoes</span>
-        ${breakdown}
       </div>
     </div>
 

@@ -7,4 +7,5 @@
  * and 302-redirects humans straight back to the calculator. While null, the
  * button copies the plain site URL (no preview image, still restores state).
  */
-export const SHARE_WORKER_URL: string | null = null;
+export const SHARE_WORKER_URL: string | null =
+  'https://wuwa-echo-share.example.workers.dev';
