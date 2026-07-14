@@ -30,7 +30,7 @@ const CANONICAL_HOST = 'wuwaecho.com';
  * week and crawlers key their caches on the exact URL, so bump this whenever
  * the card changes (design or a fix) to force every crawler to refetch.
  */
-const OG_VERSION = '2';
+const OG_VERSION = '3';
 
 /** Link-preview crawlers ("twitterbot", "discordbot", "facebookexternalhit", …). */
 const BOT_UA =
@@ -46,8 +46,12 @@ interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
 }
 
+interface Ctx {
+  waitUntil(promise: Promise<unknown>): void;
+}
+
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: Ctx): Promise<Response> {
     const url = new URL(request.url);
 
     if (url.hostname === `www.${CANONICAL_HOST}`) {
@@ -60,6 +64,17 @@ export default {
     const query = new URLSearchParams(encodeCalcLink({ chosen, advanced: true })).toString();
 
     if (url.pathname === '/og.png') {
+      // Render each card once per colo, then serve from the edge cache: the
+      // satori+resvg pass is CPU-heavy enough to intermittently trip the
+      // Worker CPU limit (error 1102 → 503), and a crawler that catches the
+      // 503 caches the miss against the URL. The key is the normalized goal
+      // plus OG_VERSION, so every variant of a share link maps to one entry
+      // and a version bump invalidates them all.
+      const cache = (caches as CacheStorage & { default: Cache }).default;
+      const cacheKey = new Request(`https://${CANONICAL_HOST}/og.png?${query}&v=${OG_VERSION}`);
+      const hit = await cache.match(cacheKey);
+      if (hit) return hit;
+
       const html = chosen.length
         ? buildCard(chosen, fullEchoProbability(chosen))
         : buildEmptyCard();
@@ -67,13 +82,15 @@ export default {
       // out chunked, and Twitterbot silently drops og:images served that way.
       const image = new ImageResponse(html, { width: 1200, height: 630, fonts: FONTS });
       const png = await image.arrayBuffer();
-      return new Response(png, {
+      const response = new Response(png, {
         headers: {
           'content-type': 'image/png',
           'content-length': String(png.byteLength),
           'cache-control': 'public, max-age=604800, immutable',
         },
       });
+      ctx.waitUntil(cache.put(cacheKey, response.clone()));
+      return response;
     }
 
     // /calculator with stats: crawlers get OG tags, humans get the app.

@@ -16,6 +16,10 @@
     { "pattern": "wuwaecho.com", "custom_domain": true },
     { "pattern": "www.wuwaecho.com", "custom_domain": true }
   ],
+  // Cap per-request CPU (paid-plan default is 30s): a card render costs a
+  // few hundred CPU-ms, so 2s is generous headroom while bounding what any
+  // single malicious request can ever bill.
+  "limits": { "cpu_ms": 2000 },
   // Bundle the Lato TTFs as raw ArrayBuffers for satori.
   "rules": [{ "type": "Data", "globs": ["**/*.ttf"], "fallthrough": true }],
   "observability": { "enabled": true }
