@@ -9,14 +9,15 @@ import { formatPercent } from '../../core/format';
   selector: 'app-roll-threshold-select',
   template: `
     <div class="flex items-center justify-between gap-2">
-      <select
-        class="num min-w-0 flex-1 text-xs"
-        [value]="min() ?? ''"
-        (change)="onChange($any($event.target).value)"
-      >
-        <option value="">Any roll</option>
+      <!-- selection lives on the options: [value] on the select itself is applied
+           before the options render, so a min set at construction (e.g. from a
+           share link) would silently display as "Any roll" -->
+      <select class="num min-w-0 flex-1 text-xs" (change)="onChange($any($event.target).value)">
+        <option value="" [selected]="min() === undefined">Any roll</option>
         @for (b of stat().rolls; track b.value) {
-          <option [value]="b.value">≥ {{ formatStatValue(stat(), b.value) }}</option>
+          <option [value]="b.value" [selected]="b.value === min()">
+            ≥ {{ formatStatValue(stat(), b.value) }}
+          </option>
         }
       </select>
       <span class="num w-14 text-right text-xs font-bold text-gold">{{ prob() }}</span>

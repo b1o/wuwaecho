@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { StatType, ValueConstraint } from '../../../core/models';
 import {
   fullEchoProbability,
@@ -12,6 +12,7 @@ import { transducerCost } from '../../../data/economy.config';
 import { formatInt, formatPercent } from '../../../core/format';
 import { GoalStore } from '../../../services/goal-store';
 import { SimConfig } from '../../../services/sim-config';
+import { decodeCalcLink, encodeCalcLink } from '../calculator-link';
 import { SubstatPicker } from '../../../shared/substat-picker/substat-picker';
 import { ProbabilityReadout } from '../../../shared/probability-readout/probability-readout';
 import { EstimateReadout } from '../../../shared/estimate-readout/estimate-readout';
@@ -42,6 +43,8 @@ const MAX_LOCKS = MAX_SUBSTATS - 1;
 export class CalculatorPage {
   private readonly config = inject(SimConfig);
   private readonly goalStore = inject(GoalStore);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   protected readonly maxSubstats = MAX_SUBSTATS;
   protected readonly maxLocks = MAX_LOCKS;
@@ -56,16 +59,40 @@ export class CalculatorPage {
     { label: 'Data Modify', value: 'reroll' },
   ];
 
+  /** Fresh-mode selection arriving via a shared link, if any. */
+  private readonly fromLink = decodeCalcLink(this.route.snapshot.queryParams);
+
   /**
    * The stats the roll must land, each optionally carrying a min-value
    * threshold. Fresh mode: the whole desired set. Reroll mode: what the
    * open (unlocked) slots must become — disjoint from {@link locked}.
    */
-  protected readonly chosen = signal<ValueConstraint[]>([]);
+  protected readonly chosen = signal<ValueConstraint[]>(this.fromLink.chosen.slice());
   /** Whether the value-threshold controls are shown. */
-  protected readonly advanced = signal(false);
+  protected readonly advanced = signal(this.fromLink.advanced);
   /** Reroll mode: the substats the echo keeps. They only shrink the pool and set the cost. */
   protected readonly locked = signal<ReadonlySet<string>>(new Set());
+
+  /** Whether {@link copyLink} just succeeded — flips the button label briefly. */
+  protected readonly copied = signal(false);
+  private copiedResetTimer: ReturnType<typeof setTimeout> | undefined;
+
+  constructor() {
+    // Mirror the fresh-mode selection into the URL so the address bar is
+    // always a share link. Data-Modify state stays out of the URL — links
+    // describe a crafting goal, not an echo in progress.
+    effect(() => {
+      const params =
+        this.mode() === 'fresh'
+          ? encodeCalcLink({ chosen: this.chosen(), advanced: this.advanced() })
+          : {};
+      void this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: params,
+        replaceUrl: true,
+      });
+    });
+  }
 
   protected readonly chosenIds = computed(() => new Set(this.chosen().map((c) => c.typeId)));
 
@@ -143,6 +170,18 @@ export class CalculatorPage {
    */
   protected carryGoalToSimulator(): void {
     this.goalStore.set(this.constraints());
+  }
+
+  /** Put the share link (the current URL — kept in sync above) on the clipboard. */
+  protected async copyLink(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+    } catch {
+      return; // clipboard unavailable (permissions, insecure context) — keep the label honest
+    }
+    this.copied.set(true);
+    clearTimeout(this.copiedResetTimer);
+    this.copiedResetTimer = setTimeout(() => this.copied.set(false), 1500);
   }
 
   /** Wanted picker: toggle a stat the roll must land (stealing it from the locks). */

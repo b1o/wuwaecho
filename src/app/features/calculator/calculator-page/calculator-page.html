@@ -133,9 +133,16 @@
     <div class="pane">
       <div class="mb-2.5 flex items-center justify-between gap-3">
         <span class="pane-title">{{ mode() === 'fresh' ? 'Selected' : 'Wanted' }}</span>
-        @if (chosen().length || locked().size) {
-          <button ww-button variant="ghost" size="sm" (click)="clear()">Clear</button>
-        }
+        <div class="flex items-center gap-1.5">
+          @if (mode() === 'fresh' && chosen().length) {
+            <button ww-button variant="ghost" size="sm" (click)="copyLink()">
+              {{ copied() ? 'Copied ✓' : 'Copy link' }}
+            </button>
+          }
+          @if (chosen().length || locked().size) {
+            <button ww-button variant="ghost" size="sm" (click)="clear()">Clear</button>
+          }
+        </div>
       </div>
 
       @if (!chosen().length) {
