@@ -72,8 +72,6 @@ export class SimulatorPage {
     this.goalStore.size()
       ? estimateFullSend(this.goalStore.goal(), {
           policy: this.config.tubePolicy(),
-          warn: this.config.warnThreshold(),
-          extreme: this.config.runCap(),
         })
       : null,
   );

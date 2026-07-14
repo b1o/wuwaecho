@@ -125,19 +125,20 @@
     </p>
   </div>
 
-  <!-- guardrails -->
-  <div class="pane flex flex-col gap-2.5">
-    <div class="pane-title">Guardrails</div>
-    <p class="my-0 text-[13px] text-ink-dim">
-      When a goal expects more than <span class="num text-gold">2,500</span> echoes the readout
-      warns you; every run is hard-capped (default <span class="num">50,000</span> echoes) and stops
-      with partial totals rather than spinning forever. Chasing five stats <em>with</em> tight value
-      thresholds is exactly the kind of goal that trips these — the tools are honest about it.
-    </p>
-  </div>
-
   <!-- build stamp — filled in by CI, placeholder text on a local dev build -->
   <footer class="num pb-2 text-center text-[11px] text-ink-faint">
+    <!-- TODO: paste your profile URL into href below -->
+    <p class="mb-1.5 not-italic">
+      Made by
+      <a
+        href="https://x.com/nyctoss"
+        target="_blank"
+        rel="noopener"
+        class="text-ink-dim underline hover:text-gold"
+        >@nyctoss</a
+      >
+      on X
+    </p>
     @if (build.builtAt) {
       Last build {{ build.builtAt | date: 'mediumDate' }} ·
       <a

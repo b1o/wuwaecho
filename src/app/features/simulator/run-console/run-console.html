@@ -79,13 +79,9 @@
           }
         </div>
       </div>
-    } @else if (runner.status() === 'capped' || runner.status() === 'stopped') {
+    } @else if (runner.status() === 'stopped') {
       <div class="banner-warn">
-        @if (runner.status() === 'capped') {
-          Hit the {{ fmt(runner.echoesUsed()) }}-echo cap without a match — partial totals below.
-        } @else {
-          Stopped at {{ fmt(runner.echoesUsed()) }} echoes — partial totals below.
-        }
+        Stopped at {{ fmt(runner.echoesUsed()) }} echoes — partial totals below.
       </div>
     }
 

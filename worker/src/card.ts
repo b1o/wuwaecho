@@ -47,7 +47,7 @@ export function buildCard(chosen: readonly ValueConstraint[], result: Probabilit
   <div style="display: flex; flex-direction: column; width: 1200px; height: 630px; padding: 52px 64px; font-family: Lato; background: linear-gradient(135deg, #05080f 0%, #081222 55%, #0d2237 100%);">
     <div style="display: flex; align-items: center;">
       <div style="display: flex; width: 16px; height: 16px; background: #e6cb85; transform: rotate(45deg); margin-right: 20px;"></div>
-      <span style="color: #f2f6fa; font-size: 30px; font-weight: 900; letter-spacing: 4px;">ECHO TERMINAL</span>
+      <span style="color: #f2f6fa; font-size: 30px; font-weight: 900; letter-spacing: 4px;">WUWA ECHO</span>
       <span style="color: #7c8ea0; font-size: 24px; margin-left: auto;">WuWa substat odds</span>
     </div>
 
@@ -64,7 +64,6 @@ export function buildCard(chosen: readonly ValueConstraint[], result: Probabilit
 
     <div style="display: flex; justify-content: space-between;">
       <span style="color: #7c8ea0; font-size: 22px;">wuwaecho.com</span>
-      <span style="color: #7c8ea0; font-size: 22px;">official Kuro probabilities</span>
     </div>
   </div>`;
 }

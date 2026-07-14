@@ -20,17 +20,8 @@ describe('SimRunner', () => {
     runner = TestBed.inject(SimRunner);
   });
 
-  it('aborts at the cap with partial totals and no winner', async () => {
-    const status = await runner.start(FIVE_STAT, [], { cap: 50, chunk: 10, seed: 1 });
-    expect(status).toBe('capped');
-    expect(runner.echoesUsed()).toBe(50);
-    expect(runner.totals().echoes).toBe(50);
-    expect(runner.totals().tuners).toBeGreaterThan(0);
-    expect(runner.winner()).toBeNull();
-  });
-
   it('stops between chunks when asked', async () => {
-    const pending = runner.start(FIVE_STAT, [], { cap: 100_000, chunk: 1, seed: 2 });
+    const pending = runner.start(FIVE_STAT, [], { chunk: 1, seed: 2 });
     runner.stop();
     expect(await pending).toBe('stopped');
   });

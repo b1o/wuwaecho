@@ -1,13 +1,11 @@
 import { Service, signal } from '@angular/core';
 import { TubePolicy } from '../data/economy.config';
-import { DEFAULT_MC_TRIALS, EXTREME_ECHOES, WARN_ECHOES } from '../core/estimate';
+import { DEFAULT_MC_TRIALS } from '../core/estimate';
 
 const STORAGE_KEY = 'wuwa-echo-sim.config.v1';
 
 interface ConfigShape {
   tubePolicy: TubePolicy;
-  runCap: number;
-  warnThreshold: number;
   mcTrials: number;
   chunkSize: number;
   seedOverride: number | null;
@@ -15,41 +13,27 @@ interface ConfigShape {
 
 const DEFAULTS: ConfigShape = {
   tubePolicy: 'smallest-exact',
-  runCap: EXTREME_ECHOES,
-  warnThreshold: WARN_ECHOES,
   mcTrials: DEFAULT_MC_TRIALS,
   chunkSize: 500,
   seedOverride: null,
 };
 
 /**
- * Dev-only tuning knobs (tube policy, run cap, warn threshold, MC trials, chunk
- * size, seed) shared by the store, estimates, and runner. Defaults are today's
- * shipped constants; persisted so a playground session survives reloads.
+ * Dev-only tuning knobs (tube policy, MC trials, chunk size, seed) shared by
+ * the store, estimates, and runner. Defaults are today's shipped constants;
+ * persisted so a playground session survives reloads.
  */
 @Service()
 export class SimConfig {
   private readonly initial = this.load();
 
   readonly tubePolicy = signal<TubePolicy>(this.initial.tubePolicy);
-  readonly runCap = signal(this.initial.runCap);
-  readonly warnThreshold = signal(this.initial.warnThreshold);
   readonly mcTrials = signal(this.initial.mcTrials);
   readonly chunkSize = signal(this.initial.chunkSize);
   readonly seedOverride = signal<number | null>(this.initial.seedOverride);
 
   setTubePolicy(policy: TubePolicy): void {
     this.tubePolicy.set(policy);
-    this.persist();
-  }
-
-  setRunCap(n: number): void {
-    this.runCap.set(Math.max(1, n));
-    this.persist();
-  }
-
-  setWarnThreshold(n: number): void {
-    this.warnThreshold.set(Math.max(1, n));
     this.persist();
   }
 
@@ -70,8 +54,6 @@ export class SimConfig {
 
   reset(): void {
     this.tubePolicy.set(DEFAULTS.tubePolicy);
-    this.runCap.set(DEFAULTS.runCap);
-    this.warnThreshold.set(DEFAULTS.warnThreshold);
     this.mcTrials.set(DEFAULTS.mcTrials);
     this.chunkSize.set(DEFAULTS.chunkSize);
     this.seedOverride.set(DEFAULTS.seedOverride);
@@ -81,8 +63,6 @@ export class SimConfig {
   private snapshot(): ConfigShape {
     return {
       tubePolicy: this.tubePolicy(),
-      runCap: this.runCap(),
-      warnThreshold: this.warnThreshold(),
       mcTrials: this.mcTrials(),
       chunkSize: this.chunkSize(),
       seedOverride: this.seedOverride(),

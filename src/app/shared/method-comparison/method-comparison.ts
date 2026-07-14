@@ -12,7 +12,6 @@ import { SimConfig } from '../../services/sim-config';
 import { addLedgers, CostLedger, EMPTY_LEDGER } from '../../core/cost';
 import {
   EstimateOptions,
-  EstimateWarning,
   estimateAdaptiveReroll,
   estimateFullSend,
   estimateStrategy,
@@ -34,7 +33,6 @@ interface PlanCol {
   /** Plain-language explanation, shown in the ⓘ popover. */
   blurb: string;
   ledger: CostLedger;
-  warning: EstimateWarning;
   viable: boolean;
   /** Why the plan can't run, shown in the ⓘ popover instead of the blurb. */
   invalidReason: string;
@@ -86,8 +84,6 @@ export class MethodComparison {
     const policy = this.config.tubePolicy();
     const opts: EstimateOptions = {
       policy,
-      warn: this.config.warnThreshold(),
-      extreme: this.config.runCap(),
       mcTrials: this.config.mcTrials(),
     };
 
@@ -106,7 +102,6 @@ export class MethodComparison {
         label: 'Full send',
         blurb: 'Level every echo to the end and hope. The simplest plan, but misses cost the most.',
         ledger: full.expectedNet ?? full.expected,
-        warning: full.warning,
         viable: Number.isFinite(full.expectedEchoes),
         invalidReason: 'This goal is effectively impossible to hit.',
         premium: false,
@@ -120,7 +115,6 @@ export class MethodComparison {
           scrap.expectedDiscards ?? 0,
         )} scrapped) but wastes far less on duds.`,
         ledger: scrap.expectedNet ?? scrap.expected,
-        warning: scrap.warning,
         viable: Number.isFinite(scrap.expectedEchoes),
         invalidReason: 'This goal is effectively impossible to hit.',
         premium: false,
@@ -134,7 +128,6 @@ export class MethodComparison {
           'Max out a single echo, then use Data Modify to reroll its stats until they land. ' +
           'Transducers only come from a per-patch shop, so supply is limited.',
         ledger: modifyLedger,
-        warning: 'none',
         viable: modifyViable,
         invalidReason: 'Too many goal stats to reroll for.',
         premium: true,

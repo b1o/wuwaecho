@@ -121,15 +121,13 @@ export class CalculatorPage {
 
   /**
    * Fresh-mode cost forecast: full send is the calculator's premise — craft
-   * complete echoes until one matches. Uses the simulator's tube policy and
-   * warning thresholds so both pages quote the same numbers.
+   * complete echoes until one matches. Uses the simulator's tube policy so both
+   * pages quote the same numbers.
    */
   protected readonly freshEstimate = computed(() => {
     if (this.mode() !== 'fresh' || !this.chosen().length) return null;
     return estimateFullSend(this.constraints(), {
       policy: this.config.tubePolicy(),
-      warn: this.config.warnThreshold(),
-      extreme: this.config.runCap(),
     });
   });
 

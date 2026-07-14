@@ -16,10 +16,9 @@ const SPREAD = [
 
 /**
  * Pre-run cost forecast: expected echoes ("≈ 1 in N"), the expected cost as a
- * compact {@link CostLedgerComponent}, the luck spread (echoes and tubes that
- * cover 50/90/99% of runs — crafts are geometric, so the quantiles are exact),
- * and a guardrail banner when the run is expected to be very long or
- * effectively endless.
+ * compact {@link CostLedgerComponent}, and the luck spread (echoes and tubes
+ * that cover 50/90/99% of runs — crafts are geometric, so the quantiles are
+ * exact).
  */
 @Component({
   selector: 'app-estimate-readout',
@@ -33,22 +32,6 @@ const SPREAD = [
           echoes
         </span>
       </div>
-
-      @if (estimate().warning !== 'none') {
-        <div class="banner-warn mt-3">
-          @if (estimate().warning === 'extreme') {
-            <span
-              >This goal is effectively unreachable — about
-              {{ fmt(estimate().expectedEchoes) }} echoes. Any run will hit the cap.</span
-            >
-          } @else {
-            <span
-              >Low odds: ~{{ fmt(estimate().expectedEchoes) }} echoes expected. This may run for a
-              very long time.</span
-            >
-          }
-        </div>
-      }
 
       <div class="mt-3 border-t border-line pt-3">
         <app-cost-ledger [ledger]="estimate().expectedNet ?? estimate().expected" />

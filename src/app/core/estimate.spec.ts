@@ -4,11 +4,8 @@ import {
   estimateAdaptiveReroll,
   estimateFullSend,
   estimateStrategy,
-  EXTREME_ECHOES,
   fullSendPerEcho,
   strategySurvival,
-  WARN_ECHOES,
-  warningFor,
 } from './estimate';
 import { tubesExp } from '../data/economy.config';
 import { canTune, createEcho, rerollEcho, tuneNext, feedXp, xpForLevel } from './echo-engine';
@@ -64,19 +61,17 @@ describe('estimateFullSend', () => {
     }));
     const est = estimateFullSend(goal);
     expect(est.expectedEchoes).toBeCloseTo(1_287, 6);
-    expect(est.warning).toBe('none');
     // expected tubes scale linearly off perEcho
     expect(est.expected.tuners).toBeCloseTo(50 * 1_287, 6);
   });
 
-  it('adding tight thresholds pushes it past the warning line', () => {
+  it('adding tight thresholds makes it far rarer', () => {
     const goal = ['crit_rate', 'crit_dmg', 'atk_pct', 'energy', 'skill_pct'].map((typeId) => ({
       typeId,
       min: typeId === 'crit_dmg' ? 21.0 : undefined,
     }));
     const est = estimateFullSend(goal);
-    expect(est.expectedEchoes).toBeGreaterThan(WARN_ECHOES);
-    expect(est.warning).not.toBe('none');
+    expect(est.expectedEchoes).toBeGreaterThan(40_000);
   });
 });
 
@@ -105,15 +100,6 @@ describe('discard refunds (expectedNet)', () => {
   it('a single-echo run refunds nothing (you keep it)', () => {
     const single = { echoes: 1, tubes: { premium: 25 }, tuners: 50, transducers: 0, shell: 100 };
     expect(applyDiscardRefund(single).tuners).toBe(50);
-  });
-});
-
-describe('warningFor thresholds', () => {
-  it('trips exactly at the boundaries', () => {
-    expect(warningFor(WARN_ECHOES)).toBe('none');
-    expect(warningFor(WARN_ECHOES + 1)).toBe('long');
-    expect(warningFor(EXTREME_ECHOES)).toBe('long');
-    expect(warningFor(EXTREME_ECHOES + 1)).toBe('extreme');
   });
 });
 

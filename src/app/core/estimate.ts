@@ -16,30 +16,13 @@ import {
   tubesExp,
 } from '../data/economy.config';
 
-/** Expected echoes past which a run is impractical / effectively endless. */
-export const WARN_ECHOES = 2_500;
-export const EXTREME_ECHOES = 50_000;
 /** Default Monte-Carlo trials for mixed-pool strategy estimates. */
 export const DEFAULT_MC_TRIALS = 10_000;
-
-export type EstimateWarning = 'none' | 'long' | 'extreme';
 
 /** Tunable knobs for the estimates, defaulting to the shipped constants. */
 export interface EstimateOptions {
   policy?: TubePolicy;
-  warn?: number;
-  extreme?: number;
   mcTrials?: number;
-}
-
-export function warningFor(
-  expectedEchoes: number,
-  warn = WARN_ECHOES,
-  extreme = EXTREME_ECHOES,
-): EstimateWarning {
-  if (expectedEchoes > extreme) return 'extreme';
-  if (expectedEchoes > warn) return 'long';
-  return 'none';
 }
 
 /**
@@ -70,7 +53,6 @@ export interface Estimate {
    * refunded. Undefined when the run never terminates.
    */
   expectedNet?: CostLedger;
-  warning: EstimateWarning;
   /** Expected echoes scrapped mid-craft (Method 2 only). */
   expectedDiscards?: number;
   /** How the estimate was derived. */
@@ -135,7 +117,6 @@ export function estimateFullSend(
     perEcho,
     expected,
     expectedNet: applyDiscardRefund(expected, opts.policy),
-    warning: warningFor(expectedEchoes, opts.warn, opts.extreme),
   };
 }
 
@@ -407,7 +388,6 @@ function assembleEstimate(
     perEcho: eCost,
     expected,
     expectedNet: applyDiscardRefund(expected, opts.policy),
-    warning: warningFor(expectedEchoes, opts.warn, opts.extreme),
     expectedDiscards: pDiscard * expectedEchoes,
     method,
   };

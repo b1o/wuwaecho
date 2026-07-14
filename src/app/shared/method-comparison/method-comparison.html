@@ -38,15 +38,6 @@
                       [class.is-open]="openInfo() === plan.id"
                     >
                       {{ plan.viable ? plan.blurb : plan.invalidReason }}
-                      @if (plan.viable && plan.warning !== 'none') {
-                        <span class="num mt-1.5 block font-semibold text-ember">
-                          {{
-                            plan.warning === 'extreme'
-                              ? 'Practically unreachable — any run will hit the cap.'
-                              : 'Could take a very long time.'
-                          }}
-                        </span>
-                      }
                     </span>
                   </span>
                 </div>

@@ -4,14 +4,11 @@ import { addLedgers, CostLedger, EMPTY_LEDGER } from '../core/cost';
 import { runCrafts } from '../core/bulk-runner';
 import { Strategy } from '../core/strategy';
 import { mulberry32 } from '../core/rng';
-import { EXTREME_ECHOES } from '../core/estimate';
 import { discardExpRefund, TubePolicy } from '../data/economy.config';
 
-export type RunStatus = 'idle' | 'running' | 'done' | 'capped' | 'stopped';
+export type RunStatus = 'idle' | 'running' | 'done' | 'stopped';
 
 export interface RunOptions {
-  /** Abort after this many echoes with partial totals. */
-  cap?: number;
   /** Echoes crafted per time slice (UI liveness knob). */
   chunk?: number;
   /** Fixed seed for reproducibility; defaults to a time-based seed. */
@@ -24,7 +21,7 @@ export interface RunOptions {
  * Drives a bulk {@link runCrafts} run off the UI thread: drains the generator in
  * `chunk`-sized slices scheduled with `setTimeout(0)`, publishing signals once per
  * slice so long runs never freeze the page. `stop()` flips a flag checked between
- * slices; hitting the cap ends the run 'capped' with partial totals.
+ * slices, ending the run 'stopped' with partial totals.
  */
 @Service()
 export class SimRunner {
@@ -48,14 +45,13 @@ export class SimRunner {
 
   /**
    * Start a fresh run. Resolves with the terminal status when the run ends
-   * (hit → 'done', cap → 'capped', {@link stop} → 'stopped').
+   * (hit → 'done', {@link stop} → 'stopped').
    */
   start(
     goal: readonly ValueConstraint[],
     strategy: Strategy,
     opts: RunOptions = {},
   ): Promise<RunStatus> {
-    const cap = opts.cap ?? EXTREME_ECHOES;
     const chunk = opts.chunk ?? 500;
     const seed = opts.seed ?? Date.now() >>> 0;
 
@@ -98,8 +94,6 @@ export class SimRunner {
             return finish('done'); // the winner is kept, so it refunds nothing
           }
           returnedExp += discardExpRefund(res.echo.xp); // this echo gets scrapped
-          if (echoes >= cap) return finish('capped');
-          if (echoes >= cap) return finish('capped');
         }
         publish();
         setTimeout(step, 0);

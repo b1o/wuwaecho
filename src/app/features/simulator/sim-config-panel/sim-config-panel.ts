@@ -29,28 +29,6 @@ import { WwButton } from '../../../ui';
       </label>
 
       <label class="flex items-center justify-between gap-3 text-xs">
-        <span class="text-ink-dim">Run cap (echoes)</span>
-        <input
-          type="number"
-          class="num w-28"
-          min="1"
-          [value]="config.runCap()"
-          (change)="config.setRunCap(+$any($event.target).value)"
-        />
-      </label>
-
-      <label class="flex items-center justify-between gap-3 text-xs">
-        <span class="text-ink-dim">Warn threshold</span>
-        <input
-          type="number"
-          class="num w-28"
-          min="1"
-          [value]="config.warnThreshold()"
-          (change)="config.setWarnThreshold(+$any($event.target).value)"
-        />
-      </label>
-
-      <label class="flex items-center justify-between gap-3 text-xs">
         <span class="text-ink-dim">MC trials</span>
         <input
           type="number"

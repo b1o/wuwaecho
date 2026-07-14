@@ -34,7 +34,7 @@ interface WinnerSlot {
 
 /**
  * The automation stage: pick a method, forecast the cost, then run until the goal
- * is hit (or the cap/stop ends it) — with a live cost ledger, stat-frequency
+ * is hit (or you stop it) — with a live cost ledger, stat-frequency
  * block, and the winning echo. Reads the goal straight from {@link GoalStore}.
  */
 @Component({
@@ -78,8 +78,6 @@ export class RunConsole {
     this.hasGoal()
       ? estimateStrategy(this.goalStore.goal(), this.activeStrategy(), {
           policy: this.config.tubePolicy(),
-          warn: this.config.warnThreshold(),
-          extreme: this.config.runCap(),
           mcTrials: this.config.mcTrials(),
         })
       : null,
@@ -125,7 +123,6 @@ export class RunConsole {
   protected start(): void {
     if (!this.hasGoal() || this.runner.running) return;
     void this.runner.start(this.goalStore.goal(), this.activeStrategy(), {
-      cap: this.config.runCap(),
       chunk: this.config.chunkSize(),
       policy: this.config.tubePolicy(),
       seed: this.config.seedOverride() ?? undefined,
