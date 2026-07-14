@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Deploy to Cloudflare Workers
 
 on:
   push:
@@ -12,11 +12,11 @@ permissions:
 
 # One deploy at a time; abandon superseded runs.
 concurrency:
-  group: pages
+  group: deploy
   cancel-in-progress: true
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -47,23 +47,35 @@ jobs:
           };
           EOF
 
-      - run: npm run build -- --base-href "/${{ github.event.repository.name }}/"
+      - run: npm run build
 
-      - name: Add SPA fallback and .nojekyll
+      # The Worker serves the dist/ folder as static assets (SPA fallback
+      # included) and runs the OG-card endpoints — see worker/README.md.
+      - name: Deploy Worker (site + OG cards)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          cp dist/wuwa-echo-sim/browser/index.html dist/wuwa-echo-sim/browser/404.html
-          touch dist/wuwa-echo-sim/browser/.nojekyll
+          cd worker
+          npm ci
+          npx wrangler deploy
+
+  # The old GitHub Pages site becomes a redirect stub so links to
+  # b1o.github.io/wuwa-echo-sim/... keep working.
+  pages-redirect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build redirect stub
+        run: |
+          mkdir -p redirect-dist
+          cp gh-pages-redirect/index.html redirect-dist/index.html
+          cp gh-pages-redirect/index.html redirect-dist/404.html
+          touch redirect-dist/.nojekyll
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist/wuwa-echo-sim/browser
+          path: redirect-dist
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
       - id: deployment
         uses: actions/deploy-pages@v4

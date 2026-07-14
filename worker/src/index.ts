@@ -9,19 +9,21 @@ import lato700 from '../assets/lato-700.ttf';
 import lato900 from '../assets/lato-900.ttf';
 
 /**
- * Share endpoint for the calculator. Crawlers can't run the SPA, so this
- * worker is what a pasted link resolves to:
+ * The whole site, one Worker. The Angular build is served as static assets
+ * (wrangler.jsonc `assets`, SPA fallback included); this code only runs for
+ * the `run_worker_first` paths:
  *
- *   GET /?want=crit_rate:8.1,crit_dmg   crawler → HTML with per-goal OG tags
- *                                       human   → 302 to the calculator
- *   GET /og.png?want=...                the 1200×630 card image
+ *   GET /calculator?want=...   crawlers → HTML with per-goal OG tags, so a
+ *                              pasted calculator link unfurls into a stats
+ *                              card; humans → the app, same as any route
+ *   GET /og.png?want=...       the 1200×630 card image
  *
  * Query params are the calculator's own share format (calculator-link.ts),
  * and the odds are computed with the same core/probability module the site
  * uses, so the card always quotes exactly what the page will show.
  */
 
-const SITE = 'https://b1o.github.io/wuwa-echo-sim/';
+const CANONICAL_HOST = 'wuwaecho.com';
 
 /** Link-preview crawlers ("twitterbot", "discordbot", "facebookexternalhit", …). */
 const BOT_UA =
@@ -33,9 +35,17 @@ const FONTS = [
   { name: 'Lato', data: lato900, weight: 900 as const, style: 'normal' as const },
 ];
 
+interface Env {
+  ASSETS: { fetch(request: Request): Promise<Response> };
+}
+
 export default {
-  async fetch(request: Request): Promise<Response> {
+  async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+
+    if (url.hostname === `www.${CANONICAL_HOST}`) {
+      return Response.redirect(`https://${CANONICAL_HOST}${url.pathname}${url.search}`, 301);
+    }
 
     // Normalize through the same decoder the app uses: garbage dropped,
     // mins snapped, capped at 5 — the canonical query for image and links.
@@ -55,37 +65,35 @@ export default {
       });
     }
 
-    const target = chosen.length ? `${SITE}calculator?${query}` : SITE;
+    // /calculator with stats: crawlers get OG tags, humans get the app.
+    if (BOT_UA.test(request.headers.get('user-agent') ?? '') && chosen.length) {
+      const result = fullEchoProbability(chosen);
+      const goal = chosen
+        .map((c) => {
+          const stat = statById(c.typeId);
+          return c.min !== undefined
+            ? `${stat.label} ≥ ${formatStatValue(stat, c.min)}`
+            : stat.label;
+        })
+        .join(', ');
+      const title = `${formatPercent(result.probability)} — 1 in ${formatOneIn(result.oneIn)} echoes`;
+      const description = `Odds a fully-tuned WuWa echo rolls ${goal}. Open to tweak the goal or price the grind.`;
+      // og:url is the canonical home; og:image stays on the origin that was
+      // actually pasted so the crawler can always fetch it.
+      const page = `https://${CANONICAL_HOST}${url.pathname}?${query}`;
+      const image = `${url.origin}/og.png?${query}`;
 
-    if (!BOT_UA.test(request.headers.get('user-agent') ?? '')) {
-      return Response.redirect(target, 302);
-    }
-
-    const result = fullEchoProbability(chosen);
-    const goal = chosen
-      .map((c) => {
-        const stat = statById(c.typeId);
-        return c.min !== undefined ? `${stat.label} ≥ ${formatStatValue(stat, c.min)}` : stat.label;
-      })
-      .join(', ');
-    const title = chosen.length
-      ? `${formatPercent(result.probability)} — 1 in ${formatOneIn(result.oneIn)} echoes`
-      : 'Echo Terminal — WuWa Echo Simulator & Substat Calculator';
-    const description = chosen.length
-      ? `Odds a fully-tuned WuWa echo rolls ${goal}. Open to tweak the goal or price the grind.`
-      : 'Set a substat goal, compare crafting methods, and see the true cost.';
-    const image = `${url.origin}/og.png${query ? `?${query}` : ''}`;
-
-    const html = `<!doctype html>
+      const html = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <title>${title}</title>
+<link rel="canonical" href="${page}">
 <meta property="og:site_name" content="Echo Terminal">
 <meta property="og:type" content="website">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
-<meta property="og:url" content="${url.origin}${url.pathname}${query ? `?${query}` : ''}">
+<meta property="og:url" content="${page}">
 <meta property="og:image" content="${image}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -93,16 +101,18 @@ export default {
 <meta name="twitter:title" content="${title}">
 <meta name="twitter:description" content="${description}">
 <meta name="twitter:image" content="${image}">
-<meta http-equiv="refresh" content="0;url=${target}">
 </head>
-<body><a href="${target}">Open the calculator</a></body>
+<body><a href="${page}">Open the calculator</a></body>
 </html>`;
 
-    return new Response(html, {
-      headers: {
-        'content-type': 'text/html; charset=utf-8',
-        'cache-control': 'public, max-age=3600',
-      },
-    });
+      return new Response(html, {
+        headers: {
+          'content-type': 'text/html; charset=utf-8',
+          'cache-control': 'public, max-age=3600',
+        },
+      });
+    }
+
+    return env.ASSETS.fetch(request);
   },
 };

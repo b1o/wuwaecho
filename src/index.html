@@ -6,21 +6,6 @@
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <!-- Restore the deep-link path stashed by 404.html (GitHub Pages SPA routing) -->
-    <script>
-      (function (l) {
-        if (l.search[1] === '/') {
-          var decoded = l.search
-            .slice(1)
-            .split('&')
-            .map(function (s) {
-              return s.replace(/~and~/g, '&');
-            })
-            .join('?');
-          window.history.replaceState(null, null, l.pathname.slice(0, -1) + decoded + l.hash);
-        }
-      })(window.location);
-    </script>
     <meta name="google-site-verification" content="_UsrSRxV4fCfUbr8wg8uVbkAtXb7n2f46eb1yvIxavg" />
     <!-- Primary meta -->
     <meta
@@ -34,7 +19,7 @@
     <meta name="author" content="nyctoss" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#05080f" />
-    <link rel="canonical" href="https://b1o.github.io/wuwa-echo-sim/" />
+    <link rel="canonical" href="https://wuwaecho.com/" />
 
     <!-- Open Graph -->
     <meta property="og:locale" content="en_US" />
@@ -45,8 +30,8 @@
       property="og:description"
       content="Set a substat goal, compare crafting methods, and see the true cost in tubes, tuners, and transducers — from official WuWa data."
     />
-    <meta property="og:url" content="https://b1o.github.io/wuwa-echo-sim/" />
-    <meta property="og:image" content="https://b1o.github.io/wuwa-echo-sim/og1.png" />
+    <meta property="og:url" content="https://wuwaecho.com/" />
+    <meta property="og:image" content="https://wuwaecho.com/og1.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
@@ -61,7 +46,7 @@
       name="twitter:description"
       content="Set a substat goal, compare crafting methods, and see the true cost in tubes, tuners, and transducers."
     />
-    <meta name="twitter:image" content="https://b1o.github.io/wuwa-echo-sim/og1.png" />
+    <meta name="twitter:image" content="https://wuwaecho.com/og1.png" />
 
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
@@ -80,7 +65,7 @@
         "@type": "WebApplication",
         "name": "Echo Terminal",
         "alternateName": "WuWa Echo Simulator",
-        "url": "https://b1o.github.io/wuwa-echo-sim/",
+        "url": "https://wuwaecho.com/",
         "applicationCategory": "GameApplication",
         "operatingSystem": "Web",
         "browserRequirements": "Requires JavaScript",

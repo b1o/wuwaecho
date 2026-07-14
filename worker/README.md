@@ -1,12 +1,14 @@
-# wuwa-echo-share
+# wuwaecho — the site's Worker
 
-Cloudflare Worker that makes calculator share links unfurl on Twitter/Discord/etc.
-Crawlers can't run the SPA, so pasted links resolve here instead:
+One Cloudflare Worker hosts everything at https://wuwaecho.com:
 
-- `GET /?want=crit_rate:8.1,crit_dmg` — crawlers get HTML with per-goal Open Graph
-  tags; humans get a 302 to the calculator with the same query.
-- `GET /og.png?want=...` — the 1200×630 preview card, rendered at the edge with
-  satori (workers-og), Lato, and the site's palette.
+- **The site** — the Angular build (`../dist/wuwa-echo-sim/browser`) served as
+  static assets with SPA fallback. Static requests are free and unmetered.
+- **`GET /calculator?want=...`** — runs worker-first: link-preview crawlers
+  (Twitter, Discord, …) get HTML with per-goal Open Graph tags so pasted
+  calculator links unfurl into a stats card; humans get the app as usual.
+- **`GET /og.png?want=...`** — the 1200×630 preview card, rendered at the edge
+  with satori (workers-og), Lato, and the site's palette.
 
 The query format, validation, and probability math are imported from the app
 itself (`src/app/features/calculator/calculator-link.ts`, `src/app/core/probability.ts`),
@@ -15,21 +17,22 @@ so the card always quotes exactly what the calculator page will show.
 ## Develop
 
 ```sh
+npm run build        # in the repo root — the worker serves dist/
+cd worker
 npm install
 npm run dev          # http://127.0.0.1:8787 — no Cloudflare account needed
 ```
 
-Try it: `curl -A Twitterbot "http://127.0.0.1:8787/?want=crit_rate:8.1,crit_dmg"`
+Try it: `curl -A Twitterbot "http://127.0.0.1:8787/calculator?want=crit_rate:8.1,crit_dmg"`
 
 ## Deploy
 
-```sh
-npx wrangler login   # once
-npm run deploy
-```
+CI deploys on every push to master (`.github/workflows/deploy.yml`). It needs a
+`CLOUDFLARE_API_TOKEN` repo secret: dashboard → My Profile → API Tokens →
+Create Token → "Edit Cloudflare Workers" template, scoped to this account.
 
-Wrangler prints the live URL, e.g. `https://wuwa-echo-share.<subdomain>.workers.dev`.
-Paste that into `SHARE_WORKER_URL` in `src/app/features/calculator/share.config.ts`
-so the site's "Copy link" button hands out worker URLs, then redeploy the site.
+Manual deploy: `npm run build` in the repo root, then `npm run deploy` here.
 
-Free-tier limits (100k requests/day) are far beyond what link unfurling needs.
+The custom domain routes (`wuwaecho.com`, `www.wuwaecho.com`) are declared in
+`wrangler.jsonc`; the first deploy after the zone exists in the account creates
+the DNS records and certificates automatically.

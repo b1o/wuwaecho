@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://b1o.github.io/wuwa-echo-sim/sitemap.xml
+Sitemap: https://wuwaecho.com/sitemap.xml

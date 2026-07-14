@@ -63,7 +63,7 @@ export function buildCard(chosen: readonly ValueConstraint[], result: Probabilit
     </div>
 
     <div style="display: flex; justify-content: space-between;">
-      <span style="color: #7c8ea0; font-size: 22px;">b1o.github.io/wuwa-echo-sim</span>
+      <span style="color: #7c8ea0; font-size: 22px;">wuwaecho.com</span>
       <span style="color: #7c8ea0; font-size: 22px;">official Kuro probabilities</span>
     </div>
   </div>`;
