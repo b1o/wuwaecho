@@ -11,6 +11,10 @@
 npm-debug.log
 yarn-error.log
 
+# Share worker (worker/)
+worker/node_modules
+worker/.wrangler
+
 # IDEs and editors
 .idea/
 .project

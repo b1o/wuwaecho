@@ -1,4 +1,5 @@
-import { Params } from '@angular/router';
+// type-only: this module is also bundled into the share worker, which must not pull in Angular
+import type { Params } from '@angular/router';
 import { StatType, ValueConstraint } from '../../core/models';
 import { MAX_SUBSTATS, STAT_TYPES, statById } from '../../data/substats.data';
 

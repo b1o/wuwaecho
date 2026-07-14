@@ -13,6 +13,7 @@ import { formatInt, formatPercent } from '../../../core/format';
 import { GoalStore } from '../../../services/goal-store';
 import { SimConfig } from '../../../services/sim-config';
 import { decodeCalcLink, encodeCalcLink } from '../calculator-link';
+import { SHARE_WORKER_URL } from '../share.config';
 import { SubstatPicker } from '../../../shared/substat-picker/substat-picker';
 import { ProbabilityReadout } from '../../../shared/probability-readout/probability-readout';
 import { EstimateReadout } from '../../../shared/estimate-readout/estimate-readout';
@@ -172,10 +173,17 @@ export class CalculatorPage {
     this.goalStore.set(this.constraints());
   }
 
-  /** Put the share link (the current URL — kept in sync above) on the clipboard. */
+  /**
+   * Put the share link on the clipboard: the share worker's URL when one is
+   * deployed (it gives crawlers a per-goal preview card), otherwise the
+   * current URL — which the effect above keeps in sync with the selection.
+   */
   protected async copyLink(): Promise<void> {
+    const link = SHARE_WORKER_URL
+      ? `${SHARE_WORKER_URL.replace(/\/$/, '')}/${window.location.search}`
+      : window.location.href;
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(link);
     } catch {
       return; // clipboard unavailable (permissions, insecure context) — keep the label honest
     }
