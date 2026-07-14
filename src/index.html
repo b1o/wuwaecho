@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Echo Terminal — WuWa Echo Simulator & Calculator</title>
+    <title>Wuwa Echo — Wuthering Waves Echo Calculator & Simulator</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
@@ -12,10 +12,6 @@
       name="description"
       content="Wuthering Waves echo simulator and substat calculator. Set a goal, compare crafting methods, and see the true cost in tubes, tuners, and transducers."
     />
-    <meta
-      name="keywords"
-      content="Wuthering Waves, WuWa, echo, substats, echo calculator, echo simulator, substat probability, crit rate, crit damage, tuners, transducers, data modify, echo crafting"
-    />
     <meta name="author" content="nyctoss" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#05080f" />
@@ -24,8 +20,8 @@
     <!-- Open Graph -->
     <meta property="og:locale" content="en_US" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Echo Terminal" />
-    <meta property="og:title" content="Echo Terminal — WuWa Echo Simulator & Substat Calculator" />
+    <meta property="og:site_name" content="Wuwa Echo" />
+    <meta property="og:title" content="Wuwa Echo — Wuthering Waves Echo Calculator & Simulator" />
     <meta
       property="og:description"
       content="Set a substat goal, compare crafting methods, and see the true cost in tubes, tuners, and transducers — from official WuWa data."
@@ -36,12 +32,12 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Echo Terminal — Wuthering Waves echo simulator and substat calculator"
+      content="Wuwa Echo — Wuthering Waves echo simulator and substat calculator"
     />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Echo Terminal — WuWa Echo Simulator & Substat Calculator" />
+    <meta name="twitter:title" content="Wuwa Echo — Wuthering Waves Echo Calculator & Simulator" />
     <meta
       name="twitter:description"
       content="Set a substat goal, compare crafting methods, and see the true cost in tubes, tuners, and transducers."
@@ -51,25 +47,24 @@
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Lato is self-hosted (see styles.css @font-face); preload the two
+         weights every page uses so they don't wait on the stylesheet. -->
+    <link rel="preload" href="/fonts/lato-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/lato-700.woff2" as="font" type="font/woff2" crossorigin />
 
     <!-- Structured data -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "WebApplication",
-        "name": "Echo Terminal",
-        "alternateName": "WuWa Echo Simulator",
+        "name": "Wuwa Echo",
+        "alternateName": "Wuthering Waves Echo Calculator & Simulator",
         "url": "https://wuwaecho.com/",
         "applicationCategory": "GameApplication",
         "operatingSystem": "Web",
         "browserRequirements": "Requires JavaScript",
         "description": "Wuthering Waves echo crafting simulator and substat probability calculator.",
+        "sameAs": ["https://x.com/nyctoss", "https://github.com/b1o/wuwa-echo-sim"],
         "isAccessibleForFree": true,
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
       }

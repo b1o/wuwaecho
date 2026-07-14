@@ -78,9 +78,14 @@ export default {
         .join(', ');
       const title = `${formatPercent(result.probability)} — 1 in ${formatOneIn(result.oneIn)} echoes`;
       const description = `Odds a fully-tuned WuWa echo rolls ${goal}. Open to tweak the goal or price the grind.`;
-      // og:url is the canonical home; og:image stays on the origin that was
-      // actually pasted so the crawler can always fetch it.
+      // og:url keeps the goal query so unfurl clicks land on it; the
+      // canonical consolidates every shared-goal variant onto the bare
+      // calculator page (matching the app, services/seo.ts) so search
+      // engines index one page instead of thin per-goal duplicates.
+      // og:image stays on the origin that was actually pasted so the
+      // crawler can always fetch it.
       const page = `https://${CANONICAL_HOST}${url.pathname}?${query}`;
+      const canonical = `https://${CANONICAL_HOST}${url.pathname}`;
       const image = `${url.origin}/og.png?${query}`;
 
       const html = `<!doctype html>
@@ -88,8 +93,8 @@ export default {
 <head>
 <meta charset="utf-8">
 <title>${title}</title>
-<link rel="canonical" href="${page}">
-<meta property="og:site_name" content="Echo Terminal">
+<link rel="canonical" href="${canonical}">
+<meta property="og:site_name" content="Wuwa Echo">
 <meta property="og:type" content="website">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">

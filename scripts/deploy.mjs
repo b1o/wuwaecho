@@ -6,6 +6,7 @@
 // runs the OG-card endpoints — see worker/README.md.
 
 import { execSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -14,4 +15,15 @@ const run = (cmd, cwd = root) => execSync(cmd, { cwd, stdio: 'inherit' });
 
 run('npm test -- --watch=false');
 run('npm run build');
+
+// Stamp <lastmod> into the built sitemap (the source copy stays date-free so
+// builds don't dirty the tree). Deploy date ≈ last modification is honest
+// enough: content only changes when a deploy ships it.
+const sitemap = join(root, 'dist', 'wuwa-echo-sim', 'browser', 'sitemap.xml');
+const lastmod = new Date().toISOString().slice(0, 10);
+writeFileSync(
+  sitemap,
+  readFileSync(sitemap, 'utf8').replaceAll('</loc>', `</loc>\n    <lastmod>${lastmod}</lastmod>`),
+);
+
 run('npm run deploy', join(root, 'worker'));

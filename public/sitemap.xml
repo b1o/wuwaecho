@@ -1,23 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Canonical URLs only: / renders and canonicalizes to /calculator, so it
+     is not listed. lastmod is stamped into the dist copy by scripts/deploy.mjs. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://wuwaecho.com/</loc>
-    <changefreq>weekly</changefreq>
+    <loc>https://wuwaecho.com/calculator</loc>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://wuwaecho.com/simulator</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://wuwaecho.com/calculator</loc>
-    <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://wuwaecho.com/about</loc>
-    <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
 </urlset>

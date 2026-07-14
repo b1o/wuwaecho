@@ -1,0 +1,20 @@
+# Wuwa Echo
+
+> Probability calculator and crafting-cost simulator for Wuthering Waves 5★ echo substats.
+> Computes the odds of rolling a desired substat combination (13 types drawn without
+> replacement into 5 slots, using Kuro Games' official probability disclosure) and the
+> expected cost in Sealed Tubes, Tuners, Echoes, and Transducers to chase it.
+
+Free, no account, no ads. Substat goals can be shared by URL: append
+`?want=crit_rate,crit_dmg` (optionally with minimum rolls, e.g. `crit_rate:8.1`)
+to the calculator page.
+
+## Pages
+
+- [Calculator](https://wuwaecho.com/calculator): odds a fully-tuned echo rolls a chosen
+  set of substats, with optional minimum-roll thresholds, expected crafting cost, and a
+  Data Modify (Transducer reroll) mode
+- [Simulator](https://wuwaecho.com/simulator): craft echoes manually or run bulk
+  Monte-Carlo strategies (full send vs tune & scrap) against a goal and compare resource
+  costs
+- [About](https://wuwaecho.com/about): methodology, data sources, and caveats
