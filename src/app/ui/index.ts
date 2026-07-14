@@ -10,6 +10,13 @@
  * classes in src/styles.css.
  */
 export { WwButton, WwIconButton } from './button';
+export {
+  WwIntPipe,
+  WwIntTitlePipe,
+  WwOneInPipe,
+  WwPercentPipe,
+  WwQtyPipe,
+} from './format-pipes';
 export { WwCurrency, CURRENCY, type CurrencyKind } from './currency';
 export { WwStatRow } from './stat-row';
 export { WwMeter } from './meter';

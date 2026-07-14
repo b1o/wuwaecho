@@ -1,6 +1,6 @@
 import type { ValueConstraint } from '../../src/app/core/models';
 import type { ProbabilityResult } from '../../src/app/core/probability';
-import { formatOneIn, formatPercent } from '../../src/app/core/format';
+import { formatOneIn, formatPercent, formatSecondsAsSpan } from '../../src/app/core/format';
 import { formatStatValue, statById } from '../../src/app/data/substats.data';
 
 /** Substat category pip colours — mirrors :root --cat-* in src/styles.css. */
@@ -43,6 +43,20 @@ export function buildCard(chosen: readonly ValueConstraint[], result: Probabilit
   const headline = formatPercent(result.probability);
   const headlineSize = headline.length <= 6 ? 130 : headline.length <= 9 ? 96 : 68;
 
+  // One-roll-per-second wait — only insane odds (a year and up) earn the line.
+  // Satori can't colour part of a text run, so the sentence is split into
+  // spans laid out as flex rows.
+  const wait = formatSecondsAsSpan(result.oneIn);
+  const waitLines = wait
+    ? `
+        <span style="color: #7c8ea0; font-size: 22px; font-style: italic; margin-top: 24px;">If you could roll one every single second, nonstop,</span>
+        <div style="display: flex; align-items: baseline; margin-top: 4px;">
+          <span style="color: #7c8ea0; font-size: 22px; font-style: italic;">you'd expect a hit after about </span>
+          <span style="color: #e6cb85; font-size: 24px; font-weight: 700;">${wait}</span>
+          <span style="color: #7c8ea0; font-size: 22px; font-style: italic;">.</span>
+        </div>`
+    : '';
+
   return `
   <div style="display: flex; flex-direction: column; width: 1200px; height: 630px; padding: 52px 64px; font-family: Lato; background: linear-gradient(135deg, #05080f 0%, #081222 55%, #0d2237 100%);">
     <div style="display: flex; align-items: center;">
@@ -58,7 +72,7 @@ export function buildCard(chosen: readonly ValueConstraint[], result: Probabilit
       </div>
       <div style="display: flex; flex-direction: column; align-items: flex-end;">
         <span style="color: #f7e7ae; font-size: ${headlineSize}px; font-weight: 900;">${headline}</span>
-        <span style="color: #b9c6d2; font-size: 36px; white-space: nowrap;">≈ 1 in ${formatOneIn(result.oneIn)} echoes</span>
+        <span style="color: #b9c6d2; font-size: 36px; white-space: nowrap;">≈ 1 in ${formatOneIn(result.oneIn)} echoes</span>${waitLines}
       </div>
     </div>
 

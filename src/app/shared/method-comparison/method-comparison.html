@@ -57,7 +57,9 @@
               @for (cellValue of row.cells; track $index) {
                 <td>
                   @if (cellValue !== null) {
-                    <span class="num font-bold">{{ cellValue }}</span>
+                    <span class="num font-bold" [attr.title]="cellValue.title">{{
+                      cellValue.text
+                    }}</span>
                   } @else {
                     <span class="text-ink-faint" aria-label="none">—</span>
                   }

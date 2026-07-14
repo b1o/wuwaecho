@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { CostLedger } from '../../core/cost';
-import { formatInt } from '../../core/format';
+import { formatIntTitle, formatQty } from '../../core/format';
 import { SEALED_TUBES, tubesExp } from '../../data/economy.config';
 import { CurrencyKind, WwCurrency } from '../../ui';
 
@@ -9,7 +9,9 @@ const PREMIUM_EXP = SEALED_TUBES.find((t) => t.id === 'premium')!.exp;
 interface CurrencyItem {
   key: string;
   kind: CurrencyKind;
-  value: string;
+  value: string | number;
+  /** Exact figure when `value` is a pre-compacted string. */
+  exact?: string | null;
 }
 
 /**
@@ -25,7 +27,12 @@ interface CurrencyItem {
       <ul class="m-0 flex list-none flex-wrap items-center gap-x-3.5 gap-y-2 p-0">
         @for (item of items(); track item.key) {
           <li class="flex items-center justify-center">
-            <ww-currency [kind]="item.kind" [value]="item.value" [size]="compact() ? 'sm' : 'md'" />
+            <ww-currency
+              [kind]="item.kind"
+              [value]="item.value"
+              [exact]="item.exact ?? null"
+              [size]="compact() ? 'sm' : 'md'"
+            />
           </li>
         }
       </ul>
@@ -44,23 +51,15 @@ export class CostLedgerComponent {
     const l = this.ledger();
     const out: CurrencyItem[] = [];
     const tubeExp = tubesExp(l.tubes);
-    if (tubeExp > 0)
-      out.push({ key: 'tube', kind: 'tube', value: formatQty(tubeExp / PREMIUM_EXP) });
-    if (l.tuners) out.push({ key: 'tuners', kind: 'tuners', value: formatInt(l.tuners) });
+    if (tubeExp > 0) {
+      const prem = tubeExp / PREMIUM_EXP;
+      out.push({ key: 'tube', kind: 'tube', value: formatQty(prem), exact: formatIntTitle(prem) });
+    }
+    if (l.tuners) out.push({ key: 'tuners', kind: 'tuners', value: l.tuners });
     if (l.transducers)
-      out.push({ key: 'transducers', kind: 'transducers', value: formatInt(l.transducers) });
-    if (l.shell) out.push({ key: 'shell', kind: 'shell', value: formatInt(l.shell) });
-    if (l.echoes) out.push({ key: 'echoes', kind: 'echoes', value: formatInt(l.echoes) });
+      out.push({ key: 'transducers', kind: 'transducers', value: l.transducers });
+    if (l.shell) out.push({ key: 'shell', kind: 'shell', value: l.shell });
+    if (l.echoes) out.push({ key: 'echoes', kind: 'echoes', value: l.echoes });
     return out;
   });
-}
-
-/**
- * Currency quantity: whole numbers stay whole, small fractional amounts
- * (expected values) keep one decimal, large ones round.
- */
-export function formatQty(n: number): string {
-  if (n >= 100) return Math.round(n).toLocaleString('en-US');
-  const rounded = Math.round(n * 10) / 10;
-  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
 }

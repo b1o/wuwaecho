@@ -5,7 +5,7 @@ import {
   computed,
   input,
 } from '@angular/core';
-import { formatInt } from '../core/format';
+import { formatInt, formatIntTitle } from '../core/format';
 
 /**
  * The currencies a crafting run can spend. `tube` is the Premium-equivalent
@@ -87,7 +87,7 @@ export const CURRENCY: Readonly<Record<CurrencyKind, CurrencyMeta>> = {
       </svg>
     }
     @if (display() !== null) {
-      <span class="cur-val num">{{ display() }}</span>
+      <span class="cur-val num" [attr.title]="valueTitle()">{{ display() }}</span>
     }
     <ng-content />
   `,
@@ -103,6 +103,8 @@ export const CURRENCY: Readonly<Record<CurrencyKind, CurrencyMeta>> = {
 export class WwCurrency {
   readonly kind = input.required<CurrencyKind>();
   readonly value = input<string | number>();
+  /** Exact figure behind a compacted `value` string, shown as its hover title. */
+  readonly exact = input<string | null>(null);
   readonly size = input<'sm' | 'md'>('md');
 
   protected readonly meta = computed(() => CURRENCY[this.kind()]);
@@ -110,5 +112,9 @@ export class WwCurrency {
     const v = this.value();
     if (v == null) return null;
     return typeof v === 'number' ? formatInt(v) : v;
+  });
+  protected readonly valueTitle = computed(() => {
+    const v = this.value();
+    return this.exact() ?? (typeof v === 'number' ? formatIntTitle(v) : null);
   });
 }

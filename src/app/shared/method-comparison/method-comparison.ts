@@ -18,10 +18,9 @@ import {
   fullSendPerEcho,
 } from '../../core/estimate';
 import { STRATEGY_PRESETS } from '../../core/strategy';
-import { formatInt } from '../../core/format';
+import { formatInt, formatIntTitle, formatQty } from '../../core/format';
 import { SEALED_TUBES, tubesExp } from '../../data/economy.config';
 import { CurrencyKind, WwCurrency } from '../../ui';
-import { formatQty } from '../cost-ledger/cost-ledger';
 
 type RouteId = 'full' | 'scrap' | 'modify';
 
@@ -43,11 +42,17 @@ interface PlanCol {
   toCalculator: boolean;
 }
 
+interface CompCell {
+  text: string;
+  /** Exact figure when `text` is compacted, shown as the hover title. */
+  title: string | null;
+}
+
 interface CompRow {
   kind: CurrencyKind;
   label: string;
   /** One cell per plan; null renders as "—". */
-  cells: (string | null)[];
+  cells: (CompCell | null)[];
 }
 
 /**
@@ -145,14 +150,15 @@ export class MethodComparison {
       }
     }
 
-    const cell = (plan: PlanCol, value: number, approx = true): string | null => {
+    const cell = (plan: PlanCol, value: number, approx = true): CompCell | null => {
       if (!plan.viable || !value) return null;
-      return (approx ? '≈ ' : '') + formatInt(value);
+      return { text: (approx ? '≈ ' : '') + formatInt(value), title: formatIntTitle(value) };
     };
-    const tubeCell = (plan: PlanCol): string | null => {
+    const tubeCell = (plan: PlanCol): CompCell | null => {
       const exp = tubesExp(plan.ledger.tubes);
       if (!plan.viable || exp <= 0) return null;
-      return '≈ ' + formatQty(exp / PREMIUM_EXP);
+      const prem = exp / PREMIUM_EXP;
+      return { text: '≈ ' + formatQty(prem), title: formatIntTitle(prem) };
     };
 
     const rows: CompRow[] = [

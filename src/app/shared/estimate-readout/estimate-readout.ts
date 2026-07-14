@@ -1,9 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { echoesQuantile, Estimate } from '../../core/estimate';
-import { formatInt, formatOneIn } from '../../core/format';
 import { SEALED_TUBES, tubesExp } from '../../data/economy.config';
-import { WwCurrency } from '../../ui';
-import { CostLedgerComponent, formatQty } from '../cost-ledger/cost-ledger';
+import { WwCurrency, WwIntPipe, WwIntTitlePipe, WwOneInPipe, WwQtyPipe } from '../../ui';
+import { CostLedgerComponent } from '../cost-ledger/cost-ledger';
 
 const PREMIUM_EXP = SEALED_TUBES.find((t) => t.id === 'premium')!.exp;
 
@@ -22,13 +21,18 @@ const SPREAD = [
  */
 @Component({
   selector: 'app-estimate-readout',
-  imports: [CostLedgerComponent, WwCurrency],
+  imports: [CostLedgerComponent, WwCurrency, WwIntPipe, WwIntTitlePipe, WwOneInPipe, WwQtyPipe],
   template: `
     <div class="pane">
       <div class="flex items-baseline justify-between gap-3">
         <span class="pane-title">Expected cost</span>
         <span class="num text-sm">
-          ≈ 1 in <span class="font-bold text-gold">{{ oneIn(estimate().expectedEchoes) }}</span>
+          ≈ 1 in
+          <span
+            class="font-bold text-gold"
+            [attr.title]="estimate().expectedEchoes | wwIntTitle"
+            >{{ estimate().expectedEchoes | wwOneIn }}</span
+          >
           echoes
         </span>
       </div>
@@ -52,11 +56,16 @@ const SPREAD = [
             @for (row of rows; track row.label) {
               <div class="flex flex-col gap-0.5">
                 <span class="num text-[11px] text-ink-faint">{{ row.label }}</span>
-                <span class="num text-sm font-bold"
-                  >≤ {{ row.echoes }}
+                <span class="num text-sm font-bold" [attr.title]="row.echoes | wwIntTitle"
+                  >≤ {{ row.echoes | wwInt }}
                   <span class="font-normal text-ink-dim">echoes</span></span
                 >
-                <ww-currency kind="tube" [value]="row.tubes" size="sm" />
+                <ww-currency
+                  kind="tube"
+                  [value]="'≈ ' + (row.tubes | wwQty)"
+                  [exact]="row.tubes | wwIntTitle"
+                  size="sm"
+                />
               </div>
             }
           </div>
@@ -72,9 +81,6 @@ const SPREAD = [
 export class EstimateReadout {
   readonly estimate = input.required<Estimate>();
 
-  protected readonly fmt = formatInt;
-  protected readonly oneIn = formatOneIn;
-
   /**
    * Echoes and net Premium-tube-equivalents that cover each {@link SPREAD}
    * quantile. Tube figures scale the expected net cost per craft — a hair
@@ -88,7 +94,7 @@ export class EstimateReadout {
     const tubesPerEcho = tubesExp(net.tubes) / PREMIUM_EXP / est.expectedEchoes;
     return SPREAD.map(({ q, label }) => {
       const echoes = echoesQuantile(est.pHit, q);
-      return { label, echoes: formatInt(echoes), tubes: '≈ ' + formatQty(echoes * tubesPerEcho) };
+      return { label, echoes, tubes: echoes * tubesPerEcho };
     });
   });
 }
