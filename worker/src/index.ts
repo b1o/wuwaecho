@@ -25,6 +25,13 @@ import lato900 from '../assets/lato-900.ttf';
 
 const CANONICAL_HOST = 'wuwaecho.com';
 
+/**
+ * Cache-buster for the og:image URL. The image is served immutable for a
+ * week and crawlers key their caches on the exact URL, so bump this whenever
+ * the card changes (design or a fix) to force every crawler to refetch.
+ */
+const OG_VERSION = '2';
+
 /** Link-preview crawlers ("twitterbot", "discordbot", "facebookexternalhit", …). */
 const BOT_UA =
   /bot|crawl|spider|preview|facebookexternalhit|embedly|whatsapp|telegram|slack|discord|twitter|pinterest|vkshare/i;
@@ -56,10 +63,14 @@ export default {
       const html = chosen.length
         ? buildCard(chosen, fullEchoProbability(chosen))
         : buildEmptyCard();
+      // Buffer instead of streaming: without a Content-Length, the PNG goes
+      // out chunked, and Twitterbot silently drops og:images served that way.
       const image = new ImageResponse(html, { width: 1200, height: 630, fonts: FONTS });
-      return new Response(image.body, {
+      const png = await image.arrayBuffer();
+      return new Response(png, {
         headers: {
           'content-type': 'image/png',
+          'content-length': String(png.byteLength),
           'cache-control': 'public, max-age=604800, immutable',
         },
       });
@@ -86,7 +97,7 @@ export default {
       // crawler can always fetch it.
       const page = `https://${CANONICAL_HOST}${url.pathname}?${query}`;
       const canonical = `https://${CANONICAL_HOST}${url.pathname}`;
-      const image = `${url.origin}/og.png?${query}`;
+      const image = `${url.origin}/og.png?${query}&v=${OG_VERSION}`;
 
       const html = `<!doctype html>
 <html lang="en">
