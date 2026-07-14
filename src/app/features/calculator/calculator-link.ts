@@ -16,26 +16,23 @@ const STAT_IDS = new Set(STAT_TYPES.map((s) => s.id));
 
 /**
  * Serialize a calculator selection into shareable query params, e.g.
- * `?want=crit_rate:8.1,crit_dmg&adv=1`. Defaults are omitted so an untouched
- * calculator keeps a bare URL. Min thresholds ride along only while the
- * advanced toggle is on — the URL carries the effective goal, not hidden
- * picker state.
+ * `?want=crit_rate:8.1,crit_dmg`. An untouched calculator keeps a bare URL.
+ * Min thresholds ride along only while the advanced toggle is on — the URL
+ * carries the effective goal, not hidden picker state. There is no separate
+ * "advanced" param: a threshold in the URL IS the advanced mode.
  */
 export function encodeCalcLink(state: CalcLinkState): Params {
-  const params: Params = {};
   const want = state.chosen
     .map((c) => (state.advanced && c.min !== undefined ? `${c.typeId}:${c.min}` : c.typeId))
     .join(',');
-  if (want) params['want'] = want;
-  if (state.advanced) params['adv'] = '1';
-  return params;
+  return want ? { want } : {};
 }
 
 /**
  * Rebuild a selection from query params, tolerating hand-edited or stale
  * URLs: unknown stats and duplicates are dropped, the list is capped at
  * {@link MAX_SUBSTATS}, and min values snap to the stat's real roll ladder.
- * Any surviving min implies the advanced toggle.
+ * Any surviving min switches the advanced toggle on.
  */
 export function decodeCalcLink(params: Params): CalcLinkState {
   const chosen: ValueConstraint[] = [];
@@ -53,7 +50,7 @@ export function decodeCalcLink(params: Params): CalcLinkState {
     }
   }
 
-  return { chosen, advanced: params['adv'] === '1' || sawMin };
+  return { chosen, advanced: sawMin };
 }
 
 function splitParam(raw: unknown): string[] {

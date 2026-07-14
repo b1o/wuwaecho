@@ -11,13 +11,13 @@ describe('encodeCalcLink', () => {
     ).toEqual({ want: 'crit_rate,crit_dmg' });
   });
 
-  it('carries min thresholds and the adv flag while advanced is on', () => {
+  it('carries min thresholds while advanced is on', () => {
     expect(
       encodeCalcLink({
         chosen: [{ typeId: 'crit_rate', min: 8.1 }, { typeId: 'atk_pct' }],
         advanced: true,
       }),
-    ).toEqual({ want: 'crit_rate:8.1,atk_pct', adv: '1' });
+    ).toEqual({ want: 'crit_rate:8.1,atk_pct' });
   });
 
   it('strips mins while advanced is off — the URL is the effective goal', () => {
@@ -38,7 +38,7 @@ describe('decodeCalcLink', () => {
 
   it('returns defaults for missing or non-string params', () => {
     expect(decodeCalcLink({})).toEqual({ chosen: [], advanced: false });
-    expect(decodeCalcLink({ want: ['crit_rate'], adv: 1 })).toEqual({
+    expect(decodeCalcLink({ want: ['crit_rate'] })).toEqual({
       chosen: [],
       advanced: false,
     });
