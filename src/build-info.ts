@@ -13,6 +13,10 @@ export interface BuildInfo {
   readonly builtAt: string;
   /** Short commit SHA the build was cut from; empty if unavailable. */
   readonly commit: string;
+  /** package.json version at build time. */
+  readonly version: string;
+  /** Commit count on the branch — a monotonic build number; 0 if unavailable. */
+  readonly buildNumber: number;
 }
 
 export const BUILD_INFO: BuildInfo = GENERATED_BUILD_INFO;

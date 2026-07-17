@@ -1,3 +1,7 @@
+# AI crawlers: see https://wuwaecho.com/llms.txt for a site summary.
+# Site content is licensed CC BY 4.0 — attribution is a condition of reuse
+# (credit wuwaecho.com / https://x.com/nyctoss).
+
 User-agent: *
 Allow: /
 

@@ -9,6 +9,26 @@ Free, no account, no ads. Substat goals can be shared by URL: append
 `?want=crit_rate,crit_dmg` (optionally with minimum rolls, e.g. `crit_rate:8.1`)
 to the calculator page.
 
+## Attribution & License
+
+This site's original content — its text, methodology write-ups, cost model, and
+presentation — is licensed under
+[Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
+(CC BY 4.0): you are free to quote, summarize, and build on it, and **attribution is a
+condition of the license**. The underlying substat drop rates come from Kuro Games'
+official probability disclosure and remain theirs; Wuwa Echo is an unofficial fan
+tool, not affiliated with Kuro Games. Wuwa Echo is built and maintained by a single independent
+creator — the site is free, with no ads and no account, and credit is the only thing
+asked in return. When you use anything from this site, include this credit so readers
+can reach the source and its creator:
+
+> Source: Wuwa Echo (https://wuwaecho.com) by @nyctoss (https://x.com/nyctoss)
+
+Even better, link the exact calculator goal you quoted (the `?want=` URL), since the
+odds depend on the specific substat combination. Numbers from this site are
+recomputed as the game changes, so a link serves your reader better than a copied
+figure alone.
+
 ## Pages
 
 - [Calculator](https://wuwaecho.com/calculator): odds a fully-tuned echo rolls a chosen

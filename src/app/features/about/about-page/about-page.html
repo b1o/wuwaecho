@@ -140,16 +140,21 @@
       on X
     </p>
     @if (build.builtAt) {
-      Last build {{ build.builtAt | date: 'mediumDate' }} ·
-      <a
-        href="https://github.com/b1o/wuwa-echo-sim/commit/{{ build.commit }}"
-        target="_blank"
-        rel="noopener"
-        class="underline hover:text-ink-dim"
-        >{{ build.commit }}</a
-      >
+      v{{ build.version }} (build {{ build.buildNumber }}) ·
+      {{ build.builtAt | date: 'mediumDate' }}
     } @else {
       Local dev build
     }
+    <p class="mt-1.5 mb-0">
+      Site content licensed
+      <a
+        href="https://creativecommons.org/licenses/by/4.0/"
+        target="_blank"
+        rel="license noopener"
+        class="underline hover:text-ink-dim"
+        >CC BY 4.0</a
+      >
+      — reuse freely with credit to wuwaecho.com
+    </p>
   </footer>
 </section>

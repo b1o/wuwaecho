@@ -4,7 +4,7 @@
 // artifact, gitignored; src/build-info.ts is the committed wrapper.
 
 import { execSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -12,17 +12,22 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'src', 'build-info.generated.ts');
 
 const builtAt = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
 
-let commit = '';
-try {
-  commit = execSync('git rev-parse --short HEAD', {
-    cwd: root,
-    stdio: ['ignore', 'pipe', 'ignore'],
-  })
+const git = (cmd) =>
+  execSync(cmd, { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] })
     .toString()
     .trim();
+
+// Commit kept for rollback traceability; the About page shows only the
+// version + build number.
+let commit = '';
+let buildNumber = 0;
+try {
+  commit = git('git rev-parse --short HEAD');
+  buildNumber = Number(git('git rev-list --count HEAD'));
 } catch {
-  // No git available (e.g. a tarball install) — leave the commit blank.
+  // No git available (e.g. a tarball install) — leave the stamp blank.
 }
 
 writeFileSync(
@@ -32,6 +37,8 @@ writeFileSync(
 export const GENERATED_BUILD_INFO = {
   builtAt: '${builtAt}',
   commit: '${commit}',
+  version: '${version}',
+  buildNumber: ${buildNumber},
 } as const;
 `,
 );
