@@ -1,5 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { StatType, ValueConstraint } from '../../../core/models';
 import {
   fullEchoProbability,
@@ -63,6 +71,16 @@ export class CalculatorPage {
   private readonly fromLink = decodeCalcLink(this.route.snapshot.queryParams);
 
   /**
+   * The query the URL actually carries. The mirroring effect reads it so that
+   * a navigation which rewrites the query behind the component's back — the
+   * "Calculator" nav link while already on this page, or Back/Forward —
+   * re-asserts the goal instead of leaving a bare URL on a filled-in picker.
+   */
+  private readonly urlParams = toSignal(this.route.queryParams, {
+    initialValue: this.route.snapshot.queryParams,
+  });
+
+  /**
    * The stats the roll must land, each optionally carrying a min-value
    * threshold. Fresh mode: the whole desired set. Reroll mode: what the
    * open (unlocked) slots must become — disjoint from {@link locked}.
@@ -77,18 +95,28 @@ export class CalculatorPage {
   protected readonly copied = signal(false);
   private copiedResetTimer: ReturnType<typeof setTimeout> | undefined;
 
+  /**
+   * The share query for the current selection — the single source of truth for
+   * both the address bar and {@link copyLink}. Data-Modify state stays out of
+   * it: links describe a crafting goal, not an echo in progress.
+   */
+  private readonly shareParams = computed<Params>(() =>
+    this.mode() === 'fresh'
+      ? encodeCalcLink({ chosen: this.chosen(), advanced: this.advanced() })
+      : {},
+  );
+
   constructor() {
     // Mirror the fresh-mode selection into the URL so the address bar is
-    // always a share link. Data-Modify state stays out of the URL — links
-    // describe a crafting goal, not an echo in progress.
+    // always a share link. Reading urlParams() keeps that true when someone
+    // else rewrites the query: the navigation re-runs this and puts the goal
+    // back. Re-navigating to an identical URL is ignored by the router, so
+    // this settles rather than looping.
     effect(() => {
-      const params =
-        this.mode() === 'fresh'
-          ? encodeCalcLink({ chosen: this.chosen(), advanced: this.advanced() })
-          : {};
+      this.urlParams();
       void this.router.navigate([], {
         relativeTo: this.route,
-        queryParams: params,
+        queryParams: this.shareParams(),
         replaceUrl: true,
       });
     });
@@ -171,14 +199,21 @@ export class CalculatorPage {
   }
 
   /**
-   * Put the share link — the current URL, kept in sync by the effect above —
-   * on the clipboard. The Worker that hosts the site (worker/) serves
-   * per-goal preview cards to crawlers for this same URL, so pasting it into
-   * Twitter/Discord unfurls into a stats card.
+   * Put the share link on the clipboard. It is built from the selection rather
+   * than read off the address bar: the effect above writes the URL through an
+   * async navigation, so the bar can still be a step behind the picker. The
+   * Worker that hosts the site (worker/) serves per-goal preview cards to
+   * crawlers for this same URL, so pasting it into Twitter/Discord unfurls
+   * into a stats card.
    */
   protected async copyLink(): Promise<void> {
+    const tree = this.router.createUrlTree([], {
+      relativeTo: this.route,
+      queryParams: this.shareParams(),
+    });
+    const href = new URL(this.router.serializeUrl(tree), window.location.origin).href;
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(href);
     } catch {
       return; // clipboard unavailable (permissions, insecure context) — keep the label honest
     }
