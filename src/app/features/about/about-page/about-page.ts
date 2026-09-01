@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { BUILD_INFO } from '../../../../build-info';
+import { RollTable } from '../roll-table/roll-table';
 
 /** Static explainer for the probability + cost math behind the tools. */
 @Component({
   selector: 'app-about-page',
-  imports: [DatePipe],
+  imports: [DatePipe, RollTable],
   templateUrl: './about-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

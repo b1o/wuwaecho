@@ -1,0 +1,49 @@
+<div class="pane flex flex-col gap-2.5">
+  <div class="flex flex-wrap items-baseline justify-between gap-x-3">
+    <span class="pane-title">The official numbers</span>
+    <span class="num text-[11px] text-ink-faint">value · chance to roll it</span>
+  </div>
+
+  <p class="my-0 text-[13px] text-ink-dim">
+    A reveal picks the type first — all {{ rows.length }} types are equally likely,
+    <span class="num text-gold">{{ typeChance }}%</span> each — then rolls a value from that type's
+    own table. Each table below sums to 100%, and the top value is always the rarest.
+  </p>
+
+  <table class="rolls w-full">
+    <caption class="sr-only">
+      Substat roll values and the chance of each, from lowest tier to highest.
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Substat</th>
+        @for (tier of tiers; track tier) {
+          <th scope="col" class="num">{{ tier }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows; track row.id) {
+        <tr>
+          <th scope="row"><app-stat-badge [statId]="row.id" /></th>
+          @for (cell of row.cells; track $index) {
+            <td [class.is-empty]="!cell">
+              @if (cell) {
+                <span class="num block leading-tight font-bold text-ink">{{ cell.value }}</span>
+                <span class="num block text-[10px] leading-tight text-ink-faint">{{
+                  cell.chance
+                }}</span>
+              } @else {
+                <span class="text-ink-faint" aria-hidden="true">—</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <p class="my-0 text-[11px] text-ink-faint">
+    Flat ATK and DEF have four value tiers; every other substat has eight.
+  </p>
+</div>

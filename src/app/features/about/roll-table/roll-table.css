@@ -1,0 +1,91 @@
+/* Skin for the official roll table. ViewEncapsulation.None + @layer
+   components keeps the cascade identical to the other table skins:
+   Tailwind utilities in the template still win over it.
+
+   Mobile first: the table is too wide for a phone, so each substat is a
+   card — its label on top, its roll tiers wrapping four across. From sm
+   up the same markup becomes a real table, tiers as aligned columns. */
+@layer components {
+  .rolls {
+    display: block;
+    font-size: 12px;
+  }
+  /* the tier numbers only make sense once the cells line up in columns */
+  .rolls thead {
+    display: none;
+  }
+  .rolls tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .rolls tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 8px 10px 6px;
+    border-radius: var(--radius-row);
+    background: var(--color-glass);
+  }
+  .rolls tbody th {
+    flex: 0 0 100%;
+    padding: 0 0 6px;
+    text-align: left;
+    font-weight: 400;
+  }
+  .rolls tbody td {
+    flex: 0 0 25%;
+    padding: 3px 2px;
+    text-align: center;
+  }
+  /* a card just stops after the last tier — nothing to keep aligned here */
+  .rolls tbody td.is-empty {
+    display: none;
+  }
+
+  @media (width >= 40rem) {
+    .rolls {
+      display: table;
+      border-collapse: collapse;
+    }
+    .rolls thead {
+      display: table-header-group;
+    }
+    .rolls thead th {
+      padding: 0 5px 7px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--color-ink-faint);
+    }
+    .rolls thead th:first-child {
+      text-align: left;
+    }
+    .rolls tbody {
+      display: table-row-group;
+    }
+    .rolls tbody tr {
+      display: table-row;
+      padding: 0;
+      background: transparent;
+    }
+    .rolls tbody tr:nth-child(odd) {
+      background: var(--color-glass);
+    }
+    .rolls tbody th {
+      padding: 5px 10px 5px 8px;
+    }
+    .rolls tbody td {
+      padding: 4px 5px;
+    }
+    .rolls tbody td.is-empty {
+      display: table-cell;
+    }
+    .rolls tbody tr > :first-child {
+      border-radius: var(--radius-row) 0 0 var(--radius-row);
+    }
+    .rolls tbody tr > :last-child {
+      border-radius: 0 var(--radius-row) var(--radius-row) 0;
+    }
+  }
+}
