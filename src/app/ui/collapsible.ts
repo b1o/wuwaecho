@@ -1,11 +1,13 @@
-import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 
 /**
  * A pane that folds. The whole header is the button, edge to edge, so the click
- * target is everything that looks clickable.
+ * target is everything that looks clickable. It starts closed; bind `open` to
+ * start it open or to track the state.
  *
  * ```html
  * <ww-collapsible title="Feed XP manually">content</ww-collapsible>
+ * <ww-collapsible title="Costs" [open]="true">content</ww-collapsible>
  * ```
  */
 @Component({
@@ -29,5 +31,5 @@ import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core
 })
 export class WwCollapsible {
   readonly title = input.required<string>();
-  protected readonly open = signal(false);
+  readonly open = model(false);
 }

@@ -45,64 +45,77 @@
 
       @if (runner.status() === 'done') {
         <div class="banner-success">✓ Goal hit in {{ runner.echoesUsed() | wwInt }} echoes</div>
-        <div class="pane">
-          <div class="sec mb-2.5"><h3 class="text-[15px]">Winning echo</h3></div>
-          <div class="flex flex-col gap-0.5">
-            @for (roll of runner.winner()?.substats; track $index) {
-              <app-substat-slot status="filled" [roll]="roll" />
-            }
-          </div>
-        </div>
       } @else if (runner.status() === 'stopped') {
         <div class="banner-warn">
           Stopped at {{ runner.echoesUsed() | wwInt }} echoes — partial totals below.
         </div>
       }
 
-      @if (runner.status() !== 'idle') {
-        <div class="pane">
-          <div class="sec mb-2.5"><h3 class="text-[15px]">Spent so far</h3></div>
-          <app-cost-ledger [ledger]="runner.totals()" />
-          @if (tubeSplit().hasRecycled) {
-            <div class="mt-2.5 flex flex-col gap-1.5 border-t border-line pt-2.5">
-              <div class="flex items-baseline justify-between gap-3">
-                <span class="text-xs font-bold text-gold">Tubes from your own stock</span>
-                <app-cost-ledger [ledger]="tubeSplit().fromStock" [compact]="true" />
-              </div>
-              <div class="flex items-baseline justify-between gap-3 text-ink-dim">
-                <span class="text-xs">Came back from scrapping</span>
-                <span class="flex items-baseline gap-1">
-                  <span class="num text-xs">−</span>
-                  <app-cost-ledger [ledger]="tubeSplit().recycled" [compact]="true" />
-                </span>
-              </div>
-              <p class="text-[11px] leading-snug text-ink-faint">
-                Scrapping misses returned {{ tubeSplit().recycledPct }}% of the tubes fed — the top
-                line is what this run really cost you.
-              </p>
+      <ww-collapsible title="Costs" [open]="true">
+        <div class="flex flex-col gap-4">
+          @if (runner.status() !== 'idle') {
+            <div class="pane">
+              <div class="sec mb-2.5"><h3 class="text-[15px]">Spent so far</h3></div>
+              <app-cost-ledger [ledger]="runner.totals()" />
+              @if (tubeSplit().hasRecycled) {
+                <div class="mt-2.5 flex flex-col gap-1.5 border-t border-line pt-2.5">
+                  <div class="flex items-baseline justify-between gap-3">
+                    <span class="text-xs font-bold text-gold">Tubes from your own stock</span>
+                    <app-cost-ledger [ledger]="tubeSplit().fromStock" [compact]="true" />
+                  </div>
+                  <div class="flex items-baseline justify-between gap-3 text-ink-dim">
+                    <span class="text-xs">Came back from scrapping</span>
+                    <span class="flex items-baseline gap-1">
+                      <span class="num text-xs">−</span>
+                      <app-cost-ledger [ledger]="tubeSplit().recycled" [compact]="true" />
+                    </span>
+                  </div>
+                  <p class="text-[11px] leading-snug text-ink-faint">
+                    Scrapping misses returned {{ tubeSplit().recycledPct }}% of the tubes fed — the
+                    top line is what this run really cost you.
+                  </p>
+                </div>
+              }
             </div>
           }
-        </div>
-        <div class="pane">
-          <div class="sec mb-2.5"><h3 class="text-[15px]">Stat frequency</h3></div>
-          <app-stat-frequency [counts]="runner.statCounts()" />
-        </div>
-      }
 
-      @if (estimate(); as est) {
-        <app-estimate-readout [estimate]="est" />
-        @if (est.expectedDiscards && est.pHit > 0) {
-          <p class="num text-center text-xs text-ink-dim">
-            ≈ <span class="font-bold text-gold">{{ est.expectedDiscards | wwInt }}</span> echoes
-            scrapped
-            @if (est.method === 'mc') {
-              <span class="text-ink-faint">· estimated</span>
+          @if (estimate(); as est) {
+            <app-estimate-readout [estimate]="est" />
+            @if (est.expectedDiscards && est.pHit > 0) {
+              <p class="num text-center text-xs text-ink-dim">
+                ≈ <span class="font-bold text-gold">{{ est.expectedDiscards | wwInt }}</span>
+                echoes scrapped
+                @if (est.method === 'mc') {
+                  <span class="text-ink-faint">· estimated</span>
+                }
+              </p>
             }
-          </p>
-        }
-      }
+          }
 
-      <app-method-comparison />
+          <app-method-comparison />
+        </div>
+      </ww-collapsible>
+
+      @if (runner.status() !== 'idle') {
+        <ww-collapsible title="Sim stats" [open]="true">
+          <div class="flex flex-col gap-4">
+            @if (runner.status() === 'done') {
+              <div class="pane">
+                <div class="sec mb-2.5"><h3 class="text-[15px]">Winning echo</h3></div>
+                <div class="flex flex-col gap-0.5">
+                  @for (roll of runner.winner()?.substats; track $index) {
+                    <app-substat-slot status="filled" [roll]="roll" />
+                  }
+                </div>
+              </div>
+            }
+            <div class="pane">
+              <div class="sec mb-2.5"><h3 class="text-[15px]">Stat frequency</h3></div>
+              <app-stat-frequency [counts]="runner.statCounts()" />
+            </div>
+          </div>
+        </ww-collapsible>
+      }
     }
   </div>
 

@@ -21,7 +21,14 @@ import { StrategyBuilder } from '../strategy-builder/strategy-builder';
 import { SubstatSlot } from '../substat-slot/substat-slot';
 import { GoalSlots } from '../../../shared/goal-slots/goal-slots';
 import { ProbabilityReadout } from '../../../shared/probability-readout/probability-readout';
-import { WwButton, WwIntPipe, WwSegmented, WwSegOption, WwStage } from '../../../ui';
+import {
+  WwButton,
+  WwCollapsible,
+  WwIntPipe,
+  WwSegmented,
+  WwSegOption,
+  WwStage,
+} from '../../../ui';
 
 type Method = 'max' | 'scrap';
 
@@ -39,6 +46,7 @@ type Method = 'max' | 'scrap';
     GoalSlots,
     ProbabilityReadout,
     WwButton,
+    WwCollapsible,
     WwIntPipe,
     WwSegmented,
     WwStage,
