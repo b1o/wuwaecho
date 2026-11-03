@@ -70,4 +70,14 @@
      instead of vh and vw, and so needs no knowledge of the zoom */
   --window-height: calc(100dvh / var(--page-zoom));
   --window-width: calc(100vw / var(--page-zoom));
+
+  /* on desktop, the shell's bands at the top (the title) and at the bottom (the footer) are
+     this tall, and the page sits between them with a gap. --page-band is the page's distance
+     from the window's top and bottom edges, in the page's zoomed pixels. */
+  --shell-band: 0px;
+  --page-band: 0px;
+  @variant lg {
+    --shell-band: 78px;
+    --page-band: calc((var(--shell-band) + 12px) / var(--page-zoom));
+  }
 }

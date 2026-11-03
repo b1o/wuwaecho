@@ -2,11 +2,10 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 /**
  * The one page layout, shared so that pages can't drift apart: the working column,
- * and the odds with their details in the space that it leaves. It declares no columns,
- * so the parts follow what a page actually renders. Leave out `stageDetail` when there
- * is nothing to show, and the odds take its space. Where the two don't fit side by
- * side, the detail drops under the odds. On phones it stacks, with the odds pinned on
- * top.
+ * and the odds with their details in the space that it leaves. On desktop the odds and
+ * the detail stack in a box pinned to the window's center, so they stay put while the
+ * working column scrolls. Leave out `stageDetail` when there is nothing to show. On
+ * phones it all stacks, with the odds pinned on top.
  *
  * ```html
  * <ww-stage>

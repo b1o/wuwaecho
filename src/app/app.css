@@ -30,12 +30,15 @@
   gap: 12px;
   padding: 12px 14px;
 
+  /* the top band: the page's top padding is the same height, so the page clears it */
   @variant lg {
     position: relative;
     z-index: 1;
     grid-column: 1 / -1;
     grid-row: 1;
-    padding: 22px 40px 14px 32px;
+    box-sizing: border-box;
+    height: var(--shell-band);
+    padding: 0 40px 0 32px;
   }
 }
 
@@ -156,11 +159,14 @@
   padding: 0 14px 18px;
   zoom: var(--page-zoom);
 
+  /* the whole window, centered on it like the menu: the bands at the top and the bottom are
+     padding, so a short page centers between them and a long one starts under the title */
   @variant lg {
+    display: grid;
+    align-content: center;
     grid-column: 2;
-    grid-row: 2;
-    /* a fixed offset from the window height, so that nothing moves when the content grows */
-    padding-block: max(6px, (100vh - 900px) * 0.12) 24px;
+    grid-row: 1 / 4;
+    padding-block: var(--page-band);
     padding-inline: calc(40px / var(--page-zoom));
   }
 }
@@ -169,8 +175,15 @@
   padding: 12px 14px 16px;
   text-align: center;
 
+  /* the bottom band, over the page's bottom padding */
   @variant lg {
     grid-column: 2;
     grid-row: 3;
+    align-self: end;
+    box-sizing: border-box;
+    height: var(--shell-band);
+    padding-block: 0;
+    display: grid;
+    align-content: center;
   }
 }

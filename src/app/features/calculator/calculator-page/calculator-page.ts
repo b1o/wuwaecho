@@ -11,14 +11,13 @@ import { ActivatedRoute, Params, Router } from '@angular/router';
 import { goalProbability, rerollGoalProbability } from '../../../core/probability';
 import { describeGoal, goalStats, toggleKept } from '../../../core/goal';
 import { echoesQuantile } from '../../../core/estimate';
-import { ROUTE_LABELS, RouteId, goalRoutes } from '../../../core/routes';
+import { RouteId, goalRoutes } from '../../../core/routes';
 import { MAX_KEPT_STATS, MAX_SUBSTATS } from '../../../data/substats.data';
 import { formatInt, formatPercent } from '../../../core/format';
 import { GoalStore } from '../../../services/goal-store';
 import { SimConfig } from '../../../services/sim-config';
 import { cardImagePath, decodeCalcLink, encodeCalcLink } from '../calculator-link';
 import { CostLedgerComponent } from '../../../shared/cost-ledger/cost-ledger';
-import { OddsPanel } from '../../../shared/odds-panel/odds-panel';
 import { ModifyDetail } from '../modify-detail/modify-detail';
 import { ModifySlots } from '../modify-slots/modify-slots';
 import { ShareGoal } from '../share-goal/share-goal';
@@ -37,7 +36,6 @@ type CalcMode = 'fresh' | 'reroll';
     GoalSlots,
     ModifyDetail,
     ModifySlots,
-    OddsPanel,
     CostLedgerComponent,
     RouteList,
     ShareGoal,
@@ -144,10 +142,6 @@ export class CalculatorPage {
   protected readonly selectedRoute = computed(() => {
     const viable = this.routes().filter((r) => r.viable);
     return viable.find((r) => r.id === this.routeId()) ?? viable[0] ?? null;
-  });
-  protected readonly routeLabel = computed(() => {
-    const route = this.selectedRoute();
-    return route ? ROUTE_LABELS[route.id].toLowerCase() : '';
   });
 
   /** Echoes that cover half and 99% of runs on a route with repeat attempts. */

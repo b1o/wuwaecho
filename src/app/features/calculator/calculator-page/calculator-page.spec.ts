@@ -188,26 +188,17 @@ describe('CalculatorPage slots', () => {
     expect(card.alt).toContain('Crit. Rate and Crit. DMG');
   });
 
-  it('opens the route totals over the odds, and keeps the cost tiles under the stats', async () => {
+  it('lists the routes under the stats, and prices the chosen one under them', async () => {
     const { root, settle } = await mount('/calculator?want=crit_rate');
-    const panel = () => root.querySelector('.odds .odds-panel');
-    expect(root.querySelector('[stageMain] .cost-tile')).not.toBeNull();
-    expect(root.querySelector('.route-row')).toBeNull();
+    const main = () => root.querySelector('[stageMain]')!;
+    expect(main().querySelectorAll('.route-row')).toHaveLength(3);
+    expect(root.querySelector('[stageDetail]')).toBeNull();
+    const tubes = () => text(main().querySelector('.cost-tile b'));
+    const maxEveryEcho = tubes();
 
-    root.querySelector<HTMLButtonElement>('.odds-panel-open')!.click();
+    main().querySelectorAll<HTMLButtonElement>('.route-row')[1].click();
     await settle();
-    expect(panel()!.querySelectorAll('.route-row')).toHaveLength(3);
-
-    // a press on a route switches it, and the panel stays open to compare
-    panel()!
-      .querySelector('.route-row')!
-      .dispatchEvent(new Event('pointerdown', { bubbles: true }));
-    await settle();
-    expect(panel()).not.toBeNull();
-
-    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
-    await settle();
-    expect(panel()).toBeNull();
+    expect(tubes()).not.toBe(maxEveryEcho);
   });
 
   it('renders the detail area only when it has something to show', async () => {
@@ -218,15 +209,15 @@ describe('CalculatorPage slots', () => {
     expect(root.querySelector('.stage-detail > [stageDetail] .pane')).not.toBeNull();
   });
 
-  it('has no costs button on an empty echo or in Data Modify', async () => {
+  it('has no routes on an empty echo or in Data Modify', async () => {
     const { root, settle } = await mount('/calculator');
-    expect(root.querySelector('.odds-panel-open')).toBeNull();
+    expect(root.querySelector('.route-row')).toBeNull();
     option(root, 'Crit. Rate').click();
     await settle();
-    expect(root.querySelector('.odds-panel-open')).not.toBeNull();
+    expect(root.querySelectorAll('.route-row')).toHaveLength(3);
     mode(root, 'Data Modify');
     await settle();
-    expect(root.querySelector('.odds-panel-open')).toBeNull();
+    expect(root.querySelector('.route-row')).toBeNull();
   });
 
   it('keeps the goal in the URL in Data Modify', async () => {
@@ -237,9 +228,7 @@ describe('CalculatorPage slots', () => {
   });
 
   it('prices the three routes for the goal', async () => {
-    const { root, settle } = await mount('/calculator?want=crit_rate,crit_dmg,atk_pct');
-    root.querySelector<HTMLButtonElement>('.odds-panel-open')!.click();
-    await settle();
+    const { root } = await mount('/calculator?want=crit_rate,crit_dmg,atk_pct');
     const rows = [...root.querySelectorAll('.route-row')].map(text);
     expect(rows).toHaveLength(3);
     expect(rows[0]).toContain('Fewest echoes');
