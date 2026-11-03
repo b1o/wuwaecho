@@ -6,6 +6,12 @@
       "runtimeExecutable": "volta",
       "runtimeArgs": ["run", "--node", "24.18.0", "npm", "start"],
       "port": 4200
+    },
+    {
+      "name": "worker",
+      "runtimeExecutable": "volta",
+      "runtimeArgs": ["run", "--node", "24.18.0", "npm", "--prefix", "worker", "run", "dev"],
+      "port": 8787
     }
   ]
 }

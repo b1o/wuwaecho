@@ -30,6 +30,9 @@ export function canonicalUrlFor(routerUrl: string): string {
  *   rewrites it (including on the initial navigation and through redirects,
  *   so `/` canonicalizes to `/calculator`, the content it renders).
  * - `<meta name="description">` — from the deepest route's data.
+ *
+ * It also runs in the build-time prerender (app.routes.server.ts), so each
+ * page's HTML ships with its own canonical and description.
  */
 export function provideRouteSeo(): EnvironmentProviders {
   return provideEnvironmentInitializer(() => {

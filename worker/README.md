@@ -3,7 +3,10 @@
 One Cloudflare Worker hosts everything at https://wuwaecho.com:
 
 - **The site** — the Angular build (`../dist/wuwa-echo-sim/browser`) served as
-  static assets with SPA fallback. Static requests are free and unmetered.
+  static assets. Each page is prerendered HTML (`calculator/index.html`, …, served
+  at `/calculator` without a trailing slash), `/` is a 301 to `/calculator`
+  (`public/_redirects`), and any other path gets `public/404.html` with status 404.
+  Static requests are free and unmetered.
 - **`GET /calculator?want=...`** — runs worker-first: link-preview crawlers
   (Twitter, Discord, …) get HTML with per-goal Open Graph tags so pasted
   calculator links unfurl into a stats card; humans get the app as usual.

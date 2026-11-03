@@ -15,7 +15,7 @@ import lato900 from '../assets/lato-900.ttf';
 
 /**
  * The whole site, one Worker. The Angular build is served as static assets
- * (wrangler.jsonc `assets`, SPA fallback included); this code only runs for
+ * (wrangler.jsonc `assets`: prerendered pages and a 404 page); this code only runs for
  * the `run_worker_first` paths:
  *
  *   GET /calculator?want=...   crawlers → HTML with per-goal OG tags, so a

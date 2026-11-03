@@ -82,25 +82,33 @@ export class WwRail {
   readonly railVerticalEdge = input<RailEdge>('end');
   readonly railHorizontalEdge = input<RailEdge>('end');
 
-  private readonly track = this.addPart('ww-rail-track');
-  private readonly marker = this.addPart('ww-rail-marker');
+  // The parts and the observers exist only in the browser. A prerendered page must
+  // hold only the template's nodes, or hydration finds a part where it expects the
+  // list's first item. Everything that reads them runs after afterNextRender.
+  private track?: HTMLElement;
+  private marker?: HTMLElement;
+  private resizes: ResizeObserver | null = null;
+  private mutations: MutationObserver | null = null;
   private placed: Placement | null = null;
   private instantTimer: ReturnType<typeof setTimeout> | undefined;
   private moveTimer: ReturnType<typeof setTimeout> | undefined;
 
-  private readonly resizes =
-    typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => this.place());
-  private readonly mutations = new MutationObserver((records) => {
-    if (records.some((r) => r.type === 'childList')) {
-      this.observeItemSizes();
-      this.place();
-    } else if (this.findActive() !== this.placed?.active) {
-      this.place(); // a marker change only matters if it changed which item is active
-    }
-  });
-
   constructor() {
     afterNextRender(() => {
+      this.track = this.addPart('ww-rail-track');
+      this.marker = this.addPart('ww-rail-marker');
+      this.marker.addEventListener('transitionend', this.settleIfArrived);
+      this.resizes =
+        typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => this.place());
+      this.mutations = new MutationObserver((records) => {
+        if (records.some((r) => r.type === 'childList')) {
+          this.observeItemSizes();
+          this.place();
+        } else if (this.findActive() !== this.placed?.active) {
+          this.place(); // a marker change only matters if it changed which item is active
+        }
+      });
+
       if (getComputedStyle(this.list).position === 'static') {
         this.renderer.setStyle(this.list, 'position', 'relative');
       }
@@ -122,26 +130,28 @@ export class WwRail {
       if (this.placed) this.place();
     });
 
-    this.marker.addEventListener('transitionend', this.settleIfArrived);
-
     inject(DestroyRef).onDestroy(() => {
-      this.mutations.disconnect();
+      this.mutations?.disconnect();
       this.resizes?.disconnect();
       clearTimeout(this.instantTimer);
       clearTimeout(this.moveTimer);
-      this.marker.removeEventListener('transitionend', this.settleIfArrived);
-      this.track.remove();
-      this.marker.remove();
+      this.marker?.removeEventListener('transitionend', this.settleIfArrived);
+      this.track?.remove();
+      this.marker?.remove();
     });
   }
 
-  /** The parts are hidden from assistive tech, and stay valid children of a `ul` or `ol`. */
+  /**
+   * The parts are hidden from assistive tech, and stay valid children of a `ul` or `ol`.
+   * They go in before the items, track first, so the items keep their child positions.
+   */
   private addPart(className: string): HTMLElement {
     const inList = this.list.tagName === 'UL' || this.list.tagName === 'OL';
     const part: HTMLElement = this.renderer.createElement(inList ? 'li' : 'div');
     this.renderer.addClass(part, className);
     this.renderer.setAttribute(part, 'aria-hidden', 'true');
-    this.renderer.appendChild(this.list, part);
+    const firstItem = this.items()[0] ?? null;
+    this.renderer.insertBefore(this.list, part, firstItem);
     return part;
   }
 
@@ -205,8 +215,8 @@ export class WwRail {
       );
     }
     this.setMoving(glides);
-    this.marker.style.setProperty('--rail-item-start', `${next.start}px`);
-    this.marker.style.setProperty('--rail-item-end', `${next.end}px`);
+    this.marker!.style.setProperty('--rail-item-start', `${next.start}px`);
+    this.marker!.style.setProperty('--rail-item-end', `${next.end}px`);
     this.placed = next;
   }
 
@@ -256,9 +266,9 @@ export class WwRail {
   /** The edges land at different times; the marker has arrived once neither is still travelling. */
   private readonly settleIfArrived = (event: Event): void => {
     if (!(event as TransitionEvent).propertyName?.startsWith('--_rail-')) return;
-    const travelling = this.marker
-      .getAnimations()
-      .some((a) => (a as CSSTransition).transitionProperty?.startsWith('--_rail-'));
+    const travelling = this.marker!.getAnimations().some((a) =>
+      (a as CSSTransition).transitionProperty?.startsWith('--_rail-'),
+    );
     if (!travelling) this.setMoving(false);
   };
 }

@@ -1,0 +1,4 @@
+# Cloudflare static-asset redirects; they run before any file is served.
+# The calculator is the home page. A real 301 (not the <meta refresh> page a
+# prerendered redirect would be) moves "/" and its ranking onto /calculator.
+/  /calculator  301
