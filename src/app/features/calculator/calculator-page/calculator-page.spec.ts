@@ -1,13 +1,27 @@
-import { Component } from '@angular/core';
+import { Component, DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { Router, RouterOutlet, provideRouter } from '@angular/router';
 import { CalculatorPage } from './calculator-page';
+import { ShareGoal } from '../share-goal/share-goal';
 import { GoalStore } from '../../../services/goal-store';
 
 @Component({ imports: [RouterOutlet], template: '<router-outlet />' })
 class TestHost {}
 
 const GOAL = '/calculator?want=crit_rate:8.1,crit_dmg';
+
+/** The test document, as served from another origin than the test window. */
+function documentOn(origin: string): Document {
+  return new Proxy(document, {
+    get(doc, key) {
+      if (key === 'location') return { origin } as Location;
+      const value = Reflect.get(doc, key);
+      return typeof value === 'function' ? value.bind(doc) : value;
+    },
+    set: (doc, key, value) => Reflect.set(doc, key, value),
+  });
+}
 
 describe('CalculatorPage share link', () => {
   beforeEach(() => localStorage.clear());
@@ -27,6 +41,19 @@ describe('CalculatorPage share link', () => {
   it('mirrors the incoming goal back into the URL', async () => {
     const { router } = await mount();
     expect(router.url).toBe(GOAL);
+  });
+
+  /**
+   * The server render has no window. It has the document Angular injects, whose
+   * location is the request URL, so the link takes its origin from there.
+   */
+  it('builds the link on the origin of the document it renders in', async () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: DOCUMENT, useValue: documentOn('https://wuwaecho.com') }],
+    });
+    const { harness } = await mount();
+    const share: ShareGoal = harness.debugElement.query(By.directive(ShareGoal)).componentInstance;
+    expect(share.link()).toBe(`https://wuwaecho.com${GOAL}`);
   });
 
   /**

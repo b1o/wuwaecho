@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DOCUMENT,
   computed,
   effect,
   inject,
@@ -52,6 +53,7 @@ export class CalculatorPage {
   protected readonly goalStore = inject(GoalStore);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly doc = inject(DOCUMENT);
 
   protected readonly maxSubstats = MAX_SUBSTATS;
   protected readonly maxLocks = MAX_KEPT_STATS;
@@ -84,14 +86,16 @@ export class CalculatorPage {
 
   /**
    * Built from the goal, not read off the address bar: the URL write below is async, so
-   * the bar can lag. The worker serves {@link shareImage} to crawlers for this URL.
+   * the bar can lag. The origin comes from the document, so the server render builds the
+   * link too: `window` does not exist there, and the document's location is the request
+   * URL. The worker serves {@link shareImage} to crawlers for this URL.
    */
   protected readonly shareLink = computed(() => {
     const tree = this.router.createUrlTree([], {
       relativeTo: this.route,
       queryParams: this.shareParams(),
     });
-    return new URL(this.router.serializeUrl(tree), window.location.origin).href;
+    return new URL(this.router.serializeUrl(tree), this.doc.location.origin).href;
   });
   protected readonly shareImage = computed(() => cardImagePath(this.shareParams()));
   protected readonly shareAlt = computed(() => {
