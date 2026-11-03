@@ -1,8 +1,8 @@
 <div class="pane flex flex-col gap-3">
   <div class="pane-title">Strategy</div>
-  <ww-segmented [options]="presetOptions" [(value)]="preset" />
+  <ww-segmented [options]="choiceOptions" [(value)]="choice" />
 
-  @if (preset() !== 'custom') {
+  @if (choice() !== 'custom') {
     <p class="text-[13px] text-ink-dim">{{ presetDescription() }}</p>
   } @else {
     <p class="text-[13px] text-ink-dim">

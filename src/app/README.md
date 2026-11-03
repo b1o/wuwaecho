@@ -19,22 +19,22 @@ a spec, and a component only shows the result.
 
 ## Where each feature starts
 
-| On the page                                  | Start here                                       | Connects to                                          |
-| -------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------- |
-| Calculator, Fresh Echo                       | `features/calculator/calculator-page`            | `GoalStore`, `core/probability`, `core/routes`       |
-| Calculator, Data Modify: the two lists       | `features/calculator/modify-slots`               | `GoalStore`, `describeGoal` in `core/goal`           |
-| Calculator, Data Modify: the panel           | `features/calculator/modify-detail`              | `core/reroll-estimate`, `rerollHitDistribution`      |
-| Share link and share card                    | `features/calculator/calculator-link`            | `share-goal`, and `worker/` imports this file        |
-| Simulator, Manual: the echo and its slots    | `features/simulator/echo-card`                   | `EchoStore`, `substat-slot`                          |
-| Simulator, Manual: tune, max out, undo       | `features/simulator/tune-controls`               | `EchoStore`, `core/echo-engine`                      |
-| Simulator, Manual: Data Modify               | `features/simulator/reroll-panel`                | `EchoStore`; the locks are on `echo-card`            |
-| Simulator, Manual: "Goal missed" and similar | `features/simulator/simulator-page/echo-verdict` | `goalProgress` in `core/probability`                 |
-| Simulator, Automation                        | `features/simulator/run-console`                 | `SimRunner`, `core/strategy-estimate`                |
-| The tune & scrap rule editor                 | `features/simulator/strategy-builder`            | `core/strategy`                                      |
-| The goal rows, on every page                 | `shared/goal-slots`                              | `GoalStore`, `goal-stat-row`, `stat-list`            |
-| The big odds                                 | `shared/probability-readout`                     | Each page gives it a result; `odds-panel` sits on it |
-| The page layout                              | `ui/stage`                                       | Every tool page                                      |
-| The menu and top bar                         | `app.ts`, `app.html`                             | `ui/rail` for the moving marker                      |
+| On the page                                  | Start here                                       | Connects to                                     |
+| -------------------------------------------- | ------------------------------------------------ | ----------------------------------------------- |
+| Calculator, Fresh Echo                       | `features/calculator/calculator-page`            | `GoalStore`, `core/probability`, `core/routes`  |
+| Calculator, Data Modify: the two lists       | `features/calculator/modify-slots`               | `GoalStore`, `describeGoal` in `core/goal`      |
+| Calculator, Data Modify: the panel           | `features/calculator/modify-detail`              | `core/reroll-estimate`, `rerollHitDistribution` |
+| Share link and share card                    | `features/calculator/calculator-link`            | `share-goal`, and `worker/` imports this file   |
+| Simulator, Manual: the echo and its slots    | `features/simulator/echo-card`                   | `EchoStore`, `substat-slot`                     |
+| Simulator, Manual: tune, max out, undo       | `features/simulator/tune-controls`               | `EchoStore`, `core/echo-engine`                 |
+| Simulator, Manual: Data Modify               | `features/simulator/reroll-panel`                | `EchoStore`; the locks are on `echo-card`       |
+| Simulator, Manual: "Goal missed" and similar | `features/simulator/simulator-page/echo-verdict` | `goalProgress` in `core/probability`            |
+| Simulator, Automation                        | `features/simulator/run-console`                 | `SimRunner`, `core/strategy-estimate`           |
+| The tune & scrap rule editor                 | `features/simulator/strategy-builder`            | `core/strategy`                                 |
+| The goal rows, on every page                 | `shared/goal-slots`                              | `GoalStore`, `goal-stat-row`, `stat-list`       |
+| The big odds                                 | `shared/probability-readout`                     | Each page gives it a result                     |
+| The page layout                              | `ui/stage`                                       | Every tool page                                 |
+| The menu and top bar                         | `app.ts`, `app.html`                             | `ui/rail` for the moving marker                 |
 
 ## The state
 

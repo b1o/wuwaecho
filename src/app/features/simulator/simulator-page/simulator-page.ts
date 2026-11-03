@@ -17,7 +17,6 @@ import { SimConfig } from '../../../services/sim-config';
 import { CostLedgerComponent } from '../../../shared/cost-ledger/cost-ledger';
 import { EstimateReadout } from '../../../shared/estimate-readout/estimate-readout';
 import { GoalDialog } from '../../../shared/goal-dialog/goal-dialog';
-import { OddsPanel } from '../../../shared/odds-panel/odds-panel';
 import { ProbabilityReadout } from '../../../shared/probability-readout/probability-readout';
 import { WwButton, WwCollapsible, WwSegmented, WwSegOption, WwStage } from '../../../ui';
 import { EchoCard } from '../echo-card/echo-card';
@@ -40,7 +39,6 @@ type SimMode = 'manual' | 'auto';
     EstimateReadout,
     ProbabilityReadout,
     GoalDialog,
-    OddsPanel,
     CostLedgerComponent,
     RunConsole,
     SimConfigPanel,

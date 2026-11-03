@@ -18,6 +18,18 @@ export interface ScrapRule {
 /** A full tune & scrap strategy. Empty array = max every echo (never discards). */
 export type Strategy = readonly ScrapRule[];
 
+export type PresetId = 'strict' | 'crit-hardcore' | 'lenient';
+/** A preset, or the player's own rules. */
+export type StrategyChoice = PresetId | 'custom';
+
+export const DEFAULT_CUSTOM_RULES: Strategy = [{ afterTune: 1, pool: 'goal', atLeast: 1 }];
+
+/** The strategy a choice stands for: a preset built for the goal, or the custom rules. */
+export function buildStrategy(choice: StrategyChoice, customRules: Strategy, goal: Goal): Strategy {
+  if (choice === 'custom') return customRules;
+  return STRATEGY_PRESETS.find((p) => p.id === choice)!.build(goal);
+}
+
 /**
  * Decide continue/discard after a tune, given every substat revealed so far.
  * Only the rule whose `afterTune` matches the current reveal count applies.
@@ -56,7 +68,7 @@ export function ruleProblem(rule: ScrapRule, goal: Goal): string {
 
 /** A named, self-describing strategy the UI offers as a starting point. */
 export interface StrategyPreset {
-  readonly id: 'strict' | 'crit-hardcore' | 'lenient';
+  readonly id: PresetId;
   readonly label: string;
   readonly description: string;
   build(goal: Goal): Strategy;

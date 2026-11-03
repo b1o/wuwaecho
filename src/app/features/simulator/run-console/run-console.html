@@ -15,7 +15,11 @@
       </div>
 
       @if (method() === 'scrap') {
-        <app-strategy-builder [goal]="goalStore.goal()" />
+        <app-strategy-builder
+          [goal]="goalStore.goal()"
+          [(choice)]="choice"
+          [(rules)]="customRules"
+        />
       }
 
       @if (runner.running) {
@@ -37,33 +41,6 @@
           {{ runner.echoesUsed() | wwInt }} echoes · {{ runner.elapsedMs() | wwInt }} ms · seed
           <span class="text-ink-faint">{{ runner.seed() }}</span>
         </p>
-      }
-    }
-  </div>
-
-  <app-probability-readout
-    stageOdds
-    label="Chance rolling one echo from +0 to +25"
-    oneInUnit="echoes"
-    [result]="odds()"
-    [emptyHint]="hasGoal() ? null : 'Choose goal stats to run automation'"
-  />
-
-  @if (hasGoal()) {
-    <div stageDetail class="flex flex-col gap-4">
-      <app-method-comparison />
-
-      @if (estimate(); as est) {
-        <app-estimate-readout [estimate]="est" />
-        @if (est.expectedDiscards && est.pHit > 0) {
-          <p class="num text-center text-xs text-ink-dim">
-            ≈ <span class="font-bold text-gold">{{ est.expectedDiscards | wwInt }}</span> echoes
-            scrapped
-            @if (est.method === 'mc') {
-              <span class="text-ink-faint">· estimated</span>
-            }
-          </p>
-        }
       }
 
       @if (runner.status() === 'done') {
@@ -111,6 +88,29 @@
           <app-stat-frequency [counts]="runner.statCounts()" />
         </div>
       }
-    </div>
-  }
+
+      @if (estimate(); as est) {
+        <app-estimate-readout [estimate]="est" />
+        @if (est.expectedDiscards && est.pHit > 0) {
+          <p class="num text-center text-xs text-ink-dim">
+            ≈ <span class="font-bold text-gold">{{ est.expectedDiscards | wwInt }}</span> echoes
+            scrapped
+            @if (est.method === 'mc') {
+              <span class="text-ink-faint">· estimated</span>
+            }
+          </p>
+        }
+      }
+
+      <app-method-comparison />
+    }
+  </div>
+
+  <app-probability-readout
+    stageOdds
+    label="Chance rolling one echo from +0 to +25"
+    oneInUnit="echoes"
+    [result]="odds()"
+    [emptyHint]="hasGoal() ? null : 'Choose goal stats to run automation'"
+  />
 </ww-stage>

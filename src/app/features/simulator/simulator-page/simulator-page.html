@@ -53,6 +53,11 @@
           <app-xp-feeder />
         </ww-collapsible>
       }
+
+      @if (estimate(); as est) {
+        <div class="sec-center">Crafting a new echo</div>
+        <app-estimate-readout [estimate]="est" />
+      }
     </div>
 
     <app-probability-readout
@@ -63,11 +68,6 @@
       [emptyHint]="goalStore.size() ? null : 'Set a goal to see the odds'"
     >
       <app-goal-dialog />
-      @if (estimate(); as est) {
-        <app-odds-panel label="Costs" title="Crafting a new echo">
-          <app-estimate-readout [estimate]="est" />
-        </app-odds-panel>
-      }
     </app-probability-readout>
   </ww-stage>
 } @else {

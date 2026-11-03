@@ -92,20 +92,17 @@ describe('SimulatorPage finished echo', () => {
     const { root } = await finished();
     expect(root.querySelector('.banner-success')).toBeNull();
     expect(root.querySelector('app-echo-card')!.textContent).not.toContain('Max level reached');
-    expect(root.querySelector('.odds-panel-open')).toBeNull();
+    expect(root.querySelector('app-estimate-readout')).toBeNull();
     expect(root.querySelector('ww-collapsible')).toBeNull();
   });
 
-  it('an unfinished echo has no locks, and keeps its forecast and XP feeder', async () => {
-    const { root, settle } = await render(CRIT_GOAL, [roll('crit_rate')], 4_400);
+  it('an unfinished echo has no locks, and keeps its forecast and XP feeder in the column', async () => {
+    const { root } = await render(CRIT_GOAL, [roll('crit_rate')], 4_400);
     expect(root.querySelector('app-echo-card .slot-keep')).toBeNull();
     expect(root.querySelector('app-reroll-panel')).toBeNull();
     expect(root.querySelector('ww-collapsible')).not.toBeNull();
-
-    expect(root.querySelector('app-estimate-readout')).toBeNull();
-    root.querySelector<HTMLButtonElement>('.odds .odds-panel-open')!.click();
-    await settle();
-    expect(root.querySelector('.odds .odds-panel app-estimate-readout')).not.toBeNull();
+    expect(root.querySelector('[stageMain] app-estimate-readout')).not.toBeNull();
+    expect(root.querySelector('.odds app-estimate-readout')).toBeNull();
   });
 });
 

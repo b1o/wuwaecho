@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { GoalStore } from '../../../services/goal-store';
 import { SimRunner } from '../../../services/sim-runner';
 import { SimConfig } from '../../../services/sim-config';
@@ -13,7 +6,13 @@ import { ROUTE_LABELS } from '../../../core/routes';
 import { estimateStrategy } from '../../../core/strategy-estimate';
 import { goalProbability } from '../../../core/probability';
 import { splitRecycledTubes } from '../../../core/cost';
-import { ruleProblem, Strategy } from '../../../core/strategy';
+import {
+  DEFAULT_CUSTOM_RULES,
+  Strategy,
+  StrategyChoice,
+  buildStrategy,
+  ruleProblem,
+} from '../../../core/strategy';
 import { EstimateReadout } from '../../../shared/estimate-readout/estimate-readout';
 import { CostLedgerComponent } from '../../../shared/cost-ledger/cost-ledger';
 import { StatFrequency } from '../../../shared/stat-frequency/stat-frequency';
@@ -58,14 +57,17 @@ export class RunConsole {
     { label: ROUTE_LABELS.scrap, value: 'scrap' },
   ];
 
-  /** The builder is on the page only for tune & scrap. */
-  private readonly builder = viewChild(StrategyBuilder);
+  /** The builder edits these; they outlive it, so a method switch keeps the rules. */
+  protected readonly choice = signal<StrategyChoice>('strict');
+  protected readonly customRules = signal<Strategy>(DEFAULT_CUSTOM_RULES);
 
   protected readonly hasGoal = computed(() => this.goalStore.size() > 0);
 
   /** Effective strategy for the active method: max every echo is the empty strategy. */
   protected readonly activeStrategy = computed<Strategy>(() =>
-    this.method() === 'scrap' ? (this.builder()?.strategy() ?? []) : [],
+    this.method() === 'scrap'
+      ? buildStrategy(this.choice(), this.customRules(), this.goalStore.goal())
+      : [],
   );
 
   /** A rule that can never pass scraps every echo, so the run would never end. */
