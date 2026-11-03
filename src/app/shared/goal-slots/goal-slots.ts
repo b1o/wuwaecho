@@ -13,7 +13,7 @@ import { GoalStore } from '../../services/goal-store';
 import { GoalStatRow } from '../goal-stat-row/goal-stat-row';
 import { ListOpener } from '../stat-list/list-opener';
 import { StatList } from '../stat-list/stat-list';
-import { WwSlotRow, WwWheelSelect } from '../../ui';
+import { WwSlotRow } from '../../ui';
 
 /** Which part of the goal the stat list adds to. */
 type ListTarget = 'required' | 'set';
@@ -27,7 +27,7 @@ type ListTarget = 'required' | 'set';
 @Component({
   selector: 'app-goal-slots',
   hostDirectives: [ListOpener],
-  imports: [GoalStatRow, StatList, WwSlotRow, WwWheelSelect],
+  imports: [GoalStatRow, StatList, WwSlotRow],
   templateUrl: './goal-slots.html',
   styleUrl: './goal-slots.css',
   host: { '[class.list-inline]': 'inlineList()' },

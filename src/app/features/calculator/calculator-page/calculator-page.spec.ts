@@ -229,22 +229,6 @@ describe('CalculatorPage slots', () => {
     expect(root.querySelector('.odds-panel-open')).toBeNull();
   });
 
-  it('the mouse wheel over a roll changes the minimum and the odds', async () => {
-    const { root, settle } = await mount('/calculator?want=crit_rate');
-    const select = root.querySelector<HTMLSelectElement>('app-roll-threshold-select select')!;
-    const spin = () =>
-      select.dispatchEvent(
-        new WheelEvent('wheel', { deltaY: 100, cancelable: true, bubbles: true }),
-      );
-    expect(text(root.querySelector('.odds-big'))).toBe('38.46%');
-
-    spin(); // the lowest roll: every roll meets it, so the odds hold
-    spin();
-    await settle();
-    expect(select.selectedIndex).toBe(2);
-    expect(text(root.querySelector('.odds-big'))).not.toBe('38.46%');
-  });
-
   it('prices the three routes for the goal', async () => {
     const { root, settle } = await mount('/calculator?want=crit_rate,crit_dmg,atk_pct');
     root.querySelector<HTMLButtonElement>('.odds-panel-open')!.click();

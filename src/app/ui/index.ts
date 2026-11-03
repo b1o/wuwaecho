@@ -13,4 +13,3 @@ export { WwCollapsible } from './collapsible';
 export { WwSlotRow } from './slot-row';
 export { WwKeepButton } from './keep-button';
 export { WwRail, type RailEdge, type RailOrientation } from './rail';
-export { WwWheelSelect } from './wheel-select';
