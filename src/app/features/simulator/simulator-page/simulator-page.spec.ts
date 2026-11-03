@@ -293,6 +293,15 @@ describe('SimulatorPage verdict', () => {
     expect(state.detail).toBe('3 goal stats missing, but only 2 slots left');
   });
 
+  it('offers no chance to hit a target once the goal is out of reach', async () => {
+    const state = await render(
+      [...CRIT_GOAL, { typeId: 'atk_pct' }],
+      ['hp', 'atk', 'def'].map((id) => roll(id)),
+      39_600,
+    );
+    expect(state.root.querySelector('[stageMain]')!.textContent).not.toContain('to hit a target');
+  });
+
   it('says when a low roll put the goal out of reach', async () => {
     const state = await render(
       [{ typeId: 'crit_rate', min: 8.1 }],

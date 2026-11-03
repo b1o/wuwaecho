@@ -6,6 +6,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   signal,
 } from '@angular/core';
 import { WwButton } from '../../../ui';
@@ -115,9 +116,16 @@ export class ShareGoal {
   readonly alt = input.required<string>();
 
   protected readonly open = signal(false);
-  protected readonly copyState = signal<CopyState>('none');
-  /** The brief "Copied ✓" on the button. */
-  protected readonly flash = signal(false);
+  /** What the clipboard held belonged to the old link, so a new link starts over. */
+  protected readonly copyState = linkedSignal<string, CopyState>({
+    source: this.link,
+    computation: () => 'none',
+  });
+  /** The brief "Copied ✓" on the button, for the link that was copied. */
+  protected readonly flash = linkedSignal<string, boolean>({
+    source: this.link,
+    computation: () => false,
+  });
 
   /** The image the section asks for: {@link image}, once the goal has stopped changing. */
   protected readonly shownImage = signal('');
@@ -132,14 +140,6 @@ export class ShareGoal {
   private flashTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
-    // What the clipboard held belonged to the old link.
-    effect(() => {
-      this.link();
-      clearTimeout(this.flashTimer);
-      this.flash.set(false);
-      this.copyState.set('none');
-    });
-
     effect((onCleanup) => {
       if (!this.open()) return;
       const image = this.image();

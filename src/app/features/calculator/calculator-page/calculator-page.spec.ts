@@ -229,6 +229,13 @@ describe('CalculatorPage slots', () => {
     expect(root.querySelector('.odds-panel-open')).toBeNull();
   });
 
+  it('keeps the goal in the URL in Data Modify', async () => {
+    const { root, settle } = await mount('/calculator?want=crit_rate,crit_dmg');
+    mode(root, 'Data Modify');
+    await settle();
+    expect(TestBed.inject(Router).url).toBe('/calculator?want=crit_rate,crit_dmg');
+  });
+
   it('prices the three routes for the goal', async () => {
     const { root, settle } = await mount('/calculator?want=crit_rate,crit_dmg,atk_pct');
     root.querySelector<HTMLButtonElement>('.odds-panel-open')!.click();

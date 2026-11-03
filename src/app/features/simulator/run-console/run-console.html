@@ -16,7 +16,7 @@
       </div>
 
       @if (method() === 'scrap') {
-        <app-strategy-builder [goal]="goalStore.goal()" (strategyChange)="strategy.set($event)" />
+        <app-strategy-builder [goal]="goalStore.goal()" />
       }
 
       @if (runner.running) {

@@ -23,6 +23,14 @@ describe('SimRunner', () => {
     expect(await pending).toBe('stopped');
   });
 
+  it('ignores a second start while a run is in flight', async () => {
+    const first = runner.start(FIVE_STAT, [], { chunk: 1, seed: 2 });
+    expect(await runner.start(TWO_STAT, [], { seed: 5 })).toBe('running');
+    runner.stop();
+    expect(await first).toBe('stopped');
+    expect(runner.seed()).toBe(2);
+  });
+
   it('finds a winner for an easy goal', async () => {
     const status = await runner.start(TWO_STAT, [], { seed: 5, chunk: 500 });
     expect(status).toBe('done');

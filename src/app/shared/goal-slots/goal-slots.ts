@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { StatType } from '../../core/models';
 import { maxAtLeast } from '../../core/goal';
-import { MAX_SUBSTATS, statById } from '../../data/substats.data';
+import { MAX_SUBSTATS, statLabel } from '../../data/substats.data';
 import { GoalStore } from '../../services/goal-store';
 import { GoalStatRow } from '../goal-stat-row/goal-stat-row';
 import { ListOpener } from '../stat-list/list-opener';
@@ -42,7 +42,7 @@ export class GoalSlots {
   /** Keep the stat list open beside the slots (a popup's whole job). */
   readonly inlineList = input(false, { transform: booleanAttribute });
 
-  protected readonly label = (id: string) => statById(id).label;
+  protected readonly label = statLabel;
   /** With no choice made yet, the list adds to the required stats. */
   protected readonly addsToSet = computed(() => this.list.target() === 'set');
 

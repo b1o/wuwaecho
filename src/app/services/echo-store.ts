@@ -137,8 +137,12 @@ export class EchoStore {
     const start = this.state();
     let cur = start;
     while (levelOf(cur.echo) < target) {
-      cur = this.withTubes(cur, tubeCounts(xpToNextLevel(cur.echo), this.config.tubePolicy()));
-      if (canTune(cur.echo)) cur = this.tuned(cur);
+      const fed = this.withTubes(
+        cur,
+        tubeCounts(xpToNextLevel(cur.echo), this.config.tubePolicy()),
+      );
+      if (fed === cur) break; // the echo takes no more XP: never spin
+      cur = canTune(fed.echo) ? this.tuned(fed) : fed;
     }
     if (cur === start) return; // nothing happened
     this.push(cur);

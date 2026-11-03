@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { GoalStore } from '../../../services/goal-store';
 import { SimRunner } from '../../../services/sim-runner';
 import { SimConfig } from '../../../services/sim-config';
@@ -55,14 +62,14 @@ export class RunConsole {
     { label: ROUTE_LABELS.scrap, value: 'scrap' },
   ];
 
-  /** Strategy emitted by the builder (used only when method = scrap). */
-  protected readonly strategy = signal<Strategy>([]);
+  /** The builder is on the page only for tune & scrap. */
+  private readonly builder = viewChild(StrategyBuilder);
 
   protected readonly hasGoal = computed(() => this.goalStore.size() > 0);
 
   /** Effective strategy for the active method: max every echo is the empty strategy. */
   protected readonly activeStrategy = computed<Strategy>(() =>
-    this.method() === 'scrap' ? this.strategy() : [],
+    this.method() === 'scrap' ? (this.builder()?.strategy() ?? []) : [],
   );
 
   /** A rule that can never pass scraps every echo, so the run would never end. */
@@ -86,7 +93,7 @@ export class RunConsole {
   );
 
   protected start(): void {
-    if (!this.hasGoal() || this.endless() || this.runner.running) return;
+    if (!this.hasGoal() || this.endless()) return;
     void this.runner.start(this.goalStore.goal(), this.activeStrategy(), {
       chunk: this.config.chunkSize(),
       policy: this.config.tubePolicy(),

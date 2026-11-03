@@ -1,4 +1,5 @@
 import {
+  describeConstraint,
   describeGoal,
   goalIds,
   goalSlots,
@@ -20,6 +21,12 @@ describe('goal helpers', () => {
   it('counts the slots a set needs, not the stats it offers', () => {
     expect(goalSlots(goal)).toBe(3);
     expect(goalIds(goal).size).toBe(4);
+  });
+
+  it('describes a stat with its minimum', () => {
+    expect(describeConstraint({ typeId: 'crit_rate' })).toBe('Crit. Rate');
+    expect(describeConstraint({ typeId: 'crit_rate', min: 8.1 })).toBe('Crit. Rate ≥ 8.1%');
+    expect(describeConstraint({ typeId: 'atk', min: 40 })).toBe('ATK ≥ 40');
   });
 
   it('describes a goal in words', () => {

@@ -1,5 +1,5 @@
 import { Goal, StatSet, SubstatRoll, ValueConstraint } from './models';
-import { MAX_SUBSTATS, statById } from '../data/substats.data';
+import { MAX_SUBSTATS, formatStatValue, statById } from '../data/substats.data';
 
 /** The most stats one "at least N of" set can offer. Keeps the exact math cheap. */
 export const MAX_SET_STATS = 6;
@@ -70,6 +70,12 @@ export function meetsMin(roll: SubstatRoll, min: number | undefined): boolean {
 export function hasLanded(c: ValueConstraint, rolls: readonly SubstatRoll[]): boolean {
   const roll = rolls.find((r) => r.typeId === c.typeId);
   return !!roll && meetsMin(roll, c.min);
+}
+
+/** The stat with its minimum, when it has one: "Crit. Rate ≥ 8.1%". */
+export function describeConstraint(c: ValueConstraint): string {
+  const stat = statById(c.typeId);
+  return c.min === undefined ? stat.label : `${stat.label} ≥ ${formatStatValue(stat, c.min)}`;
 }
 
 /** "A", "A and B", or "A, B, and C". */

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { StatType } from '../../../core/models';
-import { describeGoal, goalStats, remainingGoal } from '../../../core/goal';
-import { formatStatValue, statById } from '../../../data/substats.data';
+import { describeConstraint, describeGoal, goalStats, remainingGoal } from '../../../core/goal';
+import { statLabel } from '../../../data/substats.data';
 import { statIconSrc } from '../../../data/stat-icons';
 import { GoalStore } from '../../../services/goal-store';
 import { GoalStatRow } from '../../../shared/goal-stat-row/goal-stat-row';
@@ -90,7 +90,7 @@ export class ModifySlots {
   readonly keepToggled = output<string>();
 
   protected readonly icon = statIconSrc;
-  protected readonly label = (id: string) => statById(id).label;
+  protected readonly label = statLabel;
   protected readonly addsToKept = computed(() => this.list.target() !== 'want');
 
   protected readonly keptList = computed(() => [...this.kept()]);
@@ -105,11 +105,7 @@ export class ModifySlots {
     if (!goalStats(goal).length) return 'Add what you want, to see the odds.';
     const left = remainingGoal(goal, this.kept());
     if (!goalStats(left).length) return 'What your echo keeps already finishes your goal.';
-    const text = describeGoal(left, (c) => {
-      const stat = statById(c.typeId);
-      return c.min !== undefined ? `${stat.label} ≥ ${formatStatValue(stat, c.min)}` : stat.label;
-    });
-    return `One Modify finishes your goal if it lands ${text}.`;
+    return `One Modify finishes your goal if it lands ${describeGoal(left, describeConstraint)}.`;
   });
 
   /** A kept stat past the set's N takes a slot from the stats the goal still needs. */

@@ -11,7 +11,7 @@ import { EchoStore } from '../../../services/echo-store';
 import { GoalStore } from '../../../services/goal-store';
 import { LEVELS_PER_SUBSTAT } from '../../../data/economy.config';
 import { SubstatRoll } from '../../../core/models';
-import { MAX_SUBSTATS, statById } from '../../../data/substats.data';
+import { MAX_SUBSTATS, statLabel } from '../../../data/substats.data';
 import { SubstatSlot, SlotStatus } from '../substat-slot/substat-slot';
 import { WwIntPipe, WwKeepButton, WwMeter } from '../../../ui';
 
@@ -45,9 +45,7 @@ export class EchoCard {
   readonly canKeepMore = input(true);
   readonly keepToggled = output<string>();
 
-  protected label(id: string): string {
-    return statById(id).label;
-  }
+  protected readonly label = statLabel;
 
   protected readonly slots = computed<SlotView[]>(() => {
     const substats = this.store.echo().substats;

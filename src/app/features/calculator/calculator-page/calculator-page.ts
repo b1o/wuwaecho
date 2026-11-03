@@ -79,13 +79,10 @@ export class CalculatorPage {
   protected readonly locked = signal<ReadonlySet<string>>(new Set());
 
   /**
-   * The share query for the current selection — the single source of truth for
-   * both the address bar and {@link shareLink}. Data-Modify state stays out of
-   * it: links describe a crafting goal, not an echo in progress.
+   * The share query for the goal: the address bar and {@link shareLink} both carry it.
+   * The kept stats of Data Modify stay out: links describe a crafting goal, not an echo.
    */
-  private readonly shareParams = computed<Params>(() =>
-    this.mode() === 'fresh' ? encodeCalcLink(this.goalStore.goal()) : {},
-  );
+  private readonly shareParams = computed<Params>(() => encodeCalcLink(this.goalStore.goal()));
 
   /**
    * The link to share. It is built from the selection rather than read off the
@@ -112,11 +109,10 @@ export class CalculatorPage {
     const fromLink = decodeCalcLink(this.route.snapshot.queryParams);
     if (goalStats(fromLink).length) this.goalStore.set(fromLink);
 
-    // Mirror the fresh-mode selection into the URL so the address bar is
-    // always a share link. Reading urlParams() keeps that true when someone
-    // else rewrites the query: the navigation re-runs this and puts the goal
-    // back. Re-navigating to an identical URL is ignored by the router, so
-    // this settles rather than looping.
+    // Mirror the goal into the URL so the address bar is always a share link.
+    // Reading urlParams() keeps that true when someone else rewrites the query:
+    // the navigation re-runs this and puts the goal back. Re-navigating to an
+    // identical URL is ignored by the router, so this settles rather than looping.
     effect(() => {
       this.urlParams();
       void this.router.navigate([], {

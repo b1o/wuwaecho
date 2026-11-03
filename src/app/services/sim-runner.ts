@@ -45,9 +45,11 @@ export class SimRunner {
 
   /**
    * Start a fresh run. Resolves with the terminal status when the run ends
-   * (hit → 'done', {@link stop} → 'stopped').
+   * (hit → 'done', {@link stop} → 'stopped'). A start during a run is ignored
+   * and resolves at once with 'running'.
    */
   start(goal: Goal, strategy: Strategy, opts: RunOptions = {}): Promise<RunStatus> {
+    if (this.running) return Promise.resolve('running');
     const chunk = opts.chunk ?? 500;
     const seed = opts.seed ?? Date.now() >>> 0;
 

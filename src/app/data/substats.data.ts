@@ -156,6 +156,10 @@ export function statById(id: string): StatType {
   return s;
 }
 
+export function statLabel(id: string): string {
+  return statById(id).label;
+}
+
 /** Format a rolled value for display, e.g. 7.9 -> "7.9%", 40 -> "40". */
 export function formatStatValue(stat: StatType, value: number): string {
   return stat.percent ? `${value.toFixed(1)}%` : `${value}`;

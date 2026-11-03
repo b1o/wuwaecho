@@ -1,12 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  input,
-  output,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import {
   ruleProblem,
   rulePool,
@@ -34,7 +26,7 @@ interface RuleView {
 
 /**
  * Builds a tune & scrap {@link Strategy}: a preset, or a custom list of per-tune
- * rules. Emits the current strategy on every edit so the console can re-forecast.
+ * rules. The console reads {@link strategy} to forecast and run.
  */
 @Component({
   selector: 'app-strategy-builder',
@@ -45,7 +37,6 @@ interface RuleView {
 })
 export class StrategyBuilder {
   readonly goal = input.required<Goal>();
-  readonly strategyChange = output<Strategy>();
 
   protected readonly preset = signal<PresetId>('strict');
   protected readonly presetOptions: WwSegOption<PresetId>[] = [
@@ -63,7 +54,7 @@ export class StrategyBuilder {
   );
 
   /** The resolved strategy for the current mode. */
-  protected readonly strategy = computed<Strategy>(() => {
+  readonly strategy = computed<Strategy>(() => {
     if (this.preset() === 'custom') return this.customRules();
     return STRATEGY_PRESETS.find((p) => p.id === this.preset())!.build(this.goal());
   });
@@ -84,11 +75,6 @@ export class StrategyBuilder {
       };
     }),
   );
-
-  constructor() {
-    // Re-emit whenever the preset, custom rules, or goal changes.
-    effect(() => this.strategyChange.emit(this.strategy()));
-  }
 
   protected readonly tuneOptions = [1, 2, 3, 4];
 

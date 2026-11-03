@@ -5,9 +5,8 @@ import {
   encodeCalcLink,
 } from '../../src/app/features/calculator/calculator-link';
 import { goalProbability } from '../../src/app/core/probability';
-import { describeGoal, goalStats } from '../../src/app/core/goal';
+import { describeConstraint, describeGoal, goalStats } from '../../src/app/core/goal';
 import { formatOneIn, formatPercent } from '../../src/app/core/format';
-import { formatStatValue, statById } from '../../src/app/data/substats.data';
 import { buildCard, buildEmptyCard } from './card';
 import lato400 from '../assets/lato-400.ttf';
 import lato700 from '../assets/lato-700.ttf';
@@ -97,10 +96,7 @@ export default {
     // /calculator with stats: crawlers get OG tags, humans get the app.
     if (BOT_UA.test(request.headers.get('user-agent') ?? '') && hasGoal) {
       const result = goalProbability(goal);
-      const goalText = describeGoal(goal, (c) => {
-        const stat = statById(c.typeId);
-        return c.min !== undefined ? `${stat.label} ≥ ${formatStatValue(stat, c.min)}` : stat.label;
-      });
+      const goalText = describeGoal(goal, describeConstraint);
       const title = `${formatPercent(result.probability)} — 1 in ${formatOneIn(result.oneIn)} echoes`;
       const description = `Odds a WuWa echo rolled from +0 to +25 lands ${goalText}. Open to tweak the goal or price the grind.`;
       // og:url keeps the goal query so unfurl clicks land on it; the

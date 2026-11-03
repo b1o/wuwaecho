@@ -1,6 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { xpForLevel } from '../../../core/echo-engine';
-import { nextSubstatProbability, statsStillWanted } from '../../../core/probability';
+import {
+  goalReachProbability,
+  nextSubstatProbability,
+  statsStillWanted,
+} from '../../../core/probability';
 import { MAX_LEVEL, TUNE_TUNER_COST, tubesForXp } from '../../../data/economy.config';
 import { EchoStore } from '../../../services/echo-store';
 import { GoalStore } from '../../../services/goal-store';
@@ -38,10 +42,13 @@ export class TuneControls {
     return tubesForXp(xp, this.config.tubePolicy());
   });
 
-  /** Goal stats that could still help this echo. */
-  protected readonly targetsRemaining = computed(() =>
-    statsStillWanted(this.goalStore.goal(), this.store.echo().substats),
-  );
+  /** Goal stats that could still help this echo: none once the goal is out of reach. */
+  protected readonly targetsRemaining = computed(() => {
+    const goal = this.goalStore.goal();
+    const substats = this.store.echo().substats;
+    if (goalReachProbability(goal, substats).probability === 0) return [];
+    return statsStillWanted(goal, substats);
+  });
   /** Probability a specific not-yet-present type is the next reveal (1/(13-n)). */
   protected readonly perStatChance = computed(() =>
     nextSubstatProbability(this.store.echo().substats.length),
