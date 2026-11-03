@@ -57,7 +57,7 @@ describe('EchoStore', () => {
       expect(store.level()).toBe(5);
       expect(store.echo().substats).toHaveLength(1);
       expect(store.tunersSpent()).toBe(TUNE_TUNER_COST);
-      expect(store.lastReveal()).toBe(store.echo().substats[0]);
+      expect(store.revealed()).toEqual([store.echo().substats[0]]);
     });
 
     it('undoes the feed and the tune as one step', () => {
@@ -98,7 +98,20 @@ describe('EchoStore', () => {
     fed.upgradeAndTune();
     expect(fed.echo().substats).toHaveLength(1);
     expect(fed.shellSpent()).toBe(TUNE_SHELL_COST);
-    expect(fed.lastReveal()).not.toBeNull();
+    expect(fed.revealed()).toHaveLength(1);
+  });
+
+  it('reports what the last action revealed, so only those rows animate', () => {
+    store.levelAndTuneToMax();
+    expect(store.revealed()).toEqual(store.echo().substats);
+
+    const kept = store.echo().substats[0];
+    store.reroll(new Set([kept.typeId]));
+    expect(store.revealed()).toHaveLength(4);
+    expect(store.revealed()).not.toContain(kept);
+
+    store.undo();
+    expect(store.revealed()).toEqual([]);
   });
 
   it('tracks Premium Tuners per tune (and undo rolls them back)', () => {

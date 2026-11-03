@@ -10,7 +10,7 @@
   </header>
 
   <!-- side rail on desktop, bottom tab bar on phones -->
-  <nav class="shell-nav" aria-label="Main" wwRail railHorizontalEdge="start">
+  <nav class="shell-nav" aria-label="Main" wwRail [railActive]="activeIndex()">
     @for (tab of tabs; track tab.path) {
       <a
         [routerLink]="tab.path"

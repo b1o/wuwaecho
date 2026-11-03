@@ -33,4 +33,5 @@ export class App {
   protected readonly section = computed(
     () => this.tabs.find((t) => this.url().startsWith(t.path)) ?? this.tabs[0],
   );
+  protected readonly activeIndex = computed(() => this.tabs.indexOf(this.section()));
 }

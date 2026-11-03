@@ -21,7 +21,8 @@ interface SlotView {
   roll: SubstatRoll | null;
   unlockLevel: number;
   highlight: boolean;
-  justRevealed: boolean;
+  /** Position among the rolls the last action revealed, or -1 for a row that was there. */
+  revealOrder: number;
 }
 
 /** The echo panel: name, level + XP meter, and the substat slot list. Projects the page's tabs. */
@@ -49,7 +50,7 @@ export class EchoCard {
     const substats = this.store.echo().substats;
     const unlocked = this.store.unlockedSlots();
     const targets = this.goalStore.ids();
-    const last = this.store.lastReveal();
+    const revealed = this.store.revealed();
     return Array.from({ length: MAX_SUBSTATS }, (_, i): SlotView => {
       const roll = i < substats.length ? substats[i] : null;
       const status: SlotStatus = roll ? 'filled' : i < unlocked ? 'ready' : 'locked';
@@ -59,7 +60,7 @@ export class EchoCard {
         roll,
         unlockLevel: (i + 1) * LEVELS_PER_SUBSTAT,
         highlight: !!roll && targets.has(roll.typeId),
-        justRevealed: !!roll && !!last && roll === last,
+        revealOrder: roll ? revealed.indexOf(roll) : -1,
       };
     });
   });

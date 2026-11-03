@@ -42,8 +42,9 @@ export class EchoStore {
   private readonly state = signal<Snapshot>(this.load() ?? this.fresh());
   private readonly history = signal<Snapshot[]>([]);
 
-  /** Most recently revealed substat, for reveal animations. */
-  readonly lastReveal = signal<SubstatRoll | null>(null);
+  private readonly revealedRolls = signal<readonly SubstatRoll[]>([]);
+  /** The substats the last action added, so that only their rows animate in. */
+  readonly revealed = this.revealedRolls.asReadonly();
 
   readonly echo = computed(() => this.state().echo);
   readonly level = computed(() => levelOf(this.echo()));
@@ -70,7 +71,7 @@ export class EchoStore {
   reset(): void {
     this.state.set(this.fresh());
     this.history.set([]);
-    this.lastReveal.set(null);
+    this.revealedRolls.set([]);
     this.persist();
   }
 
@@ -89,7 +90,6 @@ export class EchoStore {
     const cur = this.state();
     if (!isFullyTuned(cur.echo) || lockedIds.size >= cur.echo.substats.length) return;
     const res = rerollEcho(cur.echo, lockedIds);
-    this.lastReveal.set(null); // several slots change at once — skip the single-reveal animation
     this.push({
       ...cur,
       echo: res.echo,
@@ -140,7 +140,7 @@ export class EchoStore {
     if (!hist.length) return;
     this.state.set(hist[hist.length - 1]);
     this.history.set(hist.slice(0, -1));
-    this.lastReveal.set(null);
+    this.revealedRolls.set([]);
     this.persist();
   }
 
@@ -172,7 +172,6 @@ export class EchoStore {
   /** `cur` with its next unlocked slot revealed. */
   private tuned(cur: Snapshot): Snapshot {
     const res = tuneNext(cur.echo);
-    this.lastReveal.set(res.revealed);
     return { ...cur, echo: res.echo, shellSpent: cur.shellSpent + res.shellSpent };
   }
 
@@ -181,6 +180,8 @@ export class EchoStore {
   }
 
   private push(next: Snapshot): void {
+    const before = this.state().echo.substats;
+    this.revealedRolls.set(next.echo.substats.filter((roll) => !before.includes(roll)));
     this.history.set([...this.history(), this.state()]);
     this.state.set(next);
     this.persist();
