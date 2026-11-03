@@ -5,7 +5,6 @@
       <span class="num text-[11px] text-ink-faint">what each plan costs on average</span>
     </div>
 
-    <!-- all three plans fit any column: in a narrow one, the rows show only their icons -->
     <div class="comp-wrap">
       <table class="comp w-full table-fixed">
         <colgroup>
@@ -17,8 +16,6 @@
             <td></td>
             @for (plan of v.plans; track plan.id) {
               <th scope="col">
-                <!-- badge sits above, and the cells align to the bottom, so every plan name
-                     lands on the same line even when a narrow column wraps a badge -->
                 <div
                   class="num min-h-3.5 text-[10px] leading-3.5 font-bold tracking-wide"
                   [class.text-gold]="!plan.premium"

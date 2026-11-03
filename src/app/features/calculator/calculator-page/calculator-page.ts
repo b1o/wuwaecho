@@ -85,11 +85,8 @@ export class CalculatorPage {
   private readonly shareParams = computed<Params>(() => encodeCalcLink(this.goalStore.goal()));
 
   /**
-   * The link to share. It is built from the selection rather than read off the
-   * address bar: the effect below writes the URL through an async navigation, so
-   * the bar can still be a step behind the picker. The Worker that hosts the site
-   * (worker/) serves per-goal preview cards to crawlers for this same URL, so
-   * pasting it into Twitter/Discord unfurls into {@link shareImage}.
+   * Built from the goal, not read off the address bar: the URL write below is async, so
+   * the bar can lag. The worker serves {@link shareImage} to crawlers for this URL.
    */
   protected readonly shareLink = computed(() => {
     const tree = this.router.createUrlTree([], {
@@ -168,7 +165,6 @@ export class CalculatorPage {
     void this.router.navigate(['/simulator'], { queryParams: mode === 'auto' ? { mode } : {} });
   }
 
-  /** The echo keeps this stat through the reroll, or no longer does. */
   protected toggleKept(id: string): void {
     this.locked.set(toggleKept(this.locked(), id, MAX_KEPT_STATS));
   }

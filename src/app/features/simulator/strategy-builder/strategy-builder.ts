@@ -44,9 +44,8 @@ export class StrategyBuilder {
     { label: 'Custom', value: 'custom' },
   ];
 
-  /** Rules for the custom editor; mutated only in Custom mode. */
   private readonly customRules = signal<ScrapRule[]>([{ afterTune: 1, pool: 'goal', atLeast: 1 }]);
-  /** Which rules currently have their custom-pool picker open (by index). */
+  /** The rules whose pool picker is open, by index. */
   protected readonly openPools = signal<ReadonlySet<number>>(new Set());
 
   protected readonly presetDescription = computed(

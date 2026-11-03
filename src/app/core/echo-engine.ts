@@ -14,12 +14,11 @@ import {
   tubesExp,
 } from '../data/economy.config';
 
-/** Create a fresh, level-0, un-tuned echo. */
 export function createEcho(): EchoState {
   return { xp: 0, substats: [] };
 }
 
-/** Current level implied by accumulated XP (highest level whose threshold is met). */
+/** The highest level whose XP threshold the echo meets. */
 export function levelOf(echo: EchoState): number {
   let level = 0;
   for (let l = 1; l < CUMULATIVE_EXP.length; l++) {
@@ -33,12 +32,10 @@ export function isMaxLevel(echo: EchoState): boolean {
   return levelOf(echo) >= MAX_LEVEL;
 }
 
-/** Cumulative XP needed to reach a given level. */
 export function xpForLevel(level: number): number {
   return CUMULATIVE_EXP[Math.max(0, Math.min(level, MAX_LEVEL))];
 }
 
-/** XP still required to reach the next level (0 if already maxed). */
 export function xpToNextLevel(echo: EchoState): number {
   const level = levelOf(echo);
   if (level >= MAX_LEVEL) return 0;
@@ -51,23 +48,20 @@ export function nextMilestoneLevel(echo: EchoState): number | null {
   return next <= MAX_LEVEL ? next : null;
 }
 
-/** How many substat slots are unlocked (level ÷ 5). */
 export function unlockedSlots(echo: EchoState): number {
   return Math.min(Math.floor(levelOf(echo) / LEVELS_PER_SUBSTAT), MAX_SUBSTATS);
 }
 
-/** True if there is an unlocked-but-unfilled substat slot ready to tune. */
 export function canTune(echo: EchoState): boolean {
   return echo.substats.length < unlockedSlots(echo);
 }
 
-/** Add Echo EXP (clamped to the max level). Returns a new state. */
+/** XP past the max level is lost. */
 export function feedXp(echo: EchoState, amount: number): EchoState {
   if (amount <= 0) return echo;
   return { ...echo, xp: Math.min(xpForLevel(MAX_LEVEL), echo.xp + amount) };
 }
 
-/** Shell Credit cost of feeding a given amount of Echo EXP. */
 export function feedShellCost(amount: number): number {
   return Math.round(amount * SHELL_PER_EXP);
 }
@@ -85,7 +79,6 @@ function rollNewSubstat(taken: ReadonlySet<string>, rng: Rng): SubstatRoll {
   return { typeId: type.id, value: rollValue(type.rolls, rng) };
 }
 
-/** Result of a single tune, exposing what was revealed and what it cost. */
 export interface TuneResult {
   echo: EchoState;
   revealed: SubstatRoll;
@@ -113,7 +106,6 @@ export function isFullyTuned(echo: EchoState): boolean {
   return isMaxLevel(echo) && echo.substats.length >= MAX_SUBSTATS;
 }
 
-/** Result of a Data-Modify ("Transducer") reroll. */
 export interface RerollResult {
   echo: EchoState;
   transducersSpent: number;
@@ -154,7 +146,6 @@ export function rerollEcho(
   return { echo: { ...echo, substats }, transducersSpent: transducerCost(lockedIds.size) };
 }
 
-/** Feed exactly enough XP to reach the next substat milestone (no-op if none). */
 export function feedToNextMilestone(echo: EchoState): EchoState {
   const milestone = nextMilestoneLevel(echo);
   if (milestone == null) return echo;
@@ -180,7 +171,7 @@ export function milestoneFeeds(policy: TubePolicy = 'smallest-exact'): Record<st
   return feeds;
 }
 
-/** Tube/XP plan for crafting one echo 0 → max with carryover (pure, no RNG). */
+/** The tubes and XP of one echo from 0 to max level. */
 export function fullCraftPlan(policy: TubePolicy = 'smallest-exact'): {
   tubes: Record<string, number>;
   xp: number;

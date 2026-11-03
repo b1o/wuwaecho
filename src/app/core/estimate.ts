@@ -12,10 +12,8 @@ import {
   tubesExp,
 } from '../data/economy.config';
 
-/** Default Monte-Carlo trials for mixed-pool strategy estimates. */
 export const DEFAULT_MC_TRIALS = 10_000;
 
-/** Tunable knobs for the estimates, defaulting to the shipped constants. */
 export interface EstimateOptions {
   policy?: TubePolicy;
   mcTrials?: number;
@@ -35,9 +33,9 @@ export function echoesQuantile(pHit: number, q: number): number {
 }
 
 export interface Estimate {
-  /** Probability a single finished echo satisfies the whole goal. */
+  /** Chance one finished echo meets the whole goal. */
   pHit: number;
-  /** Expected echoes crafted to the first hit (1 / pHit). */
+  /** To the first hit: 1 / pHit. */
   expectedEchoes: number;
   /** Cost of one echo — deterministic for max every echo, expected per attempt for a strategy. */
   perEcho: CostLedger;
@@ -51,7 +49,6 @@ export interface Estimate {
   expectedNet: CostLedger;
   /** Expected echoes scrapped mid-craft (tune & scrap only). */
   expectedDiscards?: number;
-  /** How the estimate was derived. */
   method?: 'analytic' | 'mc';
 }
 

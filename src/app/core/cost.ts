@@ -5,19 +5,15 @@ import { tubesExp } from '../data/economy.config';
  * Tracks everything a crafting run consumes; irrelevant fields stay zero.
  */
 export interface CostLedger {
-  /** Echoes crafted (whole, or fractional for an expected value). */
+  /** Whole, or fractional for an expected value. */
   readonly echoes: number;
-  /** Sealed tubes consumed, by tube id. */
+  /** By tube id. */
   readonly tubes: Readonly<Record<string, number>>;
-  /** Premium Tuners consumed. */
   readonly tuners: number;
-  /** Transducers consumed on Data-Modify rerolls. */
   readonly transducers: number;
-  /** Shell Credits spent. */
   readonly shell: number;
 }
 
-/** The zero ledger — additive identity. */
 export const EMPTY_LEDGER: CostLedger = {
   echoes: 0,
   tubes: {},
@@ -26,7 +22,6 @@ export const EMPTY_LEDGER: CostLedger = {
   shell: 0,
 };
 
-/** Merge two tube-count records (skips zero entries). */
 export function addTubes(
   a: Readonly<Record<string, number>>,
   b: Readonly<Record<string, number>>,
@@ -38,7 +33,6 @@ export function addTubes(
   return out;
 }
 
-/** Sum two ledgers field-by-field. */
 export function addLedgers(a: CostLedger, b: CostLedger): CostLedger {
   return {
     echoes: a.echoes + b.echoes,
@@ -49,7 +43,6 @@ export function addLedgers(a: CostLedger, b: CostLedger): CostLedger {
   };
 }
 
-/** Scale every quantity by a factor (e.g. per-echo cost × expected echoes). */
 export function scaleLedger(l: CostLedger, factor: number): CostLedger {
   const tubes: Record<string, number> = {};
   for (const [id, n] of Object.entries(l.tubes)) tubes[id] = n * factor;

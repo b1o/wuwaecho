@@ -26,11 +26,7 @@ import { WwButton, WwIntPipe, WwSegmented, WwSegOption, WwStage } from '../../..
 
 type Method = 'max' | 'scrap';
 
-/**
- * The automation page: set the goal, pick a method, forecast the cost, then run
- * until the goal is hit (or you stop it) — with a live cost ledger, stat-frequency
- * block, and the winning echo. Projects the page's tabs into its heading.
- */
+/** The automation page: goal, method, forecast, and the run with its live totals. */
 @Component({
   selector: 'app-run-console',
   host: { class: 'block' },

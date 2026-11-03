@@ -25,15 +25,12 @@ export class GoalStore {
   private readonly state = signal<Goal>(this.load());
 
   readonly goal = this.state.asReadonly();
-  /** Every goal stat id, for quick membership tests (highlighting, etc.). */
   readonly ids = computed(() => goalIds(this.state()));
   /** How many of an echo's slots the goal needs. */
   readonly size = computed(() => goalSlots(this.state()));
-  /** The goal already needs every slot, so a new required stat can't fit. */
   readonly isFull = computed(() => this.size() >= MAX_SUBSTATS);
   readonly setIsFull = computed(() => (this.state().set?.stats.length ?? 0) >= MAX_SET_STATS);
 
-  /** Replace the whole goal — e.g. arriving through a shared link. */
   set(goal: Goal): void {
     this.commit(goal);
   }
@@ -99,7 +96,6 @@ export class GoalStore {
     if (set) this.commit({ required, set: { ...set, atLeast } });
   }
 
-  /** Set (or clear, with null) the minimum roll for a goal stat, wherever it sits. */
   setMin(id: string, min: number | null): void {
     const apply = (list: readonly ValueConstraint[]) =>
       list.map((c) => (c.typeId === id ? { typeId: id, min: min ?? undefined } : c));

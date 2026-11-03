@@ -20,11 +20,9 @@ export type SlotStatus = 'locked' | 'ready' | 'filled';
 export class SubstatSlot {
   readonly status = input.required<SlotStatus>();
   readonly roll = input<SubstatRoll | null>(null);
-  /** Unlock level shown on locked slots (e.g. "+10"). */
   readonly unlockLevel = input<number>();
-  /** Highlight because it matches the desired target build. */
+  /** The stat is in the goal. */
   readonly highlight = input(false);
-  /** Play the reveal animation (just tuned). */
   readonly justRevealed = input(false);
 
   protected readonly stat = computed(() => {

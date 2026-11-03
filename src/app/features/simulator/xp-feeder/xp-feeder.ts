@@ -3,7 +3,6 @@ import { EchoStore } from '../../../services/echo-store';
 import { SEALED_TUBES } from '../../../data/economy.config';
 import { WwButton, WwCurrency, WwIntPipe, tubeCurrency } from '../../../ui';
 
-/** XP feeding console: pick tube quantities, see the staged EXP total, feed. */
 @Component({
   selector: 'app-xp-feeder',
   host: { class: 'block' },
@@ -17,7 +16,6 @@ export class XpFeeder {
   protected readonly tubes = SEALED_TUBES;
   protected readonly tubeCurrency = tubeCurrency;
 
-  /** Tube id → staged quantity. */
   private readonly counts = signal<Record<string, number>>({});
 
   protected readonly stagedExp = computed(() =>

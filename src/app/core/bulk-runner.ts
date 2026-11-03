@@ -14,22 +14,19 @@ import { statById } from '../data/substats.data';
 import { TUNE_SHELL_COST, TUNE_TUNER_COST, TubePolicy, tubesExp } from '../data/economy.config';
 import { Strategy, evaluateRules } from './strategy';
 
-/** True when the echo carries every required stat and enough of the set, each meeting its minimum. */
 export function matchesGoal(echo: EchoState, goal: Goal): boolean {
   const lands = (c: ValueConstraint) => hasLanded(c, echo.substats);
   if (!goal.required.every(lands)) return false;
   return !goal.set || goal.set.stats.filter(lands).length >= goal.set.atLeast;
 }
 
-/** Outcome of crafting one echo in a bulk run. */
 export interface CraftResult {
-  /** Final echo state — partial when discarded mid-craft (strategy scrap). */
+  /** Partial when a rule scrapped the echo mid-craft. */
   readonly echo: EchoState;
-  /** What THIS echo consumed (always 1 echo; partial tubes/tuners on a scrap). */
+  /** What this one echo consumed, up to the scrap. */
   readonly ledger: CostLedger;
-  /** The substats revealed, in tune order — for stat-frequency tracking. */
+  /** In tune order. */
   readonly reveals: readonly SubstatRoll[];
-  /** Whether the finished echo satisfies the goal. */
   readonly hit: boolean;
 }
 

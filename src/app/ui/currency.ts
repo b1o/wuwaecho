@@ -22,19 +22,12 @@ export function tubeCurrency(tubeId: string): CurrencyKind {
 }
 
 interface CurrencyMeta {
-  /** Full in-game name, surfaced as the hover title / alt text. */
   readonly label: string;
-  /** Icon path under public/. */
   readonly icon: string;
-  /** Recolour an icon borrowed from another tier (no dedicated art yet). */
+  /** The Medium tube has no art of its own: it borrows the Premium art, hue-shifted. */
   readonly tint?: 'medium';
 }
 
-/**
- * Icon + display name for every {@link CurrencyKind}.
- * No dedicated art yet: Medium tube (borrows Premium art, hue-shifted to the
- * in-game blue).
- */
 export const CURRENCY: Readonly<Record<CurrencyKind, CurrencyMeta>> = {
   tube: { label: 'Premium Sealed Tubes (equivalent)', icon: 'currencies/premium-sealed-tube.png' },
   'tube-basic': { label: 'Basic Sealed Tube', icon: 'currencies/basic-sealed-tube.png' },

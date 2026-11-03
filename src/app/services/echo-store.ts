@@ -25,9 +25,7 @@ import { LocalStorage } from './local-storage';
 interface Snapshot {
   echo: EchoState;
   shellSpent: number;
-  /** Sealed tubes consumed this session, by tube id. */
   tubes: Readonly<Record<string, number>>;
-  /** Transducers consumed on Data-Modify rerolls this session. */
   transducers: number;
 }
 
@@ -47,7 +45,6 @@ export class EchoStore {
   /** Most recently revealed substat, for reveal animations. */
   readonly lastReveal = signal<SubstatRoll | null>(null);
 
-  // ---- derived, read-only views ----
   readonly echo = computed(() => this.state().echo);
   readonly level = computed(() => levelOf(this.echo()));
   readonly isMaxLevel = computed(() => isMaxLevel(this.echo()));
@@ -56,16 +53,13 @@ export class EchoStore {
   readonly xpToNext = computed(() => xpToNextLevel(this.echo()));
   readonly nextMilestone = computed(() => nextMilestoneLevel(this.echo()));
   readonly shellSpent = computed(() => this.state().shellSpent);
-  /** Sealed tubes consumed this session, by tube id. */
   readonly tubesSpent = computed(() => this.state().tubes);
-  /** Premium Tuners consumed — derived: every revealed substat cost one tune. */
+  /** Every revealed substat cost one tune. */
   readonly tunersSpent = computed(() => this.echo().substats.length * TUNE_TUNER_COST);
-  /** Transducers consumed on Data-Modify rerolls this session. */
   readonly transducersSpent = computed(() => this.state().transducers);
   readonly canUndo = computed(() => this.history().length > 0);
-  /** True when fully leveled and every slot tuned — Data Modify becomes available. */
+  /** Data Modify becomes available. */
   readonly isComplete = computed(() => this.isMaxLevel() && !this.canTune());
-  /** XP progress toward the next level, 0..1 (1 when maxed). */
   readonly levelProgress = computed(() => {
     if (this.isMaxLevel()) return 1;
     const base = xpForLevel(this.level());
@@ -73,9 +67,6 @@ export class EchoStore {
     return (this.echo().xp - base) / (next - base);
   });
 
-  // ---- mutations ----
-
-  /** Start a fresh echo (clears history + spend). */
   reset(): void {
     this.state.set(this.fresh());
     this.history.set([]);
@@ -94,10 +85,6 @@ export class EchoStore {
     if (next !== cur) this.push(next);
   }
 
-  /**
-   * Data-Modify reroll: keep the locked substats, redraw the rest.
-   * No-op unless the echo is fully tuned.
-   */
   reroll(lockedIds: ReadonlySet<string>): void {
     const cur = this.state();
     if (!isFullyTuned(cur.echo) || lockedIds.size >= cur.echo.substats.length) return;
@@ -120,7 +107,7 @@ export class EchoStore {
     if (next !== cur) this.push(next);
   }
 
-  /** One-click: repeat {@link upgradeAndTune} until fully complete, undone as a single step. */
+  /** Repeats {@link upgradeAndTune} to the end, undone as a single step. */
   levelAndTuneToMax(): void {
     const start = this.state();
     let cur = start;
@@ -129,7 +116,7 @@ export class EchoStore {
       if (next === cur) break; // no step left: never spin on a malformed saved session
       cur = next;
     }
-    if (cur === start) return; // nothing happened
+    if (cur === start) return;
     this.push(cur);
   }
 
@@ -144,7 +131,7 @@ export class EchoStore {
       if (fed === cur) break; // the echo takes no more XP: never spin
       cur = canTune(fed.echo) ? this.tuned(fed) : fed;
     }
-    if (cur === start) return; // nothing happened
+    if (cur === start) return;
     this.push(cur);
   }
 
@@ -156,8 +143,6 @@ export class EchoStore {
     this.lastReveal.set(null);
     this.persist();
   }
-
-  // ---- internals ----
 
   /**
    * One step from where the echo is now: tune a slot that is already unlocked
@@ -195,7 +180,6 @@ export class EchoStore {
     return { echo: createEcho(), shellSpent: 0, tubes: {}, transducers: 0 };
   }
 
-  /** Commit a new snapshot, pushing the previous one onto the undo stack. */
   private push(next: Snapshot): void {
     this.history.set([...this.history(), this.state()]);
     this.state.set(next);

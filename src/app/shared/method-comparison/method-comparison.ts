@@ -32,9 +32,8 @@ function badgeFor(route: GoalRoute): string {
 interface PlanCol {
   id: RouteId;
   label: string;
-  /** Plain-language explanation, or why the plan can't run, shown when the name is hovered. */
+  /** What the plan does, or why it can't run. */
   info: string;
-  /** Spends Transducers: the hard-to-replace currency. */
   premium: boolean;
   badge: string;
 }
@@ -64,12 +63,7 @@ function tubeCell(route: GoalRoute): CompCell | null {
   return { text: '≈ ' + formatQty(tubes), title: formatIntTitle(tubes) };
 }
 
-/**
- * Side-by-side cost of the three ways to reach the current goal: max every echo,
- * tune & scrap, and craft-one-then-Data-Modify. It is a comparison table with
- * currencies as labeled rows and plans as equal-width columns, so figures align
- * and each icon is introduced by name. Reads the goal from {@link GoalStore}.
- */
+/** The three routes to the shared goal, as a table: currencies as rows, plans as columns. */
 @Component({
   selector: 'app-method-comparison',
   host: { class: 'block' },

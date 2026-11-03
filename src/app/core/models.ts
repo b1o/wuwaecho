@@ -26,7 +26,7 @@ export interface SubstatRoll {
   readonly value: number;
 }
 
-/** A per-stat constraint used by the calculator's "value threshold" mode. */
+/** A goal stat, with an optional minimum roll. */
 export interface ValueConstraint {
   readonly typeId: string;
   /** Minimum accepted roll value (inclusive). Undefined ⇒ any value. */

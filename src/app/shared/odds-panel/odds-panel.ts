@@ -57,9 +57,7 @@ export class OddsPanel {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 
-  /** The button text. */
   readonly label = input.required<string>();
-  /** The heading inside the panel. */
   readonly title = input.required<string>();
 
   protected readonly open = signal(false);

@@ -1,5 +1,4 @@
 <ww-stage>
-  <!-- the goal and how to chase it -->
   <div stageMain class="flex flex-col gap-4">
     <div>
       <div class="echo-name mb-3">
@@ -50,7 +49,6 @@
     [emptyHint]="hasGoal() ? null : 'Choose goal stats to run automation'"
   />
 
-  <!-- forecast, then what the run actually did -->
   @if (hasGoal()) {
     <div stageDetail class="flex flex-col gap-4">
       <app-method-comparison />
@@ -84,7 +82,6 @@
         </div>
       }
 
-      <!-- ledger + stat frequency (live) -->
       @if (runner.status() !== 'idle') {
         <div class="pane">
           <div class="sec mb-2.5"><h3 class="text-[15px]">Spent so far</h3></div>

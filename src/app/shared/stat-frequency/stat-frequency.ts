@@ -8,10 +8,7 @@ interface FreqRow {
   count: number;
 }
 
-/**
- * Reveal counts per substat type across a run, sorted most-frequent first, with
- * a thin {@link WwMeter} bar scaled to the busiest stat. The run's live "fluff".
- */
+/** Reveal counts per substat type across a run, most frequent first. */
 @Component({
   selector: 'app-stat-frequency',
   host: { class: 'block' },

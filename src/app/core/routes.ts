@@ -8,7 +8,6 @@ import { tubesExp } from '../data/economy.config';
 
 export type RouteId = 'max' | 'scrap' | 'modify';
 
-/** Display name of each route. */
 export const ROUTE_LABELS: Readonly<Record<RouteId, string>> = {
   max: 'Max every echo',
   scrap: 'Tune & scrap',
@@ -18,11 +17,8 @@ export const ROUTE_LABELS: Readonly<Record<RouteId, string>> = {
 /** One way to reach a goal, priced net of refunds. */
 export interface GoalRoute {
   id: RouteId;
-  /** Expected cost of the whole route. */
   ledger: CostLedger;
-  /** False when the goal can't be reached this way. */
   viable: boolean;
-  /** Expected echoes crafted. */
   expectedEchoes: number;
   /** Chance one attempt lands the goal; 0 for the Modify route, which has no repeat attempts. */
   pHit: number;

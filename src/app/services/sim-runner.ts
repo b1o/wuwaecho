@@ -13,7 +13,6 @@ export interface RunOptions {
   chunk?: number;
   /** Fixed seed for reproducibility; defaults to a time-based seed. */
   seed?: number;
-  /** How XP is converted to tubes for the cost ledger. */
   policy?: TubePolicy;
 }
 
@@ -38,7 +37,6 @@ export class SimRunner {
 
   private cancelled = false;
 
-  /** True while a run is in flight. */
   get running(): boolean {
     return this.status() === 'running';
   }

@@ -77,7 +77,6 @@ export class ProbabilityReadout {
   readonly emptyHint = input<string | null>(null);
   /** Shown instead of a figure once odds stop being the useful answer. */
   readonly verdict = input<OddsVerdict | null>(null);
-  /** Show the Types × Values breakdown row. */
   readonly showBreakdown = input(false);
 
   /** Rare odds print long figures, and the type scales down to keep them in the column. */

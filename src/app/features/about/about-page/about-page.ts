@@ -3,7 +3,6 @@ import { DatePipe } from '@angular/common';
 import { BUILD_INFO } from '../../../../build-info';
 import { RollTable } from '../roll-table/roll-table';
 
-/** Static explainer for the probability + cost math behind the tools. */
 @Component({
   selector: 'app-about-page',
   host: { class: 'block' },

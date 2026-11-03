@@ -39,9 +39,7 @@ export class EchoCard {
 
   /** Show a lock on each filled slot (a finished echo, ready for Data Modify). */
   readonly keepable = input(false, { transform: booleanAttribute });
-  /** The stats locked to keep; the page owns this choice. */
   readonly kept = input<ReadonlySet<string>>(new Set());
-  /** False at the lock limit, so stats not yet kept can't be. */
   readonly canKeepMore = input(true);
   readonly keepToggled = output<string>();
 

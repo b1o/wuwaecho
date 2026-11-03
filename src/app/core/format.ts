@@ -16,7 +16,6 @@ export function formatPercent(p: number): string {
   );
 }
 
-/** Format a "1 in N" odds value. */
 export function formatOneIn(n: number): string {
   if (!isFinite(n)) return '—';
   if (n < 10) return n.toFixed(2);

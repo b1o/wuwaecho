@@ -108,11 +108,9 @@ type CopyState = 'none' | 'copied' | 'blocked';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShareGoal {
-  /** The full URL to put on the clipboard. */
   readonly link = input.required<string>();
-  /** Where the card for this link lives. */
+  /** The card image for this link. */
   readonly image = input.required<string>();
-  /** What the card says, for readers who can't see it. */
   readonly alt = input.required<string>();
 
   protected readonly open = signal(false);

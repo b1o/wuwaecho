@@ -12,20 +12,15 @@ import { StatBadge } from '../stat-badge/stat-badge';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SubstatPicker {
-  /** Ids currently selected (drives the "on" highlight). */
   readonly selectedIds = input<ReadonlySet<string>>(new Set());
-  /** When true, unselected chips are disabled (selection is full). */
+  /** Stats not yet selected can't be added. */
   readonly locked = input(false);
 
   readonly pick = output<StatType>();
 
   protected readonly groups = STAT_GROUPS;
 
-  /**
-   * Categories expanded on mobile, where each group collapses to a header to
-   * keep the picker short. Desktop ignores this — the grid shows every group
-   * regardless (the collapse is a `max-lg:` concern in the template).
-   */
+  /** The groups unfolded on phones; desktop shows every group. */
   protected readonly openGroups = signal<ReadonlySet<StatCategory>>(new Set());
 
   protected isOpen(category: StatCategory): boolean {
@@ -38,7 +33,6 @@ export class SubstatPicker {
     this.openGroups.set(next);
   }
 
-  /** How many of a group's stats are currently picked — shown on the collapsed header. */
   protected countIn(group: StatGroup): number {
     const ids = this.selectedIds();
     return group.stats.reduce((n, s) => n + (ids.has(s.id) ? 1 : 0), 0);

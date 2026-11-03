@@ -36,7 +36,6 @@ export class StatBadge {
   /** Either pass a StatType directly or its id. */
   readonly stat = input<StatType>();
   readonly statId = input<string>();
-  /** Optional value to show alongside the label. */
   readonly value = input<number>();
   /** Prefix shown before the value, e.g. "≥". */
   readonly valuePrefix = input<string>('');

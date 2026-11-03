@@ -29,7 +29,6 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WwKeepButton {
-  /** The stat's name, for the accessible label. */
   readonly label = input.required<string>();
   readonly kept = input(false);
   readonly disabled = input(false);

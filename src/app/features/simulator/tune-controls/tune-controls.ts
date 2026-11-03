@@ -49,11 +49,9 @@ export class TuneControls {
     if (goalReachProbability(goal, substats).probability === 0) return [];
     return statsStillWanted(goal, substats);
   });
-  /** Probability a specific not-yet-present type is the next reveal (1/(13-n)). */
   protected readonly perStatChance = computed(() =>
     nextSubstatProbability(this.store.echo().substats.length),
   );
-  /** Chance the next tune reveals ANY still-wanted goal stat. */
   protected readonly chanceHitTarget = computed(
     () => this.targetsRemaining().length * this.perStatChance(),
   );

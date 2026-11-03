@@ -98,7 +98,6 @@ export class SimulatorPage {
       : null,
   );
 
-  /** Everything consumed this session, as a ledger for the icon strip. */
   protected readonly sessionCost = computed<CostLedger>(() => ({
     echoes: 0,
     tubes: this.store.tubesSpent(),
@@ -106,13 +105,11 @@ export class SimulatorPage {
     transducers: this.store.transducersSpent(),
     shell: this.store.shellSpent(),
   }));
-  /** Whether anything at all has been spent this session. */
   protected readonly hasSpent = computed(() => {
     const l = this.sessionCost();
     return !!(l.tuners || l.transducers || l.shell || Object.values(l.tubes).some(Boolean));
   });
 
-  /** Chance this echo still reaches the goal, given what it has revealed so far. */
   protected readonly reach = computed(() =>
     goalReachProbability(this.goalStore.goal(), this.store.echo().substats),
   );

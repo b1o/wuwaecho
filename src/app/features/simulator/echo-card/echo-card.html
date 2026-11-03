@@ -1,11 +1,9 @@
 <section>
-  <!-- head: the name, then whatever the page projects (the mode tabs), always on one row -->
   <div class="echo-name">
     <h2>Tacet Echo</h2>
     <ng-content />
   </div>
 
-  <!-- level + xp progress -->
   <div class="echo-level num">
     <span class="flex items-center gap-2.5">
       +{{ store.level() }}
@@ -22,7 +20,6 @@
   </div>
   <ww-meter class="mb-3" [value]="store.levelProgress()" />
 
-  <!-- substats -->
   <div class="flex flex-col gap-0.5">
     @for (slot of slots(); track slot.index) {
       <app-substat-slot
