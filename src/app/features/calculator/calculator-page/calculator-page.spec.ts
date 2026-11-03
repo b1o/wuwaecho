@@ -184,9 +184,36 @@ describe('CalculatorPage slots', () => {
 
   it('stops adding at five stats', async () => {
     const { root } = await mount('/calculator?want=crit_rate,crit_dmg,atk_pct,hp_pct,def_pct');
-    expect(root.querySelector('.slot-next')).toBeNull();
     expect(option(root, 'Energy Regen').disabled).toBe(true);
     expect(option(root, 'Crit. Rate').disabled).toBe(false);
+  });
+
+  it('a full goal keeps its row, so the same list can swap a stat', async () => {
+    const { root, settle } = await mount('/calculator?want=crit_rate,crit_dmg,atk_pct,hp_pct,def_pct');
+    const row = root.querySelector<HTMLButtonElement>('.slot-next')!;
+    expect(text(row)).toBe('Change stats'); // no plus: a full goal adds nothing
+
+    row.click();
+    await settle();
+    expect(root.querySelector('.stat-sheet')!.classList.contains('is-open')).toBe(true);
+    option(root, 'ATK%').click();
+    await settle();
+    option(root, 'Energy Regen').click();
+    await settle();
+    expect(filledLabels(root)).toEqual(['Crit. Rate', 'Crit. DMG', 'HP%', 'DEF%', 'Energy Regen']);
+  });
+
+  it('keeps the list open when a press takes a spare set stat off a full goal', async () => {
+    // the set asks for 1 of 2, so the goal stays full without Energy Regen
+    const { root, settle } = await mount(
+      '/calculator?want=crit_rate,crit_dmg,hp_pct,def_pct&any=1~atk_pct,energy',
+    );
+    root.querySelector<HTMLButtonElement>('.slot-next')!.click();
+    await settle();
+    option(root, 'Energy Regen').click();
+    await settle();
+    expect(filledLabels(root)).not.toContain('Energy Regen');
+    expect(root.querySelector('.stat-sheet')!.classList.contains('is-open')).toBe(true);
   });
 
   it('offers sharing only for a fresh goal with stats', async () => {

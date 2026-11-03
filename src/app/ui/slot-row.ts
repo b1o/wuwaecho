@@ -17,7 +17,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     @if (icon(); as src) {
       <img class="slot-ic" [src]="src" alt="" width="24" height="24" />
     } @else {
-      <span class="slot-plus" aria-hidden="true">+</span>
+      <span class="slot-plus" aria-hidden="true">{{ mark() }}</span>
     }
     <span class="slot-label">{{ label() }}</span>
     <ng-content />
@@ -29,6 +29,8 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 export class WwSlotRow {
   readonly variant = input.required<'filled' | 'next' | 'empty'>();
   readonly label = input.required<string>();
-  /** Stat icon path; rows without one show the game's plus. */
+  /** Stat icon path; rows without one show `mark`. */
   readonly icon = input<string>();
+  /** What a row with no icon shows in the icon's place: the game's plus, or '' for a blank. */
+  readonly mark = input('+');
 }

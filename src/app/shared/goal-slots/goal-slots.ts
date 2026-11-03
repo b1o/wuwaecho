@@ -54,9 +54,17 @@ export class GoalSlots {
     () => new Set(this.goal().set?.stats.map((c) => c.typeId) ?? []),
   );
 
+  /**
+   * The row that opens the list for the required stats. A full goal keeps it: in the list,
+   * a press on a chosen stat frees its slot, and the next press fills it.
+   */
+  protected readonly requiredLabel = computed(() =>
+    this.store.isFull() ? 'Change stats' : 'Choose a stat',
+  );
+
   /** Says what a press in the list will do. */
   protected readonly listTitle = computed(() => {
-    if (!this.addsToSet()) return 'Choose a stat';
+    if (!this.addsToSet()) return this.requiredLabel();
     const set = this.goal().set;
     return set ? `Add to "at least ${set.atLeast} of"` : 'Start an "at least 1 of" set';
   });
@@ -67,7 +75,7 @@ export class GoalSlots {
     return Array.from({ length: most }, (_, i) => i + 1);
   });
 
-  /** Slots left after the goal and the "Choose a stat" row, so the rows read as a whole echo. */
+  /** Slots left after the goal and the list's row, so the rows read as a whole echo. */
   protected readonly emptySlots = computed(() =>
     Array.from({ length: Math.max(0, MAX_SUBSTATS - this.store.size() - 1) }),
   );
@@ -80,15 +88,18 @@ export class GoalSlots {
     }
   }
 
-  /** The list stays open for picking several stats, and closes on the last free slot. */
+  /**
+   * The list stays open for picking several stats, and closes when a press fills the
+   * last free slot. A press that takes a stat off never closes it, even when the goal
+   * stays full: a set can offer more stats than it asks for.
+   */
   protected choose(stat: StatType): void {
     if (this.addsToSet()) {
       this.store.toggleInSet(stat.id);
       return;
     }
+    const wasFull = this.store.isFull();
     this.store.toggle(stat.id);
-    if (this.store.isFull() && !this.inlineList()) {
-      this.list.closeWithoutFocus(); // the "Choose a stat" row goes away with the last slot
-    }
+    if (!wasFull && this.store.isFull() && !this.inlineList()) this.list.close();
   }
 }

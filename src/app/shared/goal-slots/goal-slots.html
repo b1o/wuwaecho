@@ -60,13 +60,15 @@
       </div>
     }
 
-    @if (!store.isFull()) {
+    <!-- the popup's list is always open, so a full goal needs the row only on a page -->
+    @if (!store.isFull() || !inlineList()) {
       <button
         ww-slot-row
         variant="next"
         type="button"
         class="goal-add"
-        label="Choose a stat"
+        [label]="requiredLabel()"
+        [mark]="store.isFull() ? '' : '+'"
         [class.is-target]="inlineList() && !addsToSet()"
         [attr.aria-expanded]="inlineList() ? null : list.isOpen() && !addsToSet()"
         (click)="openList('required')"
