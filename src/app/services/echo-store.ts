@@ -19,6 +19,7 @@ import {
 } from '../core/echo-engine';
 import { addTubes } from '../core/cost';
 import { TUNE_TUNER_COST, tubeCounts, tubesExp } from '../data/economy.config';
+import { LocalStorage } from './local-storage';
 
 /** A full, undoable snapshot of a crafting session. */
 interface Snapshot {
@@ -39,6 +40,7 @@ const STORAGE_KEY = 'wuwa-echo-sim.session.v1';
 @Service()
 export class EchoStore {
   private readonly config = inject(SimConfig);
+  private readonly storage = inject(LocalStorage);
   private readonly state = signal<Snapshot>(this.load() ?? this.fresh());
   private readonly history = signal<Snapshot[]>([]);
 
@@ -197,27 +199,25 @@ export class EchoStore {
   }
 
   private persist(): void {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state()));
-    } catch {
-      /* storage unavailable — ignore */
-    }
+    this.storage.write(STORAGE_KEY, this.state());
   }
 
   private load(): Snapshot | null {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return null;
-      const s = JSON.parse(raw) as Snapshot;
-      // Older sessions can name a lower rarity, which the app no longer models, and can
-      // predate the tube and transducer ledgers.
-      const rarity = (s?.echo as { rarity?: number } | undefined)?.rarity;
-      if (s?.echo && (rarity === undefined || rarity === 5)) {
-        return { ...s, tubes: s.tubes ?? {}, transducers: s.transducers ?? 0 };
-      }
-    } catch {
-      /* ignore malformed */
-    }
-    return null;
+    return this.storage.read(STORAGE_KEY, parseSnapshot);
   }
+}
+
+/**
+ * Older sessions can name a lower rarity, which the app no longer models, and can predate
+ * the tube and transducer ledgers.
+ */
+function parseSnapshot(raw: unknown): Snapshot | null {
+  const s = raw as (Partial<Snapshot> & { echo?: EchoState & { rarity?: number } }) | null;
+  if (!s?.echo || (s.echo.rarity !== undefined && s.echo.rarity !== 5)) return null;
+  return {
+    echo: s.echo,
+    shellSpent: s.shellSpent ?? 0,
+    tubes: s.tubes ?? {},
+    transducers: s.transducers ?? 0,
+  };
 }

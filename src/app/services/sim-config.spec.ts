@@ -20,7 +20,8 @@ describe('SimConfig', () => {
   it('persists edits across instances', () => {
     config.setTubePolicy('premium-only');
     config.setSeedOverride(42);
-    const revived = new SimConfig();
+    TestBed.resetTestingModule();
+    const revived = TestBed.inject(SimConfig);
     expect(revived.tubePolicy()).toBe('premium-only');
     expect(revived.seedOverride()).toBe(42);
   });

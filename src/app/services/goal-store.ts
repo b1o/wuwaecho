@@ -1,4 +1,4 @@
-import { computed, Service, signal } from '@angular/core';
+import { computed, inject, Service, signal } from '@angular/core';
 import { Goal, StatSet, ValueConstraint } from '../core/models';
 import {
   EMPTY_GOAL,
@@ -9,6 +9,7 @@ import {
   plainGoal,
 } from '../core/goal';
 import { MAX_SUBSTATS } from '../data/substats.data';
+import { LocalStorage } from './local-storage';
 
 const STORAGE_KEY = 'wuwa-echo-sim.goal.v2';
 /** The goal before sets existed: a plain list of required stats. */
@@ -20,6 +21,7 @@ const LEGACY_STORAGE_KEY = 'wuwa-echo-sim.goal.v1';
  */
 @Service()
 export class GoalStore {
+  private readonly storage = inject(LocalStorage);
   private readonly state = signal<Goal>(this.load());
 
   readonly goal = this.state.asReadonly();
@@ -117,23 +119,15 @@ export class GoalStore {
   private commit(goal: Goal): void {
     const next = { required: goal.required, set: normalizeSet(goal.required.length, goal.set) };
     this.state.set(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      /* storage unavailable — ignore */
-    }
+    this.storage.write(STORAGE_KEY, next);
   }
 
   private load(): Goal {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return parseGoal(JSON.parse(raw));
-      const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
-      if (legacy) return plainGoal(constraints(JSON.parse(legacy)));
-    } catch {
-      /* ignore malformed */
-    }
-    return EMPTY_GOAL;
+    return (
+      this.storage.read(STORAGE_KEY, parseGoal) ??
+      this.storage.read(LEGACY_STORAGE_KEY, (raw) => plainGoal(constraints(raw))) ??
+      EMPTY_GOAL
+    );
   }
 }
 
@@ -141,7 +135,8 @@ function constraints(value: unknown): ValueConstraint[] {
   return Array.isArray(value) ? value.filter((c) => c && typeof c.typeId === 'string') : [];
 }
 
-function parseGoal(value: { required?: unknown; set?: Partial<StatSet> | null }): Goal {
+function parseGoal(raw: unknown): Goal {
+  const value = raw as { required?: unknown; set?: Partial<StatSet> | null } | null;
   const required = constraints(value?.required);
   const stats = constraints(value?.set?.stats);
   return {

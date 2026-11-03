@@ -1,6 +1,7 @@
-import { Service, signal } from '@angular/core';
+import { inject, Service, signal } from '@angular/core';
 import { TubePolicy } from '../data/economy.config';
 import { DEFAULT_MC_TRIALS } from '../core/estimate';
+import { LocalStorage } from './local-storage';
 
 const STORAGE_KEY = 'wuwa-echo-sim.config.v1';
 
@@ -25,6 +26,7 @@ const DEFAULTS: ConfigShape = {
  */
 @Service()
 export class SimConfig {
+  private readonly storage = inject(LocalStorage);
   private readonly initial = this.load();
 
   readonly tubePolicy = signal<TubePolicy>(this.initial.tubePolicy);
@@ -70,20 +72,11 @@ export class SimConfig {
   }
 
   private persist(): void {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.snapshot()));
-    } catch {
-      /* storage unavailable — ignore */
-    }
+    this.storage.write(STORAGE_KEY, this.snapshot());
   }
 
   private load(): ConfigShape {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return { ...DEFAULTS, ...(JSON.parse(raw) as Partial<ConfigShape>) };
-    } catch {
-      /* ignore malformed */
-    }
-    return { ...DEFAULTS };
+    const saved = this.storage.read(STORAGE_KEY, (raw) => raw as Partial<ConfigShape>);
+    return { ...DEFAULTS, ...saved };
   }
 }

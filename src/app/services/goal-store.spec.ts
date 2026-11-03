@@ -11,6 +11,12 @@ describe('GoalStore', () => {
     store = TestBed.inject(GoalStore);
   });
 
+  /** A new store, as after a reload. */
+  function revive(): GoalStore {
+    TestBed.resetTestingModule();
+    return TestBed.inject(GoalStore);
+  }
+
   it('starts empty', () => {
     expect(store.goal()).toEqual(EMPTY_GOAL);
     expect(store.size()).toBe(0);
@@ -44,7 +50,7 @@ describe('GoalStore', () => {
     store.toggle('atk_pct');
     store.setMin('atk_pct', 9.4);
     store.toggleInSet('energy');
-    const revived = new GoalStore();
+    const revived = revive();
     expect(revived.goal()).toEqual({
       required: [{ typeId: 'atk_pct', min: 9.4 }],
       set: { atLeast: 1, stats: [{ typeId: 'energy' }] },
@@ -54,12 +60,12 @@ describe('GoalStore', () => {
   it('reads a goal saved before sets existed', () => {
     localStorage.clear();
     localStorage.setItem('wuwa-echo-sim.goal.v1', JSON.stringify([{ typeId: 'crit_rate' }]));
-    expect(new GoalStore().goal()).toEqual(plainGoal([{ typeId: 'crit_rate' }]));
+    expect(revive().goal()).toEqual(plainGoal([{ typeId: 'crit_rate' }]));
   });
 
   it('survives malformed storage', () => {
     localStorage.setItem('wuwa-echo-sim.goal.v2', '{"required":"nope"');
-    expect(new GoalStore().goal()).toEqual(EMPTY_GOAL);
+    expect(revive().goal()).toEqual(EMPTY_GOAL);
   });
 
   it('set replaces the whole goal and persists it', () => {
@@ -69,7 +75,7 @@ describe('GoalStore', () => {
       { typeId: 'crit_rate' },
       { typeId: 'crit_dmg', min: 13.8 },
     ]);
-    expect(new GoalStore().goal()).toEqual(store.goal());
+    expect(revive().goal()).toEqual(store.goal());
   });
 
   it('clear empties the goal', () => {
