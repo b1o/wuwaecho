@@ -52,6 +52,7 @@ type Method = 'max' | 'scrap';
     WwStage,
   ],
   templateUrl: './run-console.html',
+  styleUrl: './run-console.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RunConsole {

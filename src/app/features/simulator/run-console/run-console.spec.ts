@@ -38,6 +38,8 @@ describe('RunConsole', () => {
     expect(button('Run until hit').disabled).toBe(true);
     expect(root.textContent).toContain('A rule above can never pass');
     // the forecast says the goal is out of reach, instead of printing Infinity
+    button('Costs').click();
+    await settle();
     expect(root.textContent).not.toContain('Infinity');
     expect(root.querySelector('app-estimate-readout')!.textContent).toContain(
       'No echo reaches your goal',

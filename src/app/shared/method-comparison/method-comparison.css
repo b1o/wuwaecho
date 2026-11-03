@@ -69,13 +69,6 @@
   left: 0;
   z-index: 50;
   width: 200px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: rgba(9, 17, 28, 0.97);
-  box-shadow:
-    inset 0 0 0 1px var(--color-line-strong),
-    0 10px 28px rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(8px);
   /* display:none (not visibility): a hidden panel must not add phantom
      overflow to scroll containers like the comparison table wrapper */
   display: none;
@@ -91,11 +84,4 @@
     opacity: 0;
     transform: translateY(-4px);
   }
-}
-
-/* a .pane's backdrop-filter creates a stacking context that would trap the
-   popover beneath later siblings, so the whole pane lifts while one is open */
-.comp-pane:has(.plan-name:hover, .plan-pop:hover) {
-  position: relative;
-  z-index: 40;
 }

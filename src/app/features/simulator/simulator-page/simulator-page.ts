@@ -18,13 +18,12 @@ import { CostLedgerComponent } from '../../../shared/cost-ledger/cost-ledger';
 import { EstimateReadout } from '../../../shared/estimate-readout/estimate-readout';
 import { GoalDialog } from '../../../shared/goal-dialog/goal-dialog';
 import { ProbabilityReadout } from '../../../shared/probability-readout/probability-readout';
-import { WwButton, WwCollapsible, WwSegmented, WwSegOption, WwStage } from '../../../ui';
+import { WwButton, WwSegmented, WwSegOption, WwStage } from '../../../ui';
 import { EchoCard } from '../echo-card/echo-card';
 import { RerollPanel } from '../reroll-panel/reroll-panel';
 import { RunConsole } from '../run-console/run-console';
 import { SimConfigPanel } from '../sim-config-panel/sim-config-panel';
 import { TuneControls } from '../tune-controls/tune-controls';
-import { XpFeeder } from '../xp-feeder/xp-feeder';
 import { echoVerdict } from './echo-verdict';
 
 type SimMode = 'manual' | 'auto';
@@ -34,7 +33,6 @@ type SimMode = 'manual' | 'auto';
   host: { class: 'block' },
   imports: [
     EchoCard,
-    XpFeeder,
     RerollPanel,
     EstimateReadout,
     ProbabilityReadout,
@@ -46,7 +44,6 @@ type SimMode = 'manual' | 'auto';
     WwButton,
     WwSegmented,
     WwStage,
-    WwCollapsible,
   ],
   templateUrl: './simulator-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

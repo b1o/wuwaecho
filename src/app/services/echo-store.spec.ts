@@ -43,14 +43,6 @@ describe('EchoStore', () => {
     expect(old.tubesSpent()).toEqual({});
   });
 
-  it('feeding tubes raises the level and tracks spend', () => {
-    store.feedTubes({ advanced: 2, basic: 1 }); // 4,500 XP: past +5 for a 5★
-    expect(store.level()).toBe(5);
-    expect(store.echo().xp).toBe(4_500);
-    expect(store.shellSpent()).toBe(450); // 0.1 × exp
-    expect(store.canTune()).toBe(true);
-  });
-
   describe('upgradeAndTune', () => {
     it('feeds to the next milestone and tunes its slot', () => {
       store.upgradeAndTune();
@@ -174,12 +166,12 @@ describe('EchoStore', () => {
   });
 
   it('undo reverts the last action', () => {
-    store.feedTubes({ advanced: 2, basic: 1 });
     store.upgradeAndTune();
-    expect(store.echo().substats).toHaveLength(1);
+    store.upgradeAndTune();
+    expect(store.echo().substats).toHaveLength(2);
     store.undo();
-    expect(store.echo().substats).toHaveLength(0);
-    expect(store.canUndo()).toBe(true); // the feed is still undoable
+    expect(store.echo().substats).toHaveLength(1);
+    expect(store.canUndo()).toBe(true); // the first step is still undoable
     store.undo();
     expect(store.level()).toBe(0);
     expect(store.canUndo()).toBe(false);

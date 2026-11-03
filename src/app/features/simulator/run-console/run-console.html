@@ -44,23 +44,60 @@
       }
 
       @if (runner.status() === 'done') {
-        <div class="banner-success">✓ Goal hit in {{ runner.echoesUsed() | wwInt }} echoes</div>
+        <!-- the winning echo shows while the banner is hovered or focused -->
+        <div class="win">
+          <button
+            type="button"
+            class="banner-success win-trigger w-full"
+            aria-describedby="winning-echo"
+            (keydown.escape)="$any($event.target).blur()"
+          >
+            ✓ Goal hit in {{ runner.echoesUsed() | wwInt }} echoes
+          </button>
+          <div id="winning-echo" role="tooltip" class="win-pop">
+            <div class="pop-card">
+              <span class="pane-title mb-2.5">Winning echo</span>
+              <div class="flex flex-col gap-0.5">
+                @for (roll of runner.winner()?.substats; track $index) {
+                  <app-substat-slot status="filled" [roll]="roll" />
+                }
+              </div>
+            </div>
+          </div>
+        </div>
       } @else if (runner.status() === 'stopped') {
         <div class="banner-warn">
           Stopped at {{ runner.echoesUsed() | wwInt }} echoes — partial totals below.
         </div>
       }
 
-      <ww-collapsible title="Costs" [open]="true">
-        <div class="flex flex-col gap-4">
+      <ww-collapsible title="Costs">
+        <div class="sections">
+          <app-method-comparison />
+
+          @if (estimate(); as est) {
+            <section>
+              <app-estimate-readout [estimate]="est" />
+              @if (est.expectedDiscards && est.pHit > 0) {
+                <p class="num mt-3 text-xs text-ink-dim">
+                  ≈ <span class="font-bold text-gold">{{ est.expectedDiscards | wwInt }}</span>
+                  echoes scrapped
+                  @if (est.method === 'mc') {
+                    <span class="text-ink-faint">· estimated</span>
+                  }
+                </p>
+              }
+            </section>
+          }
+
           @if (runner.status() !== 'idle') {
-            <div class="pane">
-              <div class="sec mb-2.5"><h3 class="text-[15px]">Spent so far</h3></div>
+            <section>
+              <h3 class="pane-title mb-3">Spent so far</h3>
               <app-cost-ledger [ledger]="runner.totals()" />
               @if (tubeSplit().hasRecycled) {
-                <div class="mt-2.5 flex flex-col gap-1.5 border-t border-line pt-2.5">
+                <div class="mt-3 flex flex-col gap-1.5">
                   <div class="flex items-baseline justify-between gap-3">
-                    <span class="text-xs font-bold text-gold">Tubes from your own stock</span>
+                    <span class="text-xs font-bold text-ink">Tubes from your own stock</span>
                     <app-cost-ledger [ledger]="tubeSplit().fromStock" [compact]="true" />
                   </div>
                   <div class="flex items-baseline justify-between gap-3 text-ink-dim">
@@ -76,43 +113,18 @@
                   </p>
                 </div>
               }
-            </div>
+            </section>
           }
-
-          @if (estimate(); as est) {
-            <app-estimate-readout [estimate]="est" />
-            @if (est.expectedDiscards && est.pHit > 0) {
-              <p class="num text-center text-xs text-ink-dim">
-                ≈ <span class="font-bold text-gold">{{ est.expectedDiscards | wwInt }}</span>
-                echoes scrapped
-                @if (est.method === 'mc') {
-                  <span class="text-ink-faint">· estimated</span>
-                }
-              </p>
-            }
-          }
-
-          <app-method-comparison />
         </div>
       </ww-collapsible>
 
       @if (runner.status() !== 'idle') {
-        <ww-collapsible title="Sim stats" [open]="true">
-          <div class="flex flex-col gap-4">
-            @if (runner.status() === 'done') {
-              <div class="pane">
-                <div class="sec mb-2.5"><h3 class="text-[15px]">Winning echo</h3></div>
-                <div class="flex flex-col gap-0.5">
-                  @for (roll of runner.winner()?.substats; track $index) {
-                    <app-substat-slot status="filled" [roll]="roll" />
-                  }
-                </div>
-              </div>
-            }
-            <div class="pane">
-              <div class="sec mb-2.5"><h3 class="text-[15px]">Stat frequency</h3></div>
+        <ww-collapsible title="Sim stats">
+          <div class="sections">
+            <section>
+              <h3 class="pane-title mb-3">Stat frequency</h3>
               <app-stat-frequency [counts]="runner.statCounts()" />
-            </div>
+            </section>
           </div>
         </ww-collapsible>
       }

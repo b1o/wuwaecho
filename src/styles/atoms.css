@@ -6,20 +6,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* section header with the trailing hairline */
-  .sec {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-
-    &::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: linear-gradient(90deg, var(--color-line-strong), transparent);
-    }
-  }
-
   /* section heading with hairlines on both sides */
   .sec-center {
     display: flex;
@@ -52,6 +38,17 @@
     font-size: 13px;
     font-weight: 700;
     color: var(--color-gold);
+  }
+
+  /* the card of a hover popover; its owner places and shows it */
+  .pop-card {
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: rgba(9, 17, 28, 0.97);
+    box-shadow:
+      inset 0 0 0 1px var(--color-line-strong),
+      0 10px 28px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(8px);
   }
 
   .banner-success,

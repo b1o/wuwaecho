@@ -78,6 +78,16 @@ describe('SimulatorPage finished echo', () => {
     expect(keep(root, 'DEF').disabled).toBe(false);
   });
 
+  it('Modify waits for at least one locked stat', async () => {
+    const { root, settle } = await finished();
+    const modify = () => root.querySelector<HTMLButtonElement>('app-reroll-panel button')!;
+    expect(modify().disabled).toBe(true);
+
+    keep(root, 'Crit. Rate').click();
+    await settle();
+    expect(modify().disabled).toBe(false);
+  });
+
   it('Modify keeps the locked stats and rerolls the others', async () => {
     const { root, settle } = await finished();
     keep(root, 'Crit. Rate').click();
@@ -88,19 +98,17 @@ describe('SimulatorPage finished echo', () => {
     expect(keep(root, 'Crit. Rate').getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('drops what no longer applies: the repeated status, the forecast, and the XP feeder', async () => {
+  it('drops what no longer applies: the repeated status and the forecast', async () => {
     const { root } = await finished();
     expect(root.querySelector('.banner-success')).toBeNull();
     expect(root.querySelector('app-echo-card')!.textContent).not.toContain('Max level reached');
     expect(root.querySelector('app-estimate-readout')).toBeNull();
-    expect(root.querySelector('ww-collapsible')).toBeNull();
   });
 
-  it('an unfinished echo has no locks, and keeps its forecast and XP feeder in the column', async () => {
+  it('an unfinished echo has no locks, and keeps its forecast in the column', async () => {
     const { root } = await render(CRIT_GOAL, [roll('crit_rate')], 4_400);
     expect(root.querySelector('app-echo-card .slot-keep')).toBeNull();
     expect(root.querySelector('app-reroll-panel')).toBeNull();
-    expect(root.querySelector('ww-collapsible')).not.toBeNull();
     expect(root.querySelector('[stageMain] app-estimate-readout')).not.toBeNull();
     expect(root.querySelector('.odds app-estimate-readout')).toBeNull();
   });

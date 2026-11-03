@@ -9,5 +9,8 @@
     <ww-currency kind="transducers" [value]="cost()" size="sm" />
     <span>· {{ kept().size }}/{{ maxKept() }} locked</span>
   </span>
-  <button ww-button size="sm" (click)="store.reroll(kept())">Modify</button>
+  <!-- the game allows a Modify with no lock, but it only rerolls the whole echo for transducers -->
+  <button ww-button size="sm" [disabled]="!kept().size" (click)="store.reroll(kept())">
+    Modify
+  </button>
 </div>

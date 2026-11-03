@@ -75,17 +75,6 @@ export class EchoStore {
     this.persist();
   }
 
-  /**
-   * Feed a set of sealed tubes (`tubeId → count`), like the game: leftover XP
-   * carries into the next level, and XP past the cap is wasted (the tubes are
-   * still spent; shell is only charged on what's absorbed).
-   */
-  feedTubes(counts: Readonly<Record<string, number>>): void {
-    const cur = this.state();
-    const next = this.withTubes(cur, counts);
-    if (next !== cur) this.push(next);
-  }
-
   reroll(lockedIds: ReadonlySet<string>): void {
     const cur = this.state();
     if (!isFullyTuned(cur.echo) || lockedIds.size >= cur.echo.substats.length) return;
@@ -146,8 +135,9 @@ export class EchoStore {
 
   /**
    * One step from where the echo is now: tune a slot that is already unlocked
-   * (hand-fed XP), else feed only the tubes the next milestone still needs and
-   * tune what it unlocks. Returns `cur` itself when nothing is left to do.
+   * (a session saved when the page still fed XP by hand), else feed only the
+   * tubes the next milestone still needs and tune what it unlocks. Returns
+   * `cur` itself when nothing is left to do.
    */
   private upgradeStep(cur: Snapshot): Snapshot {
     if (canTune(cur.echo)) return this.tuned(cur);

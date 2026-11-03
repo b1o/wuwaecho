@@ -45,18 +45,9 @@
         </button>
       }
 
-      @if (!store.isMaxLevel()) {
-        <ww-collapsible class="mt-5" title="Feed XP manually">
-          <p class="mb-4 text-[13px] text-ink-dim">
-            Stage individual sealed tubes to feed exact XP amounts.
-          </p>
-          <app-xp-feeder />
-        </ww-collapsible>
-      }
-
       @if (estimate(); as est) {
         <div class="sec-center">Crafting a new echo</div>
-        <app-estimate-readout [estimate]="est" />
+        <app-estimate-readout class="pane" [estimate]="est" />
       }
     </div>
 
