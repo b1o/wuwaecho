@@ -245,6 +245,19 @@ describe('goalRoutes', () => {
     expect(route('modify').fewestTubes).toBe(false);
     expect(route('modify').fewestEchoes).toBe(false);
   });
+
+  it('flags no echo winner when a goal fills every slot, because both routes then tie', () => {
+    // every slot must be a goal stat, so strict scraps only echoes that would miss anyway
+    const full = plainGoal(
+      ['crit_rate', 'crit_dmg', 'atk_pct', 'energy', 'heavy_pct'].map((typeId) => ({ typeId })),
+    );
+    const routes = goalRoutes(full);
+    const of = (id: string) => routes.find((r) => r.id === id)!;
+    expect(of('scrap').expectedEchoes / of('max').expectedEchoes).toBeCloseTo(1, 9);
+    expect(of('max').fewestEchoes).toBe(false);
+    expect(of('scrap').fewestEchoes).toBe(false);
+    expect(of('scrap').fewestTubes).toBe(true);
+  });
 });
 
 describe('a goal with an "at least N of" set', () => {

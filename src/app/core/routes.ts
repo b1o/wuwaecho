@@ -26,9 +26,9 @@ export interface GoalRoute {
   expectedDiscards: number;
   /** Spends Transducers — the hard-to-replace currency. */
   premium: boolean;
-  /** Lowest tube cost among the farmable routes. */
+  /** Lowest tube cost among the farmable routes, with no tie. */
   fewestTubes: boolean;
-  /** Lowest echo count among the farmable routes. */
+  /** Lowest echo count among the farmable routes, with no tie. */
   fewestEchoes: boolean;
 }
 
@@ -74,11 +74,22 @@ export function goalRoutes(goal: Goal, opts: EstimateOptions = {}): GoalRoute[] 
   ];
 
   const compared = routes.filter((r) => r.viable && !r.premium);
-  const leastTubes = Math.min(...compared.map((r) => tubesExp(r.ledger.tubes)));
-  const leastEchoes = Math.min(...compared.map((r) => r.expectedEchoes));
-  for (const r of compared) {
-    r.fewestTubes = tubesExp(r.ledger.tubes) === leastTubes;
-    r.fewestEchoes = r.expectedEchoes === leastEchoes;
-  }
+  const tubes = compared.map((r) => tubesExp(r.ledger.tubes));
+  const echoes = compared.map((r) => r.expectedEchoes);
+  compared.forEach((r, i) => {
+    r.fewestTubes = isOnlyLeast(tubes, i);
+    r.fewestEchoes = isOnlyLeast(echoes, i);
+  });
   return routes;
+}
+
+/**
+ * True when `values[i]` is below every other value. A tie wins nothing: a goal that fills
+ * every slot gives max and strict scrap the same echo count, and a shared badge would read
+ * as two different results. The counts come from different formulas, so equal is within
+ * floating-point noise.
+ */
+function isOnlyLeast(values: readonly number[], i: number): boolean {
+  const tied = (a: number, b: number) => Math.abs(a - b) <= 1e-9 * Math.max(a, b);
+  return values.every((v, j) => j === i || (values[i] < v && !tied(values[i], v)));
 }
