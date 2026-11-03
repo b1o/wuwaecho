@@ -26,9 +26,10 @@
 .stage-results {
   display: contents;
 
-  /* desktop: a box as tall as the page's room between the shell's bands, pinned there, with
-     the odds and the detail centered in it. So the odds hold the window's center however
-     long the working column gets, and scrolling the column leaves them in place. */
+  /* desktop: a box at least as tall as the page's room between the shell's bands, pinned
+     there, with the odds and the detail centered in it. So the odds hold the window's center
+     however long the working column gets, and scrolling the column leaves them in place.
+     Results taller than the room (an automation run) grow the box and flow with the page. */
   @variant lg {
     position: sticky;
     top: var(--page-band);
@@ -37,7 +38,7 @@
     flex-direction: column;
     justify-content: center;
     gap: 20px;
-    height: calc(var(--window-height) - 2 * var(--page-band));
+    min-height: calc(var(--window-height) - 2 * var(--page-band));
     min-width: 0;
   }
 }
