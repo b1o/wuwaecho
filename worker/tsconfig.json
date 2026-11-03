@@ -10,5 +10,11 @@
     "isolatedModules": true,
     "skipLibCheck": true
   },
-  "include": ["src/**/*.ts", "../src/app/core/**/*.ts", "../src/app/data/**/*.ts", "../src/app/features/calculator/calculator-link.ts"]
+  "include": [
+    "src/**/*.ts",
+    "../src/app/core/**/*.ts",
+    "../src/app/data/**/*.ts",
+    "../src/app/features/calculator/calculator-link.ts"
+  ],
+  "exclude": ["../src/**/*.spec.ts"]
 }
