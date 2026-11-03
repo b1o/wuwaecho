@@ -29,8 +29,8 @@ consumed, and Transducers (rerolls). Shell Credits are deliberately ignored. Tot
    (`worker/src/`), so it must stay free of runtime Angular imports (type-only imports OK).
    If you touch the calculator URL format or `probability.ts`, check the worker still builds
    and the OG card output stays consistent with the app.
-5. **Styling:** Tailwind 4 + shared design tokens in `src/styles.css`; single-owner component
-   skins are colocated. The design system lives in `design-lab/index.html` — a standalone
+5. **Styling:** a component owns the look of its template in one `.css` file beside it, and global
+   CSS is only `src/styles/`. Follow the rule in `src/app/README.md`, under "Styling". The design system lives in `design-lab/index.html` — a standalone
    page with the canonical tokens (dark starfield sky, translucent glass surfaces, ivory
    pill buttons, champagne gold reserved for selection and key labels), derived from the
    in-game screenshots in `design-lab/refs/`. Match it for any visual work; don't invent

@@ -35,6 +35,6 @@ figure alone.
   set of substats, with optional minimum-roll thresholds, expected crafting cost, and a
   Data Modify (Transducer reroll) mode
 - [Simulator](https://wuwaecho.com/simulator): craft echoes manually or run bulk
-  Monte-Carlo strategies (full send vs tune & scrap) against a goal and compare resource
+  Monte-Carlo strategies (max every echo vs tune & scrap) against a goal and compare resource
   costs
 - [About](https://wuwaecho.com/about): methodology, data sources, and caveats

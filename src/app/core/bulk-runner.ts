@@ -1,5 +1,6 @@
-import { EchoState, SubstatRoll, ValueConstraint } from './models';
-import { CostLedger } from './cost';
+import { EchoState, Goal, SubstatRoll, ValueConstraint } from './models';
+import { goalIds as idsOfGoal, goalStats, hasLanded } from './goal';
+import { addTubes, CostLedger } from './cost';
 import { Rng } from './rng';
 import {
   canTune,
@@ -10,26 +11,14 @@ import {
   tuneNext,
 } from './echo-engine';
 import { statById } from '../data/substats.data';
-import {
-  DEFAULT_RARITY,
-  TUNE_SHELL_COST,
-  TUNE_TUNER_COST,
-  TubePolicy,
-  tubesExp,
-} from '../data/economy.config';
+import { TUNE_SHELL_COST, TUNE_TUNER_COST, TubePolicy, tubesExp } from '../data/economy.config';
 import { Strategy, evaluateRules } from './strategy';
 
-/** The lowest roll value of a stat that satisfies a min threshold (for goal checks). */
-function meetsMin(roll: SubstatRoll, min: number | undefined): boolean {
-  return min == null || roll.value >= min;
-}
-
-/** True when the echo carries every goal stat, each meeting its value threshold. */
-export function matchesGoal(echo: EchoState, goal: readonly ValueConstraint[]): boolean {
-  return goal.every((c) => {
-    const roll = echo.substats.find((s) => s.typeId === c.typeId);
-    return !!roll && meetsMin(roll, c.min);
-  });
+/** True when the echo carries every required stat and enough of the set, each meeting its minimum. */
+export function matchesGoal(echo: EchoState, goal: Goal): boolean {
+  const lands = (c: ValueConstraint) => hasLanded(c, echo.substats);
+  if (!goal.required.every(lands)) return false;
+  return !goal.set || goal.set.stats.filter(lands).length >= goal.set.atLeast;
 }
 
 /** Outcome of crafting one echo in a bulk run. */
@@ -50,17 +39,17 @@ export interface CraftResult {
  * fails. Pure and seedable — the service paces and cancels it.
  */
 export function* runCrafts(
-  goal: readonly ValueConstraint[],
+  goal: Goal,
   strategy: Strategy,
   rng: Rng,
   policy: TubePolicy = 'smallest-exact',
 ): Generator<CraftResult> {
-  const feeds = milestoneFeeds(DEFAULT_RARITY, policy);
-  const goalIds = new Set(goal.map((c) => c.typeId));
-  goal.forEach((c) => statById(c.typeId)); // fail fast on an unknown goal stat id
+  const feeds = milestoneFeeds(policy);
+  const goalIds = idsOfGoal(goal);
+  goalStats(goal).forEach((c) => statById(c.typeId)); // fail fast on an unknown goal stat id
 
   while (true) {
-    let echo = createEcho(DEFAULT_RARITY);
+    let echo = createEcho();
     let tubes: Record<string, number> = {};
     let tuners = 0;
     let shell = 0;
@@ -71,7 +60,7 @@ export function* runCrafts(
       const before = echo.xp;
       echo = feedXp(echo, tubesExp(counts));
       shell += feedShellCost(echo.xp - before);
-      for (const [id, n] of Object.entries(counts)) tubes[id] = (tubes[id] ?? 0) + n;
+      tubes = addTubes(tubes, counts);
 
       if (canTune(echo)) {
         const res = tuneNext(echo, rng);

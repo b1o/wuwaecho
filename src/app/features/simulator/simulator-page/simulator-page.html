@@ -1,80 +1,30 @@
-<section class="mx-auto flex w-full max-w-3xl flex-col gap-5">
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <h1 class="text-[22px]">Echo Simulator</h1>
-    <ww-segmented [options]="modeOptions" [(value)]="mode" />
-  </div>
+<h1 class="sr-only">Echo Simulator</h1>
 
-  @if (mode() === 'manual') {
-    <app-echo-card />
+@if (mode() === 'manual') {
+  <ww-stage>
+    <div stageMain>
+      <app-echo-card
+        [keepable]="store.isComplete()"
+        [kept]="kept()"
+        [canKeepMore]="kept().size < maxKept"
+        (keepToggled)="toggleKept($event)"
+      >
+        <ww-segmented class="ml-auto" [options]="modeOptions" [(value)]="mode" />
+      </app-echo-card>
 
-    <!-- ===================== command bar: the whole loop, one button ===================== -->
-    <div class="pane">
+      <!-- data modify: unlocked at completion, like the game -->
       @if (store.isComplete()) {
-        <div class="my-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
-          @if (hasSpent()) {
-            <span class="num text-[11px] text-ink-faint">Total cost</span>
-            <app-cost-ledger [ledger]="sessionCost()" [compact]="true" />
-          } @else {
-            <span class="num text-[11px] text-ink-faint">Nothing spent this session</span>
-          }
-        </div>
-        <div class="banner-success">✓ Echo fully tuned</div>
+        <app-reroll-panel [kept]="kept()" [maxKept]="maxKept" />
+      }
 
-        <div class="mt-4 grid grid-cols-2 gap-3">
-          <button ww-button (click)="store.reset()">Start a new echo</button>
-          <button ww-button variant="ghost" (click)="store.undo()" [disabled]="!store.canUndo()">
-            Undo
-          </button>
-        </div>
+      @if (hasSpent()) {
+        <div class="sec-center">Spent on this echo</div>
+        <app-cost-ledger layout="tiles" [ledger]="sessionCost()" />
+      }
 
-        <!-- data modify: unlocked at completion, like the game -->
-        <div class="sec mb-2.5 mt-4"><h3 class="text-[14px]">Data Modify</h3></div>
-        <app-reroll-panel />
-      } @else {
-        @if (store.canTune()) {
-          <p
-            class="num mb-2.5 mt-0 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-ink-dim"
-          >
-            <span>Costs</span>
-            <ww-currency kind="tuners" [value]="tunerCost" size="sm" />
-            <span>· {{ pct(perStatChance()) }} per remaining stat</span>
-            @if (targetsRemaining().length) {
-              <span class="font-bold text-gold"
-                >· {{ pct(chanceHitTarget()) }} to hit a target</span
-              >
-            }
-          </p>
-          <button ww-button class="w-full" (click)="store.tune()">Tune substat</button>
-        } @else {
-          <p
-            class="num mb-2.5 mt-0 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-ink-dim"
-          >
-            <span>Costs</span>
-            @for (t of tubesToTarget(); track t.tube.id) {
-              <ww-currency [kind]="tubeKind(t.tube.id)" [value]="t.count" size="sm" />
-            }
-          </p>
-          <div class="flex gap-3">
-            <button ww-button class="w-full" (click)="levelUp()">
-              Level to +{{ levelTarget() }}
-            </button>
-            <button (click)="levelUpToTarget()" variant="ghost" class="w-full" ww-button>
-              Level and tune to
-              <input
-                (click)="$event.preventDefault(); $event.stopImmediatePropagation()"
-                [value]="levelToTargetValue()"
-                (input)="levelToTargetValue.set(+$event.target.value)"
-                [style.border-color]="levelToTargetValue() <= store.level() || levelToTargetValue() > store.maxLevel() ? 'var(--color-ember)' : 'inherit'"
-                type="text"
-                class="w-10 appearance-none decoration-0 rounded border border-ink-faint bg-transparent text-center text-[13px] text-ink-dim outline-none"
-              />
-            </button>
-          </div>
-        }
-        <div class="mt-3 grid grid-cols-3 gap-3">
-          <button ww-button variant="ghost" size="sm" (click)="store.levelAndTuneToMax()">
-            Max out
-          </button>
+      @if (store.isComplete()) {
+        <button ww-button class="cta mt-4.5" (click)="store.reset()">Start a new echo</button>
+        <div class="mt-4 flex justify-center">
           <button
             ww-button
             variant="ghost"
@@ -84,72 +34,51 @@
           >
             Undo
           </button>
-          <button ww-button variant="ghost" size="sm" (click)="store.reset()">Reset</button>
         </div>
+      } @else {
+        <app-tune-controls />
+      }
+
+      @if (scrapRefund(); as refund) {
+        <button type="button" class="link-action mt-3" (click)="store.reset()">
+          Scrap it: get back {{ refund.tubes }} tubes and {{ refund.tuners }} tuners
+        </button>
+      }
+
+      <!-- a max-level echo can take no more XP -->
+      @if (!store.isMaxLevel()) {
+        <ww-collapsible class="mt-5" title="Feed XP manually">
+          <p class="mb-4 text-[13px] text-ink-dim">
+            Stage individual sealed tubes to feed exact XP amounts.
+          </p>
+          <app-xp-feeder />
+        </ww-collapsible>
       }
     </div>
-  }
 
-  <!-- ===================== goal (shared by both modes) ===================== -->
-  <div class="pane">
-    <button
-      type="button"
-      (click)="showTargets.set(!showTargets())"
-      class="flex w-full items-center justify-between gap-3 text-left"
+    <app-probability-readout
+      stageOdds
+      label="Chance this echo reaches your goal"
+      [result]="reach()"
+      [verdict]="verdict()"
+      [emptyHint]="goalStore.size() ? null : 'Set a goal to see the odds'"
     >
-      <span class="pane-title">
-        Goal
-        @if (goalStore.size()) {
-          <span class="num font-normal text-ink-dim"
-            >· {{ goalStore.size() }} stat{{ goalStore.size() === 1 ? '' : 's' }}</span
-          >
-        }
-      </span>
-      <span class="text-ink-dim" aria-hidden="true">{{ showTargets() ? '▴' : '▾' }}</span>
-    </button>
-    @if (showTargets()) {
-      <p class="mb-4 mt-2 text-[13px] text-ink-dim">
-        Pick the substats you're hunting. Matches light up on the echo, tuning odds update live, and
-        the expected cost to craft it appears below.
-      </p>
-      <app-goal-picker
-        [goal]="goalStore.goal()"
-        (pick)="onGoalPick($event)"
-        (minChange)="onGoalMin($event)"
-        (clear)="goalStore.clear()"
-      />
-    }
-  </div>
-
-  @if (mode() === 'manual') {
-    <!-- ===================== live estimate ===================== -->
-    @if (estimate(); as est) {
-      <app-estimate-readout [estimate]="est" />
-    }
-
-    <!-- ===================== manual xp (optional) ===================== -->
-    <div class="pane">
-      <button
-        type="button"
-        (click)="showFeeder.set(!showFeeder())"
-        class="flex w-full items-center justify-between gap-3 text-left"
-      >
-        <span class="pane-title">Feed XP manually</span>
-        <span class="text-ink-dim" aria-hidden="true">{{ showFeeder() ? '▴' : '▾' }}</span>
-      </button>
-      @if (showFeeder()) {
-        <p class="mb-4 mt-2 text-[13px] text-ink-dim">
-          Stage individual sealed tubes to feed exact XP amounts.
-        </p>
-        <app-xp-feeder />
+      <app-goal-dialog />
+      @if (estimate(); as est) {
+        <app-odds-panel label="Costs" title="Crafting a new echo">
+          <app-estimate-readout [estimate]="est" />
+        </app-odds-panel>
       }
-    </div>
-  } @else {
-    <!-- ===================== automation ===================== -->
-    <app-run-console />
-  }
+    </app-probability-readout>
+  </ww-stage>
+} @else {
+  <app-run-console>
+    <ww-segmented class="ml-auto" [options]="modeOptions" [(value)]="mode" />
+  </app-run-console>
+}
 
-  @if (showDevPanel) {
+@if (showDevPanel) {
+  <div class="mt-5">
     <app-sim-config-panel />
-  }
-</section>
+  </div>
+}

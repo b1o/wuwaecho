@@ -1,16 +1,7 @@
-import { ValueConstraint } from './models';
+import { Goal, SubstatRoll, ValueConstraint } from './models';
+import { atLeastCount, nCr, successCountDistribution } from './combinatorics';
+import { hasLanded, meetsMin } from './goal';
 import { MAX_SUBSTATS, statById, TOTAL_STAT_TYPES } from '../data/substats.data';
-
-/** Binomial coefficient "n choose k" (exact for the small n used here). */
-export function nCr(n: number, k: number): number {
-  if (k < 0 || k > n) return 0;
-  k = Math.min(k, n - k);
-  let result = 1;
-  for (let i = 0; i < k; i++) {
-    result = (result * (n - i)) / (i + 1);
-  }
-  return Math.round(result);
-}
 
 /**
  * Probability that a fully-tuned echo (5 distinct substats drawn without
@@ -56,6 +47,19 @@ export interface ProbabilityResult {
   oneIn: number;
 }
 
+function oddsResult(
+  typeProbability: number,
+  valueProbability: number,
+  probability: number,
+): ProbabilityResult {
+  return {
+    typeProbability,
+    valueProbability,
+    probability,
+    oneIn: probability > 0 ? 1 / probability : Infinity,
+  };
+}
+
 /**
  * Full calculator result: probability that a fully-tuned echo contains all the
  * chosen stat types AND (optionally) each meets its value threshold.
@@ -70,32 +74,7 @@ export function fullEchoProbability(
 ): ProbabilityResult {
   const typeProbability = typeSetProbability(constraints.length, slots, totalTypes);
   const valueProbability = constraints.reduce((p, c) => p * valueConstraintProbability(c), 1);
-  const probability = typeProbability * valueProbability;
-  return {
-    typeProbability,
-    valueProbability,
-    probability,
-    oneIn: probability > 0 ? 1 / probability : Infinity,
-  };
-}
-
-/**
- * Data-Modify calculator: probability that ONE reroll of a fully-tuned echo
- * with the given locked substats lands every remaining desired stat.
- *
- * Locked substats leave the game entirely — they keep their slot and remove
- * their type from the redraw pool — so a reroll is exactly a fresh-echo draw
- * over (13 − L) types into (5 − L) slots. Desired stats that are locked count
- * as already secured, values included (you locked them because they're right).
- */
-export function rerollProbability(
-  constraints: readonly ValueConstraint[],
-  lockedIds: ReadonlySet<string>,
-  slots = MAX_SUBSTATS,
-  totalTypes = TOTAL_STAT_TYPES,
-): ProbabilityResult {
-  const missing = constraints.filter((c) => !lockedIds.has(c.typeId));
-  return fullEchoProbability(missing, slots - lockedIds.size, totalTypes - lockedIds.size);
+  return oddsResult(typeProbability, valueProbability, typeProbability * valueProbability);
 }
 
 /**
@@ -131,26 +110,138 @@ export function rerollHitDistribution(
     // P(the drawn wanted stats are exactly this subset)
     const pDrawn = nCr(pool - wanted, draw - members.length) / denom;
     if (pDrawn === 0) continue;
-    // Poisson-binomial: how many of the drawn members pass their threshold.
-    let dist = [1];
-    for (const i of members) {
-      const next = new Array<number>(dist.length + 1).fill(0);
-      for (let j = 0; j < dist.length; j++) {
-        next[j] += dist[j] * (1 - pass[i]);
-        next[j + 1] += dist[j] * pass[i];
-      }
-      dist = next;
-    }
+    // how many of the drawn members pass their threshold
+    const dist = successCountDistribution(members.map((i) => pass[i]));
     for (let j = 0; j < dist.length; j++) exact[j] += pDrawn * dist[j];
   }
   return exact;
 }
 
+/**
+ * Chance that a draw of `slots` types from `pool` lands every required stat and at
+ * least `need` of the optional ones. Given the required stats are drawn, the rest of the
+ * draw is a smaller draw that {@link rerollHitDistribution} already solves.
+ */
+function drawChance(
+  required: readonly ValueConstraint[],
+  optional: readonly ValueConstraint[],
+  need: number,
+  slots: number,
+  pool: number,
+): ProbabilityResult {
+  const base = fullEchoProbability(required, slots, pool);
+  if (need <= 0) return base;
+  const drawn = new Set(required.map((c) => c.typeId));
+  const atLeastNeed = (stats: readonly ValueConstraint[]) =>
+    atLeastCount(rerollHitDistribution(stats, drawn, slots, pool), need);
+  const typeProbability =
+    base.typeProbability * atLeastNeed(optional.map((c) => ({ typeId: c.typeId })));
+  const probability = base.probability * atLeastNeed(optional);
+  return oddsResult(
+    typeProbability,
+    typeProbability > 0 ? probability / typeProbability : 0,
+    probability,
+  );
+}
+
+/** The chance a whole echo, rolled from +0 to +25, meets the goal. */
+export function goalProbability(goal: Goal): ProbabilityResult {
+  return goalReachProbability(goal, []);
+}
+
+/**
+ * Probability that an echo with these substats already revealed still ends up
+ * meeting the whole goal. The unrevealed slots are a uniform draw from the types
+ * not yet on the echo, so this is a fresh-echo draw over the smaller pool. A required
+ * stat already revealed below its threshold can never be fixed: that gives 0.
+ */
+export function goalReachProbability(
+  goal: Goal,
+  revealed: readonly SubstatRoll[],
+): ProbabilityResult {
+  const rollOf = (c: ValueConstraint) => revealed.find((r) => r.typeId === c.typeId);
+  const failed = goal.required.some((c) => {
+    const roll = rollOf(c);
+    return !!roll && !meetsMin(roll, c.min);
+  });
+  if (failed) return oddsResult(0, 0, 0);
+  const missing = goal.required.filter((c) => !rollOf(c));
+  const optional = goal.set?.stats ?? [];
+  const landed = optional.filter((c) => hasLanded(c, revealed)).length;
+  return drawChance(
+    missing,
+    optional.filter((c) => !rollOf(c)),
+    (goal.set?.atLeast ?? 0) - landed,
+    MAX_SUBSTATS - revealed.length,
+    TOTAL_STAT_TYPES - revealed.length,
+  );
+}
+
+/**
+ * Data Modify: the chance one reroll finishes the goal, given the stats the echo keeps.
+ * A kept stat counts as landed, whatever its threshold (you kept it because it's right).
+ */
+export function rerollGoalProbability(
+  goal: Goal,
+  lockedIds: ReadonlySet<string>,
+): ProbabilityResult {
+  const optional = goal.set?.stats ?? [];
+  const kept = optional.filter((c) => lockedIds.has(c.typeId)).length;
+  return drawChance(
+    goal.required.filter((c) => !lockedIds.has(c.typeId)),
+    optional.filter((c) => !lockedIds.has(c.typeId)),
+    (goal.set?.atLeast ?? 0) - kept,
+    MAX_SUBSTATS - lockedIds.size,
+    TOTAL_STAT_TYPES - lockedIds.size,
+  );
+}
+
+/** Where a goal stands on one echo, counted in the slots the goal needs. */
+export interface GoalProgress {
+  total: number;
+  /** Needed slots filled by a stat that also meets its minimum roll. */
+  landed: number;
+  /** Needed slots that only a reroll can still fill. */
+  belowMinimum: number;
+  /** Needed slots not filled yet. */
+  missing: number;
+}
+
+export function goalProgress(goal: Goal, revealed: readonly SubstatRoll[]): GoalProgress {
+  const rollOf = (c: ValueConstraint) => revealed.find((r) => r.typeId === c.typeId);
+  const progress = { total: goal.required.length, landed: 0, belowMinimum: 0, missing: 0 };
+  for (const c of goal.required) {
+    const roll = rollOf(c);
+    if (!roll) progress.missing++;
+    else if (!meetsMin(roll, c.min)) progress.belowMinimum++;
+    else progress.landed++;
+  }
+  if (goal.set) {
+    const { atLeast, stats } = goal.set;
+    const hits = stats.filter((c) => hasLanded(c, revealed)).length;
+    const open = stats.filter((c) => !rollOf(c)).length;
+    const landed = Math.min(hits, atLeast);
+    const stillPossible = Math.min(atLeast - landed, open);
+    progress.total += atLeast;
+    progress.landed += landed;
+    progress.missing += stillPossible;
+    progress.belowMinimum += atLeast - landed - stillPossible;
+  }
+  return progress;
+}
+
+/** Goal stats that could still help this echo: the next tune is worth watching for them. */
+export function statsStillWanted(goal: Goal, revealed: readonly SubstatRoll[]): string[] {
+  const present = new Set(revealed.map((r) => r.typeId));
+  const wanted = goal.required.filter((c) => !present.has(c.typeId)).map((c) => c.typeId);
+  if (!goal.set) return wanted;
+  const hits = goal.set.stats.filter((c) => hasLanded(c, revealed)).length;
+  if (hits >= goal.set.atLeast) return wanted;
+  return [...wanted, ...goal.set.stats.filter((c) => !present.has(c.typeId)).map((c) => c.typeId)];
+}
+
 /** Probability that the next tuned substat is one specific not-yet-present type. */
-export function nextSubstatProbability(
-  alreadyTuned: number,
-  totalTypes = TOTAL_STAT_TYPES,
-): number {
-  const remaining = totalTypes - alreadyTuned;
+export function nextSubstatProbability(alreadyTuned: number): number {
+  const remaining = TOTAL_STAT_TYPES - alreadyTuned;
   return remaining > 0 ? 1 / remaining : 0;
 }

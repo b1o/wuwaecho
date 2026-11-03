@@ -1,4 +1,4 @@
-/** Broad grouping used for colour-coding and filtering in the UI. */
+/** Broad grouping: the bands of the stat list, and the pip colors of the share card. */
 export type StatCategory = 'flat' | 'percent' | 'amplify' | 'crit' | 'utility';
 
 /** One possible roll value of a substat together with its probability weight. */
@@ -33,12 +33,20 @@ export interface ValueConstraint {
   readonly min?: number;
 }
 
-/** Echo rarity (star count). Determines max level, EXP curve, and substat slots. */
-export type Rarity = 2 | 3 | 4 | 5;
+/** "At least N of these stats": any N of them satisfy this part of a goal. */
+export interface StatSet {
+  readonly atLeast: number;
+  readonly stats: readonly ValueConstraint[];
+}
 
-/** Persisted state of a single echo being crafted in the simulator. */
+/** What a finished echo must land: every required stat, and enough of the optional set. */
+export interface Goal {
+  readonly required: readonly ValueConstraint[];
+  readonly set: StatSet | null;
+}
+
+/** Persisted state of a single 5★ echo being crafted in the simulator. */
 export interface EchoState {
-  readonly rarity: Rarity;
   /** Total accumulated Echo EXP fed into this echo. */
   readonly xp: number;
   /** Substats revealed so far, in reveal order. */

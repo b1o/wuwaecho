@@ -1,41 +1,54 @@
-import { ChangeDetectionStrategy, Component, computed, inject, model, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { CostLedger } from '../../../core/cost';
+import { estimateMaxOut } from '../../../core/estimate';
+import { formatInt, formatQty } from '../../../core/format';
+import { toggleKept } from '../../../core/goal';
+import { goalReachProbability } from '../../../core/probability';
+import {
+  DISCARD_TUNER_REFUND,
+  discardExpRefund,
+  expInPremiumTubes,
+} from '../../../data/economy.config';
+import { MAX_KEPT_STATS } from '../../../data/substats.data';
 import { EchoStore } from '../../../services/echo-store';
 import { GoalStore } from '../../../services/goal-store';
 import { SimConfig } from '../../../services/sim-config';
-import { StatType } from '../../../core/models';
-import { formatInt, formatPercent } from '../../../core/format';
-import { nextSubstatProbability } from '../../../core/probability';
-import { estimateFullSend } from '../../../core/estimate';
-import { xpForLevel } from '../../../core/echo-engine';
-import { TUNE_TUNER_COST, tubeCounts, tubesForXp } from '../../../data/economy.config';
-import { CostLedger } from '../../../core/cost';
 import { CostLedgerComponent } from '../../../shared/cost-ledger/cost-ledger';
-import { EchoCard } from '../echo-card/echo-card';
-import { XpFeeder } from '../xp-feeder/xp-feeder';
-import { RerollPanel } from '../reroll-panel/reroll-panel';
-import { ActivatedRoute } from '@angular/router';
-import { GoalPicker, MinChange } from '../../../shared/goal-picker/goal-picker';
 import { EstimateReadout } from '../../../shared/estimate-readout/estimate-readout';
+import { GoalDialog } from '../../../shared/goal-dialog/goal-dialog';
+import { OddsPanel } from '../../../shared/odds-panel/odds-panel';
+import { ProbabilityReadout } from '../../../shared/probability-readout/probability-readout';
+import { WwButton, WwCollapsible, WwSegmented, WwSegOption, WwStage } from '../../../ui';
+import { EchoCard } from '../echo-card/echo-card';
+import { RerollPanel } from '../reroll-panel/reroll-panel';
 import { RunConsole } from '../run-console/run-console';
 import { SimConfigPanel } from '../sim-config-panel/sim-config-panel';
-import { CurrencyKind, WwButton, WwCurrency, WwSegmented, WwSegOption } from '../../../ui';
+import { TuneControls } from '../tune-controls/tune-controls';
+import { XpFeeder } from '../xp-feeder/xp-feeder';
+import { echoVerdict } from './echo-verdict';
 
 type SimMode = 'manual' | 'auto';
 
 @Component({
   selector: 'app-simulator-page',
+  host: { class: 'block' },
   imports: [
     EchoCard,
     XpFeeder,
     RerollPanel,
-    GoalPicker,
     EstimateReadout,
+    ProbabilityReadout,
+    GoalDialog,
+    OddsPanel,
+    CostLedgerComponent,
     RunConsole,
     SimConfigPanel,
-    CostLedgerComponent,
+    TuneControls,
     WwButton,
-    WwCurrency,
     WwSegmented,
+    WwStage,
+    WwCollapsible,
   ],
   templateUrl: './simulator-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,18 +56,15 @@ type SimMode = 'manual' | 'auto';
 export class SimulatorPage {
   protected readonly store = inject(EchoStore);
   protected readonly goalStore = inject(GoalStore);
-  protected readonly config = inject(SimConfig);
-  protected readonly fmt = formatInt;
-  protected readonly pct = formatPercent;
-  protected readonly tunerCost = TUNE_TUNER_COST;
+  private readonly config = inject(SimConfig);
 
   private readonly queryParams = inject(ActivatedRoute).snapshot.queryParamMap;
 
   /** Dev-only SimConfig panel, gated once on the `?dev` query flag. */
   protected readonly showDevPanel = this.queryParams.has('dev');
 
-  /** Manual single-echo crafting vs. bulk automation. `?mode=auto` deep-links
-   *  straight to the automation view (the calculator's compare-routes hint). */
+  /** Manual single-echo crafting vs. bulk automation. `?mode=auto` opens the automation
+   *  view: the calculator's "Run this goal in bulk". */
   protected readonly mode = signal<SimMode>(
     this.queryParams.get('mode') === 'auto' ? 'auto' : 'manual',
   );
@@ -63,38 +73,30 @@ export class SimulatorPage {
     { label: 'Automation', value: 'auto' },
   ];
 
-  /** Whether the goal picker is expanded. */
-  protected readonly showTargets = signal(false);
-  protected readonly levelToTargetValue = signal<number>(15);
+  /** Data Modify's lock choice; may reference stats no longer on the echo. */
+  private readonly keptIds = signal<ReadonlySet<string>>(new Set());
+  /** The locks that still apply: a reroll or an undo can take a stat off the echo. */
+  protected readonly kept = computed<ReadonlySet<string>>(() => {
+    const present = new Set(this.store.echo().substats.map((s) => s.typeId));
+    return new Set([...this.keptIds()].filter((id) => present.has(id)));
+  });
+  protected readonly maxKept = MAX_KEPT_STATS;
 
-  /** Live full-send cost forecast for the current goal (null until a stat is set). */
+  protected toggleKept(id: string): void {
+    this.keptIds.set(toggleKept(this.kept(), id, MAX_KEPT_STATS));
+  }
+
+  /**
+   * Live max-every-echo cost forecast for the current goal: null until a stat is set, and
+   * on a finished echo, because it prices crafting a new echo from scratch.
+   */
   protected readonly estimate = computed(() =>
-    this.goalStore.size()
-      ? estimateFullSend(this.goalStore.goal(), {
+    this.goalStore.size() && !this.store.isComplete()
+      ? estimateMaxOut(this.goalStore.goal(), {
           policy: this.config.tubePolicy(),
         })
       : null,
   );
-  /** Whether the manual tube-feeding console is expanded. */
-  protected readonly showFeeder = signal(false);
-
-  /** Level the primary action advances to: the next milestone, else max level. */
-  protected readonly levelTarget = computed(
-    () => this.store.nextMilestone() ?? this.store.maxLevel(),
-  );
-  /** XP still needed to reach {@link levelTarget}. */
-  protected readonly xpToTarget = computed(() => {
-    const echo = this.store.echo();
-    return Math.max(0, xpForLevel(echo.rarity, this.levelTarget()) - echo.xp);
-  });
-  /** The XP cost expressed as sealed tubes, per tier for the icon strip. */
-  protected readonly tubesToTarget = computed(() =>
-    tubesForXp(this.xpToTarget(), this.config.tubePolicy()),
-  );
-
-  protected tubeKind(id: string): CurrencyKind {
-    return ('tube-' + id) as CurrencyKind;
-  }
 
   /** Everything consumed this session, as a ledger for the icon strip. */
   protected readonly sessionCost = computed<CostLedger>(() => ({
@@ -110,41 +112,27 @@ export class SimulatorPage {
     return !!(l.tuners || l.transducers || l.shell || Object.values(l.tubes).some(Boolean));
   });
 
-  /** Probability a specific not-yet-present type is the next reveal (1/(13-n)). */
-  protected readonly perStatChance = computed(() =>
-    nextSubstatProbability(this.store.echo().substats.length),
+  /** Chance this echo still reaches the goal, given what it has revealed so far. */
+  protected readonly reach = computed(() =>
+    goalReachProbability(this.goalStore.goal(), this.store.echo().substats),
   );
 
-  /** Goal stats not yet on the echo. */
-  protected readonly targetsRemaining = computed(() => {
-    const present = new Set(this.store.echo().substats.map((s) => s.typeId));
-    return [...this.goalStore.ids()].filter((id) => !present.has(id));
+  protected readonly verdict = computed(() =>
+    echoVerdict({
+      goal: this.goalStore.goal(),
+      substats: this.store.echo().substats,
+      isComplete: this.store.isComplete(),
+      reachProbability: this.reach().probability,
+    }),
+  );
+
+  /** What scrapping the current echo returns; null until it has absorbed something. */
+  protected readonly scrapRefund = computed(() => {
+    const xp = this.store.echo().xp;
+    if (!xp) return null;
+    return {
+      tubes: formatQty(expInPremiumTubes(discardExpRefund(xp))),
+      tuners: formatInt(this.store.tunersSpent() * DISCARD_TUNER_REFUND),
+    };
   });
-
-  /** Chance the next tune reveals ANY still-wanted goal stat. */
-  protected readonly chanceHitTarget = computed(
-    () => this.targetsRemaining().length * this.perStatChance(),
-  );
-
-  protected levelUp(): void {
-    if (this.store.nextMilestone() !== null) this.store.feedToMilestone();
-    else this.store.feedTubes(tubeCounts(this.xpToTarget(), this.config.tubePolicy()));
-  }
-
-  protected onGoalPick(stat: StatType): void {
-    this.goalStore.toggle(stat.id);
-  }
-
-  protected onGoalMin(change: MinChange): void {
-    this.goalStore.setMin(change.id, change.min);
-  }
-
-  protected levelUpToTarget(): void {
-    if(this.levelToTargetValue() <= this.store.level()) return;
-    if(this.levelToTargetValue() > this.store.maxLevel()) {
-      this.store.levelAndTuneToMax();
-      return;
-    }
-    this.store.levelAndTuneToTargetLevel(this.levelToTargetValue());
-  }
 }

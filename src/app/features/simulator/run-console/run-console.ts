@@ -2,43 +2,31 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { GoalStore } from '../../../services/goal-store';
 import { SimRunner } from '../../../services/sim-runner';
 import { SimConfig } from '../../../services/sim-config';
-import { formatInt } from '../../../core/format';
-import { estimateStrategy } from '../../../core/estimate';
-import { CostLedger, EMPTY_LEDGER, scaleLedger } from '../../../core/cost';
-import { SubstatRoll } from '../../../core/models';
-import { Strategy } from '../../../core/strategy';
-import { formatStatValue, statById } from '../../../data/substats.data';
-import { tubesExp } from '../../../data/economy.config';
+import { ROUTE_LABELS } from '../../../core/routes';
+import { estimateStrategy } from '../../../core/strategy-estimate';
+import { goalProbability } from '../../../core/probability';
+import { splitRecycledTubes } from '../../../core/cost';
+import { ruleProblem, Strategy } from '../../../core/strategy';
 import { EstimateReadout } from '../../../shared/estimate-readout/estimate-readout';
 import { CostLedgerComponent } from '../../../shared/cost-ledger/cost-ledger';
 import { StatFrequency } from '../../../shared/stat-frequency/stat-frequency';
 import { MethodComparison } from '../../../shared/method-comparison/method-comparison';
 import { StrategyBuilder } from '../strategy-builder/strategy-builder';
 import { SubstatSlot } from '../substat-slot/substat-slot';
-import { WwButton, WwSegmented, WwSegOption } from '../../../ui';
+import { GoalSlots } from '../../../shared/goal-slots/goal-slots';
+import { ProbabilityReadout } from '../../../shared/probability-readout/probability-readout';
+import { WwButton, WwIntPipe, WwSegmented, WwSegOption, WwStage } from '../../../ui';
 
-type Method = 'full' | 'scrap';
-
-interface GoalChip {
-  id: string;
-  label: string;
-  category: string;
-  min?: number;
-  minText: string;
-}
-
-interface WinnerSlot {
-  index: number;
-  roll: SubstatRoll;
-}
+type Method = 'max' | 'scrap';
 
 /**
- * The automation stage: pick a method, forecast the cost, then run until the goal
- * is hit (or you stop it) — with a live cost ledger, stat-frequency
- * block, and the winning echo. Reads the goal straight from {@link GoalStore}.
+ * The automation page: set the goal, pick a method, forecast the cost, then run
+ * until the goal is hit (or you stop it) — with a live cost ledger, stat-frequency
+ * block, and the winning echo. Projects the page's tabs into its heading.
  */
 @Component({
   selector: 'app-run-console',
+  host: { class: 'block' },
   imports: [
     EstimateReadout,
     CostLedgerComponent,
@@ -46,8 +34,12 @@ interface WinnerSlot {
     MethodComparison,
     StrategyBuilder,
     SubstatSlot,
+    GoalSlots,
+    ProbabilityReadout,
     WwButton,
+    WwIntPipe,
     WwSegmented,
+    WwStage,
   ],
   templateUrl: './run-console.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -56,12 +48,11 @@ export class RunConsole {
   protected readonly goalStore = inject(GoalStore);
   protected readonly runner = inject(SimRunner);
   private readonly config = inject(SimConfig);
-  protected readonly fmt = formatInt;
 
-  protected readonly method = signal<Method>('full');
+  protected readonly method = signal<Method>('max');
   protected readonly methodOptions: WwSegOption<Method>[] = [
-    { label: 'Full send', value: 'full' },
-    { label: 'Tune & scrap', value: 'scrap' },
+    { label: ROUTE_LABELS.max, value: 'max' },
+    { label: ROUTE_LABELS.scrap, value: 'scrap' },
   ];
 
   /** Strategy emitted by the builder (used only when method = scrap). */
@@ -69,9 +60,14 @@ export class RunConsole {
 
   protected readonly hasGoal = computed(() => this.goalStore.size() > 0);
 
-  /** Effective strategy for the active method: full send is the empty strategy. */
+  /** Effective strategy for the active method: max every echo is the empty strategy. */
   protected readonly activeStrategy = computed<Strategy>(() =>
     this.method() === 'scrap' ? this.strategy() : [],
+  );
+
+  /** A rule that can never pass scraps every echo, so the run would never end. */
+  protected readonly endless = computed(() =>
+    this.activeStrategy().some((rule) => ruleProblem(rule, this.goalStore.goal())),
   );
 
   protected readonly estimate = computed(() =>
@@ -83,53 +79,18 @@ export class RunConsole {
       : null,
   );
 
-  protected readonly goalChips = computed<GoalChip[]>(() =>
-    this.goalStore.goal().map((c) => {
-      const stat = statById(c.typeId);
-      return {
-        id: c.typeId,
-        label: stat.label,
-        category: stat.category,
-        min: c.min,
-        minText: c.min != null ? `≥ ${formatStatValue(stat, c.min)}` : '',
-      };
-    }),
+  protected readonly odds = computed(() => goalProbability(this.goalStore.goal()));
+
+  protected readonly tubeSplit = computed(() =>
+    splitRecycledTubes(this.runner.totals().tubes, this.runner.returnedExp()),
   );
 
-  protected readonly winnerSlots = computed<WinnerSlot[]>(() => {
-    const w = this.runner.winner();
-    return w ? w.substats.map((roll, index) => ({ index, roll })) : [];
-  });
-
-  /**
-   * Split the tubes fed into what came back from discarded echoes vs what you
-   * actually supply from your own stock. Both are the gross tube ledger scaled
-   * by the recycled EXP fraction, so they sum back to the tubes fed.
-   */
-  protected readonly tubeSplit = computed(() => {
-    const gross = this.runner.totals().tubes;
-    const grossExp = tubesExp(gross);
-    const recovered = this.runner.returnedExp();
-    const recycledFraction = grossExp > 0 ? Math.min(1, recovered / grossExp) : 0;
-    const tubesOnly: CostLedger = { ...EMPTY_LEDGER, tubes: gross };
-    return {
-      hasRecycled: recovered > 0 && grossExp > 0,
-      recycledPct: Math.round(recycledFraction * 100),
-      fromStock: scaleLedger(tubesOnly, 1 - recycledFraction),
-      recycled: scaleLedger(tubesOnly, recycledFraction),
-    };
-  });
-
   protected start(): void {
-    if (!this.hasGoal() || this.runner.running) return;
+    if (!this.hasGoal() || this.endless() || this.runner.running) return;
     void this.runner.start(this.goalStore.goal(), this.activeStrategy(), {
       chunk: this.config.chunkSize(),
       policy: this.config.tubePolicy(),
       seed: this.config.seedOverride() ?? undefined,
     });
-  }
-
-  protected stop(): void {
-    this.runner.stop();
   }
 }

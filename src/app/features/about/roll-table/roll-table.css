@@ -1,56 +1,54 @@
-/* Skin for the official roll table. ViewEncapsulation.None + @layer
-   components keeps the cascade identical to the other table skins:
-   Tailwind utilities in the template still win over it.
+/* The table needs about 600px. In less, each substat is a card: its label on top, its roll
+   tiers wrapping four across. The same markup becomes a real table when the column has room. */
+:host {
+  display: block;
+  container-type: inline-size;
+}
 
-   Mobile first: the table is too wide for a phone, so each substat is a
-   card — its label on top, its roll tiers wrapping four across. From sm
-   up the same markup becomes a real table, tiers as aligned columns. */
-@layer components {
-  .rolls {
-    display: block;
-    font-size: 12px;
-  }
+.rolls {
+  display: block;
+  font-size: 12px;
+
   /* the tier numbers only make sense once the cells line up in columns */
-  .rolls thead {
+  & thead {
     display: none;
   }
-  .rolls tbody {
+  & tbody {
     display: flex;
     flex-direction: column;
     gap: 6px;
   }
-  .rolls tbody tr {
+  & tbody tr {
     display: flex;
     flex-wrap: wrap;
     padding: 8px 10px 6px;
     border-radius: var(--radius-row);
     background: var(--color-glass);
   }
-  .rolls tbody th {
+  & tbody th {
     flex: 0 0 100%;
     padding: 0 0 6px;
     text-align: left;
     font-weight: 400;
   }
-  .rolls tbody td {
+  & tbody td {
     flex: 0 0 25%;
     padding: 3px 2px;
     text-align: center;
   }
-  /* a card just stops after the last tier — nothing to keep aligned here */
-  .rolls tbody td.is-empty {
+  /* a card just stops after the last tier: nothing to keep aligned here */
+  & tbody td.is-empty {
     display: none;
   }
 
-  @media (width >= 40rem) {
-    .rolls {
-      display: table;
-      border-collapse: collapse;
-    }
-    .rolls thead {
+  @container (width >= 600px) {
+    display: table;
+    border-collapse: collapse;
+
+    & thead {
       display: table-header-group;
     }
-    .rolls thead th {
+    & thead th {
       padding: 0 5px 7px;
       text-align: center;
       font-size: 10px;
@@ -58,33 +56,33 @@
       letter-spacing: 0.06em;
       color: var(--color-ink-faint);
     }
-    .rolls thead th:first-child {
+    & thead th:first-child {
       text-align: left;
     }
-    .rolls tbody {
+    & tbody {
       display: table-row-group;
     }
-    .rolls tbody tr {
+    & tbody tr {
       display: table-row;
       padding: 0;
       background: transparent;
     }
-    .rolls tbody tr:nth-child(odd) {
+    & tbody tr:nth-child(odd) {
       background: var(--color-glass);
     }
-    .rolls tbody th {
+    & tbody th {
       padding: 5px 10px 5px 8px;
     }
-    .rolls tbody td {
+    & tbody td {
       padding: 4px 5px;
     }
-    .rolls tbody td.is-empty {
+    & tbody td.is-empty {
       display: table-cell;
     }
-    .rolls tbody tr > :first-child {
+    & tbody tr > :first-child {
       border-radius: var(--radius-row) 0 0 var(--radius-row);
     }
-    .rolls tbody tr > :last-child {
+    & tbody tr > :last-child {
       border-radius: 0 var(--radius-row) var(--radius-row) 0;
     }
   }

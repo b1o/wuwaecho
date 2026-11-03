@@ -1,17 +1,19 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  ViewEncapsulation,
+  booleanAttribute,
   computed,
   inject,
+  input,
+  output,
 } from '@angular/core';
 import { EchoStore } from '../../../services/echo-store';
 import { GoalStore } from '../../../services/goal-store';
 import { LEVELS_PER_SUBSTAT } from '../../../data/economy.config';
 import { SubstatRoll } from '../../../core/models';
-import { formatInt } from '../../../core/format';
+import { MAX_SUBSTATS, statById } from '../../../data/substats.data';
 import { SubstatSlot, SlotStatus } from '../substat-slot/substat-slot';
-import { WwMeter } from '../../../ui';
+import { WwIntPipe, WwKeepButton, WwMeter } from '../../../ui';
 
 interface SlotView {
   index: number;
@@ -22,31 +24,37 @@ interface SlotView {
   justRevealed: boolean;
 }
 
-/** The echo panel: name, level + XP meter, and the substat slot list. */
+/** The echo panel: name, level + XP meter, and the substat slot list. Projects the page's tabs. */
 @Component({
   selector: 'app-echo-card',
-  imports: [SubstatSlot, WwMeter],
+  host: { class: 'block' },
+  imports: [SubstatSlot, WwIntPipe, WwKeepButton, WwMeter],
   templateUrl: './echo-card.html',
-  // ViewEncapsulation.None keeps the chip skin under @layer components.
   styleUrl: './echo-card.css',
-  encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EchoCard {
   protected readonly store = inject(EchoStore);
   private readonly goalStore = inject(GoalStore);
-  protected readonly fmt = formatInt;
-  protected readonly levelsPerSubstat = LEVELS_PER_SUBSTAT;
 
-  protected readonly stars = computed(() => '★'.repeat(this.store.rarity()));
+  /** Show a lock on each filled slot (a finished echo, ready for Data Modify). */
+  readonly keepable = input(false, { transform: booleanAttribute });
+  /** The stats locked to keep; the page owns this choice. */
+  readonly kept = input<ReadonlySet<string>>(new Set());
+  /** False at the lock limit, so stats not yet kept can't be. */
+  readonly canKeepMore = input(true);
+  readonly keepToggled = output<string>();
+
+  protected label(id: string): string {
+    return statById(id).label;
+  }
 
   protected readonly slots = computed<SlotView[]>(() => {
     const substats = this.store.echo().substats;
-    const total = this.store.substatSlots();
     const unlocked = this.store.unlockedSlots();
     const targets = this.goalStore.ids();
     const last = this.store.lastReveal();
-    return Array.from({ length: total }, (_, i): SlotView => {
+    return Array.from({ length: MAX_SUBSTATS }, (_, i): SlotView => {
       const roll = i < substats.length ? substats[i] : null;
       const status: SlotStatus = roll ? 'filled' : i < unlocked ? 'ready' : 'locked';
       return {

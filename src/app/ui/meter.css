@@ -1,20 +1,17 @@
-/* Skin for <ww-meter>. ViewEncapsulation.None + @layer components keeps
-   the cascade identical to when this lived in styles.css. */
-@layer components {
-  ww-meter {
-    display: block;
-    height: 6px;
-    border-radius: calc(infinity * 1px);
-    background: rgba(3, 8, 14, 0.55);
-    box-shadow: inset 0 0 0 1px rgba(242, 246, 250, 0.12);
-    overflow: hidden;
-  }
-  ww-meter .fill {
-    display: block;
-    height: 100%;
-    border-radius: inherit;
-    background: linear-gradient(90deg, #d9bd72, var(--color-gold-bright));
-    box-shadow: 0 0 8px rgba(247, 231, 174, 0.55);
-    transition: width 0.35s ease;
-  }
+:host {
+  display: block;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(3, 8, 14, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(242, 246, 250, 0.12);
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #d9bd72, var(--color-gold-bright));
+  box-shadow: 0 0 8px rgba(247, 231, 174, 0.55);
+  transition: width 0.35s ease;
 }

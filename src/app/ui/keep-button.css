@@ -1,0 +1,10 @@
+:host {
+  display: inline-flex;
+}
+
+.slot-keep.is-on {
+  background: var(--color-gold);
+  color: #232014;
+  text-shadow: none;
+  box-shadow: none;
+}

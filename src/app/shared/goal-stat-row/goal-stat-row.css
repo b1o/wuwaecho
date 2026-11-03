@@ -1,0 +1,9 @@
+:host {
+  display: block;
+}
+
+.slot-remove {
+  background: none;
+  box-shadow: none;
+  color: var(--color-ink-dim);
+}

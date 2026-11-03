@@ -1,15 +1,15 @@
 <!-- tube steppers -->
 <div class="flex flex-col gap-1.5">
   @for (tube of tubes; track tube.id) {
-    <ww-stat-row>
-      <ww-currency [kind]="tubeKind(tube.id)" />
+    <div class="tube-row">
+      <ww-currency [kind]="tubeCurrency(tube.id)" />
       <div class="min-w-0 flex-1 py-1">
         <div class="truncate text-[13px]">{{ tube.short }}</div>
-        <div class="num text-[11px] text-ink-faint">{{ fmt(tube.exp) }} XP</div>
+        <div class="num text-[11px] text-ink-faint">{{ tube.exp | wwInt }} XP</div>
       </div>
       <button
-        ww-icon-button
-        size="sm"
+        type="button"
+        class="icon-button"
         (click)="adjust(tube.id, -1)"
         [disabled]="!count(tube.id)"
         aria-label="Remove one"
@@ -17,16 +17,18 @@
         −
       </button>
       <span class="num w-7 text-center text-sm font-bold">{{ count(tube.id) }}</span>
-      <button ww-icon-button size="sm" (click)="adjust(tube.id, 1)" aria-label="Add one">+</button>
+      <button type="button" class="icon-button" (click)="adjust(tube.id, 1)" aria-label="Add one">
+        +
+      </button>
       <button ww-button variant="ghost" size="sm" (click)="adjust(tube.id, 10)">+10</button>
-    </ww-stat-row>
+    </div>
   }
 </div>
 
 <!-- staged totals + feed -->
 <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
   <div class="num text-xs text-ink-dim">
-    Staged: <span class="font-bold text-ink">{{ fmt(stagedExp()) }}</span> XP
+    Staged: <span class="font-bold text-ink">{{ stagedExp() | wwInt }}</span> XP
   </div>
   <div class="flex items-center gap-3">
     @if (hasStaged()) {

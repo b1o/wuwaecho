@@ -1,4 +1,5 @@
-import { SubstatRoll } from './models';
+import { Goal, SubstatRoll } from './models';
+import { goalIds, goalSlots } from './goal';
 
 /**
  * One "tune & scrap" rule, evaluated right after its milestone tune: among the
@@ -14,7 +15,7 @@ export interface ScrapRule {
   readonly atLeast: number;
 }
 
-/** A full method-2 strategy. Empty array = full send (never discards). */
+/** A full tune & scrap strategy. Empty array = max every echo (never discards). */
 export type Strategy = readonly ScrapRule[];
 
 /**
@@ -33,12 +34,32 @@ export function evaluateRules(
   return hits >= rule.atLeast ? 'continue' : 'discard';
 }
 
+/** The stat types a rule counts, for this goal. */
+export function rulePool(rule: ScrapRule, goal: Goal): ReadonlySet<string> {
+  return rule.pool === 'goal' ? goalIds(goal) : new Set(rule.pool);
+}
+
+/**
+ * What is wrong with a rule that can never pass, or an empty string for a sound rule. Such a
+ * rule scraps every echo, so a run with it would never end.
+ */
+export function ruleProblem(rule: ScrapRule, goal: Goal): string {
+  const poolSize = rulePool(rule, goal).size;
+  if (rule.atLeast > rule.afterTune) {
+    return `Can't need ${rule.atLeast} hits in only ${rule.afterTune} tunes.`;
+  }
+  if (rule.atLeast > poolSize) {
+    return `Only ${poolSize} stat${poolSize === 1 ? '' : 's'} in the pool.`;
+  }
+  return '';
+}
+
 /** A named, self-describing strategy the UI offers as a starting point. */
 export interface StrategyPreset {
   readonly id: 'strict' | 'crit-hardcore' | 'lenient';
   readonly label: string;
   readonly description: string;
-  build(goalIds: ReadonlySet<string>): Strategy;
+  build(goal: Goal): Strategy;
 }
 
 export const STRATEGY_PRESETS: readonly StrategyPreset[] = [
@@ -46,8 +67,8 @@ export const STRATEGY_PRESETS: readonly StrategyPreset[] = [
     id: 'strict',
     label: 'Strict',
     description: 'Every tune must be a goal stat — scrap the moment one misses.',
-    build: (goalIds) =>
-      Array.from({ length: Math.min(4, goalIds.size) }, (_, i) => ({
+    build: (goal) =>
+      Array.from({ length: Math.min(4, goalSlots(goal)) }, (_, i) => ({
         afterTune: (i + 1) as ScrapRule['afterTune'],
         pool: 'goal',
         atLeast: i + 1,

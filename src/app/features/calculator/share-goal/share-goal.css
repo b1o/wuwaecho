@@ -1,0 +1,61 @@
+:host {
+  display: block;
+}
+.share-button {
+  min-width: 92px;
+}
+.share-panel {
+  max-width: 480px;
+  margin-top: 8px;
+}
+.share-frame {
+  overflow: hidden;
+  /* a real border: the card's dark colors merge with the page behind it */
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-panel);
+  background: var(--color-sky-1);
+}
+.share-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: opacity 0.12s ease;
+}
+/* a card for an older goal must not read as these odds */
+.share-frame.is-stale img {
+  opacity: 0.35;
+}
+.share-foot {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 8px;
+}
+.share-failed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1200 / 630;
+  margin: 0;
+  padding: 16px;
+  font-size: 13px;
+  text-align: center;
+  color: var(--color-ink-dim);
+}
+.share-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-ink-dim);
+}
+.share-link {
+  display: block;
+  width: 100%;
+  min-height: 36px;
+  margin-top: 4px;
+  padding: 0 8px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 4px;
+  background: var(--color-sky-1);
+  color: var(--color-ink);
+  font-size: 12px;
+}

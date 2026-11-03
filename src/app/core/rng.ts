@@ -41,8 +41,3 @@ export function rollValue(rolls: readonly RollBucket[], rng: Rng = Math.random):
   );
   return rolls[i < 0 ? 0 : i].value;
 }
-
-/** Uniformly pick one element of a non-empty array. */
-export function pickOne<T>(items: readonly T[], rng: Rng = Math.random): T {
-  return items[Math.floor(rng() * items.length)];
-}

@@ -1,0 +1,38 @@
+:host {
+  display: block;
+}
+
+/* the pill's focus ring, which a form can't show by itself */
+.level-to:has(.level-to-run:focus-visible) {
+  outline: 1px solid var(--color-gold);
+  outline-offset: 3px;
+}
+
+/* the whole pill is the button, except the input */
+.level-to-run {
+  outline: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+}
+
+.level-target {
+  position: relative;
+  width: 40px;
+  border: 1px solid;
+  border-color: inherit;
+  border-radius: 4px;
+  background: transparent;
+  font-size: 13px;
+  text-align: center;
+  color: var(--color-ink-dim);
+  outline: none;
+
+  &.is-invalid {
+    border-color: var(--color-ember);
+  }
+}

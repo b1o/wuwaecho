@@ -1,3 +1,5 @@
+import { tubesExp } from '../data/economy.config';
+
 /**
  * The single cost shape shared by the manual store, estimates, and bulk runners.
  * Tracks everything a crafting run consumes; irrelevant fields stay zero.
@@ -24,8 +26,8 @@ export const EMPTY_LEDGER: CostLedger = {
   shell: 0,
 };
 
-/** Merge two tube-count records (skips non-positive entries). */
-function addTubes(
+/** Merge two tube-count records (skips zero entries). */
+export function addTubes(
   a: Readonly<Record<string, number>>,
   b: Readonly<Record<string, number>>,
 ): Record<string, number> {
@@ -57,5 +59,32 @@ export function scaleLedger(l: CostLedger, factor: number): CostLedger {
     tuners: l.tuners * factor,
     transducers: l.transducers * factor,
     shell: l.shell * factor,
+  };
+}
+
+/** A run's tubes, split into what scrapped echoes gave back and what your own stock paid. */
+export interface TubeSplit {
+  hasRecycled: boolean;
+  recycledPct: number;
+  fromStock: CostLedger;
+  recycled: CostLedger;
+}
+
+/**
+ * Both parts are the gross tubes scaled by the recycled EXP fraction, so they sum back to
+ * the tubes fed.
+ */
+export function splitRecycledTubes(
+  tubes: Readonly<Record<string, number>>,
+  recoveredExp: number,
+): TubeSplit {
+  const grossExp = tubesExp(tubes);
+  const recycledFraction = grossExp > 0 ? Math.min(1, recoveredExp / grossExp) : 0;
+  const tubesOnly: CostLedger = { ...EMPTY_LEDGER, tubes };
+  return {
+    hasRecycled: recoveredExp > 0 && grossExp > 0,
+    recycledPct: Math.round(recycledFraction * 100),
+    fromStock: scaleLedger(tubesOnly, 1 - recycledFraction),
+    recycled: scaleLedger(tubesOnly, recycledFraction),
   };
 }

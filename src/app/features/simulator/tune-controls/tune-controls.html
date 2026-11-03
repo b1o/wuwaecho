@@ -1,0 +1,49 @@
+@if (targetsRemaining().length) {
+  <p class="num mt-4 text-center text-xs text-ink-dim">
+    {{ perStatChance() | wwPercent }} per remaining stat ·
+    <span class="font-bold text-gold">{{ chanceHitTarget() | wwPercent }} to hit a target</span>
+    on the next tune
+  </p>
+}
+<p class="num mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-ink-dim">
+  <span>Next step costs</span>
+  @for (t of tubesToTarget(); track t.tube.id) {
+    <ww-currency [kind]="tubeCurrency(t.tube.id)" [value]="t.count" size="sm" />
+  }
+  <ww-currency kind="tuners" [value]="tunerCost" size="sm" />
+</p>
+<button ww-button class="cta mt-2.5" (click)="store.upgradeAndTune()">
+  @if (store.canTune()) {
+    Tune substat
+  } @else {
+    Upgrade to +{{ levelTarget() }} and tune
+  }
+</button>
+
+<div class="mt-5 grid grid-cols-3 gap-3">
+  <button ww-button variant="ghost" size="sm" (click)="store.levelAndTuneToMax()">Max out</button>
+  <button ww-button variant="ghost" size="sm" (click)="store.undo()" [disabled]="!store.canUndo()">
+    Undo
+  </button>
+  <button ww-button variant="ghost" size="sm" (click)="store.reset()">Reset</button>
+</div>
+<div class="mt-3 flex justify-center">
+  <!-- one pill, as in the game; the submit button covers it all except the input -->
+  <form
+    ww-button
+    variant="ghost"
+    size="sm"
+    class="level-to"
+    (submit)="$event.preventDefault(); levelToTarget()"
+  >
+    <button type="submit" class="level-to-run">Level and tune to</button>
+    <input
+      type="text"
+      class="level-target"
+      [class.is-invalid]="!targetLevelValid()"
+      aria-label="Target level"
+      [value]="targetLevel()"
+      (input)="targetLevel.set(+$event.target.value)"
+    />
+  </form>
+</div>

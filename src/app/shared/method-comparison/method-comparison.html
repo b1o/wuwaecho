@@ -1,15 +1,15 @@
 @if (view(); as v) {
-  <div class="pane flex flex-col gap-3">
+  <div class="pane comp-pane flex flex-col gap-3">
     <div class="flex items-baseline justify-between gap-3">
       <span class="pane-title">Three ways to get there</span>
       <span class="num text-[11px] text-ink-faint">what each plan costs on average</span>
     </div>
 
-    <!-- becomes a scroll container only when the table genuinely can't fit -->
-    <div class="max-sm:overflow-x-auto">
-      <table class="comp w-full min-w-140 table-fixed">
+    <!-- all three plans fit any column: in a narrow one, the rows show only their icons -->
+    <div class="comp-wrap">
+      <table class="comp w-full table-fixed">
         <colgroup>
-          <col class="w-38" />
+          <col class="comp-name-col" />
           <col span="3" />
         </colgroup>
         <thead>
@@ -17,28 +17,19 @@
             <td></td>
             @for (plan of v.plans; track plan.id) {
               <th scope="col">
-                <!-- badge sits above so every plan name lands on the same line -->
+                <!-- badge sits above, and the cells align to the bottom, so every plan name
+                     lands on the same line even when a narrow column wraps a badge -->
                 <div
-                  class="num h-3.5 text-[10px] font-bold tracking-wide"
+                  class="num min-h-3.5 text-[10px] leading-3.5 font-bold tracking-wide"
                   [class.text-gold]="!plan.premium"
                   [class.text-ember]="plan.premium"
                 >
                   {{ plan.badge }}
                 </div>
                 <div class="mt-0.5 flex items-center gap-1.5">
-                  <span
-                    class="text-[13px] font-bold text-ink"
-                    (mouseenter)="toggleInfo(plan.id)"
-                    (mouseleave)="toggleInfo(plan.id)"
-                    >{{ plan.label }}</span
-                  >
-                  <span class="cur-pop relative inline-flex">
-                    <span
-                      class="cur-panel info-panel max-w-10 min-w-50"
-                      [class.is-open]="openInfo() === plan.id"
-                    >
-                      {{ plan.viable ? plan.blurb : plan.invalidReason }}
-                    </span>
+                  <span class="plan-name text-[13px] font-bold text-ink">{{ plan.label }}</span>
+                  <span class="plan-pop">
+                    <span class="plan-info">{{ plan.info }}</span>
                   </span>
                 </div>
               </th>
@@ -48,10 +39,10 @@
         <tbody>
           @for (row of v.rows; track row.kind) {
             <tr>
-              <th scope="row">
+              <th scope="row" [attr.title]="row.label">
                 <span class="flex items-center gap-2">
                   <ww-currency [kind]="row.kind" size="sm" />
-                  <span>{{ row.label }}</span>
+                  <span class="comp-name">{{ row.label }}</span>
                 </span>
               </th>
               @for (cellValue of row.cells; track $index) {

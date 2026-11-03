@@ -1,12 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { formatInt } from '../../core/format';
 import { statById } from '../../data/substats.data';
-import { WwMeter } from '../../ui';
+import { WwIntPipe, WwMeter } from '../../ui';
 
 interface FreqRow {
   id: string;
   label: string;
-  category: string;
   count: number;
 }
 
@@ -16,23 +14,21 @@ interface FreqRow {
  */
 @Component({
   selector: 'app-stat-frequency',
-  imports: [WwMeter],
+  host: { class: 'block' },
+  imports: [WwIntPipe, WwMeter],
   template: `
     @if (rows().length) {
-      <ul class="m-0 flex list-none flex-col gap-1 p-0">
+      <ul class="flex flex-col gap-1">
         @for (row of rows(); track row.id) {
-          <li
-            class="grid grid-cols-[8.5rem_1fr_2.5rem] items-center gap-2"
-            [class]="'cat-' + row.category"
-          >
+          <li class="grid grid-cols-[8.5rem_1fr_2.5rem] items-center gap-2">
             <span class="truncate text-xs text-ink-dim">{{ row.label }}</span>
             <ww-meter [value]="row.count" [max]="max()" />
-            <span class="num text-right text-xs font-bold">{{ fmt(row.count) }}</span>
+            <span class="num text-right text-xs font-bold">{{ row.count | wwInt }}</span>
           </li>
         }
       </ul>
     } @else {
-      <p class="num my-0 py-2 text-center text-xs text-ink-faint">No reveals yet</p>
+      <p class="num py-2 text-center text-xs text-ink-faint">No reveals yet</p>
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -40,15 +36,10 @@ interface FreqRow {
 export class StatFrequency {
   readonly counts = input.required<Readonly<Record<string, number>>>();
 
-  protected readonly fmt = formatInt;
-
   protected readonly rows = computed<FreqRow[]>(() =>
     Object.entries(this.counts())
       .filter(([, n]) => n > 0)
-      .map(([id, count]) => {
-        const stat = statById(id);
-        return { id, label: stat.label, category: stat.category, count };
-      })
+      .map(([id, count]) => ({ id, label: statById(id).label, count }))
       .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label)),
   );
 

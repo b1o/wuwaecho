@@ -1,10 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { echoesQuantile, Estimate } from '../../core/estimate';
-import { SEALED_TUBES, tubesExp } from '../../data/economy.config';
+import { premiumTubes } from '../../data/economy.config';
 import { WwCurrency, WwIntPipe, WwIntTitlePipe, WwOneInPipe, WwQtyPipe } from '../../ui';
 import { CostLedgerComponent } from '../cost-ledger/cost-ledger';
-
-const PREMIUM_EXP = SEALED_TUBES.find((t) => t.id === 'premium')!.exp;
 
 /** The luck spread's quantiles: how deep into bad luck each column reaches. */
 const SPREAD = [
@@ -21,6 +19,7 @@ const SPREAD = [
  */
 @Component({
   selector: 'app-estimate-readout',
+  host: { class: 'block' },
   imports: [CostLedgerComponent, WwCurrency, WwIntPipe, WwIntTitlePipe, WwOneInPipe, WwQtyPipe],
   template: `
     <div class="pane">
@@ -28,20 +27,22 @@ const SPREAD = [
         <span class="pane-title">Expected cost</span>
         <span class="num text-sm">
           ≈ 1 in
-          <span
-            class="font-bold text-gold"
-            [attr.title]="estimate().expectedEchoes | wwIntTitle"
-            >{{ estimate().expectedEchoes | wwOneIn }}</span
-          >
+          <span class="font-bold text-gold" [attr.title]="estimate().expectedEchoes | wwIntTitle">{{
+            estimate().expectedEchoes | wwOneIn
+          }}</span>
           echoes
         </span>
       </div>
 
       <div class="mt-3 border-t border-line pt-3">
-        <app-cost-ledger [ledger]="estimate().expectedNet ?? estimate().expected" />
-        @if (estimate().expectedNet) {
-          <p class="num mb-0 mt-2 text-[11px] text-ink-faint">
+        @if (reachable()) {
+          <app-cost-ledger [ledger]="estimate().expectedNet" />
+          <p class="num mt-2 text-[11px] text-ink-faint">
             Refunds from scrapped echoes are already subtracted.
+          </p>
+        } @else {
+          <p class="text-[13px] text-ember">
+            No echo reaches your goal this way, so there is no cost to show.
           </p>
         }
       </div>
@@ -71,15 +72,15 @@ const SPREAD = [
           </div>
         </div>
       }
-
-      <!-- host-provided footer, e.g. the calculator's cheaper-route hint -->
-      <ng-content />
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EstimateReadout {
   readonly estimate = input.required<Estimate>();
+
+  /** False when no echo can hit the goal this way, such as with a rule that scraps every echo. */
+  protected readonly reachable = computed(() => Number.isFinite(this.estimate().expectedEchoes));
 
   /**
    * Echoes and net Premium-tube-equivalents that cover each {@link SPREAD}
@@ -90,8 +91,7 @@ export class EstimateReadout {
   protected readonly spread = computed(() => {
     const est = this.estimate();
     if (!(est.pHit > 0) || !Number.isFinite(est.expectedEchoes)) return null;
-    const net = est.expectedNet ?? est.expected;
-    const tubesPerEcho = tubesExp(net.tubes) / PREMIUM_EXP / est.expectedEchoes;
+    const tubesPerEcho = premiumTubes(est.expectedNet.tubes) / est.expectedEchoes;
     return SPREAD.map(({ q, label }) => {
       const echoes = echoesQuantile(est.pHit, q);
       return { label, echoes, tubes: echoes * tubesPerEcho };

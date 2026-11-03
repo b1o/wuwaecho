@@ -1,38 +1,29 @@
 <section>
-  <!-- head: name + level chips + rarity stars -->
-  <div class="flex flex-wrap items-center gap-2.5">
-    <h2 class="text-[20px]">Tacet Echo</h2>
-    <span class="chip-plus num"><b>+</b>{{ store.level() }}</span>
-    @if (store.isMaxLevel()) {
-      <span class="chip-max">MAX</span>
-    }
-    <span class="num ml-auto text-sm" [attr.data-rarity]="store.rarity()">{{ stars() }}</span>
-  </div>
-  <div class="num mt-0.5 text-[11px] text-ink-faint">
-    {{ store.substatSlots() }} substat slots · one unlocks every +{{ levelsPerSubstat }}
+  <!-- head: the name, then whatever the page projects (the mode tabs), always on one row -->
+  <div class="echo-name">
+    <h2>Tacet Echo</h2>
+    <ng-content />
   </div>
 
-  <!-- xp progress -->
-  <div class="mt-4">
-    <div class="mb-1.5 flex items-baseline justify-between gap-3 text-xs">
+  <!-- level + xp progress -->
+  <div class="echo-level num">
+    <span class="flex items-center gap-2.5">
+      +{{ store.level() }}
       @if (store.isMaxLevel()) {
-        <span class="num font-bold text-gold">Max level reached</span>
-      } @else {
-        <span class="num text-ink-dim"
-          >{{ fmt(store.xpToNext()) }} XP to +{{ store.level() + 1 }}</span
-        >
+        <span class="chip-max">MAX</span>
       }
-      <span class="num text-sm font-bold"
-        >+{{ store.level()
-        }}<span class="font-normal text-ink-faint">/{{ store.maxLevel() }}</span></span
-      >
-    </div>
-    <ww-meter [value]="store.levelProgress()" />
+      <span class="echo-stars" aria-label="5 stars">★★★★★</span>
+    </span>
+    <span>
+      @if (!store.isMaxLevel()) {
+        {{ store.xpToNext() | wwInt }} XP to +{{ store.level() + 1 }}
+      }
+    </span>
   </div>
+  <ww-meter class="mb-3" [value]="store.levelProgress()" />
 
   <!-- substats -->
-  <div class="sec mb-2.5 mt-6"><h3 class="text-[15px]">Substats</h3></div>
-  <div class="flex flex-col gap-1.5">
+  <div class="flex flex-col gap-0.5">
     @for (slot of slots(); track slot.index) {
       <app-substat-slot
         [status]="slot.status"
@@ -40,7 +31,16 @@
         [unlockLevel]="slot.unlockLevel"
         [highlight]="slot.highlight"
         [justRevealed]="slot.justRevealed"
-      />
+      >
+        @if (keepable() && slot.roll; as roll) {
+          <ww-keep-button
+            [label]="label(roll.typeId)"
+            [kept]="kept().has(roll.typeId)"
+            [disabled]="!kept().has(roll.typeId) && !canKeepMore()"
+            (toggled)="keepToggled.emit(roll.typeId)"
+          />
+        }
+      </app-substat-slot>
     }
   </div>
 </section>

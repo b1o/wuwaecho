@@ -1,19 +1,21 @@
 import { Directive, input } from '@angular/core';
 
 /**
- * Pill button — the ivory primary with the detached outline ring, or the
+ * Pill button: the ivory primary with the detached outline ring, or the
  * translucent ghost. A directive, not a component: it skins the native
  * element, so semantics, routing and disabled behaviour stay native.
+ * On a `form`, it draws one pill around a field and its submit button.
+ * For a round icon button, put the `icon-button` class on a plain `button`.
  *
  * ```html
  * <button ww-button>Tune substat</button>
  * <button ww-button variant="ghost" size="sm">Undo</button>
  * <a ww-button routerLink="/simulator">Open</a>
  * ```
- * Skin: src/styles.css → `[ww-button]`.
+ * Skin: src/styles/buttons.css.
  */
 @Directive({
-  selector: 'button[ww-button], a[ww-button]',
+  selector: 'button[ww-button], a[ww-button], form[ww-button]',
   host: {
     '[attr.data-variant]': 'variant()',
     '[attr.data-size]': 'size()',
@@ -21,26 +23,5 @@ import { Directive, input } from '@angular/core';
 })
 export class WwButton {
   readonly variant = input<'primary' | 'ghost'>('primary');
-  readonly size = input<'md' | 'sm'>('md');
-}
-
-/**
- * Round icon button.
- *
- * ```html
- * <button ww-icon-button aria-label="Info">i</button>
- * <button ww-icon-button variant="ghost" size="sm" aria-label="Remove">−</button>
- * ```
- * Skin: src/styles.css → `[ww-icon-button]`.
- */
-@Directive({
-  selector: 'button[ww-icon-button], a[ww-icon-button]',
-  host: {
-    '[attr.data-variant]': 'variant()',
-    '[attr.data-size]': 'size()',
-  },
-})
-export class WwIconButton {
-  readonly variant = input<'solid' | 'ghost'>('ghost');
   readonly size = input<'md' | 'sm'>('md');
 }

@@ -1,0 +1,190 @@
+@reference 'tailwindcss';
+
+.stat-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-scrim);
+  background: rgba(2, 5, 10, 0.6);
+
+  @variant lg {
+    display: none;
+  }
+}
+
+/* A bottom sheet on phones. On desktop, a panel against the slots' right edge, over the odds. */
+.stat-sheet {
+  --_sheet-background: var(--color-sky-1);
+  /* the panel stays this far short of the window's height, and so clears the title and menu */
+  --_panel-window-clearance: 220px;
+  position: fixed;
+  inset: auto 0 0;
+  z-index: var(--z-sheet);
+  max-height: 76vh;
+  overflow: auto;
+  padding: 0 14px 20px;
+  background: var(--_sheet-background);
+  box-shadow: 0 -1px 0 var(--color-line-strong);
+  transform: translateY(102%);
+  visibility: hidden;
+  /* hide only after sliding out; show at once, so the list can take focus on opening */
+  transition:
+    transform 0.2s ease,
+    visibility 0s 0.2s;
+
+  &.is-open {
+    transform: none;
+    visibility: visible;
+    transition:
+      transform 0.2s ease,
+      visibility 0s;
+  }
+
+  @variant lg {
+    position: absolute;
+    inset: 0 auto auto calc(100% + 12px);
+    width: 320px;
+    padding: 0 12px 12px;
+    /* a real border: the header's solid background would paint over an inset shadow */
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-panel);
+    /* removed while closed, and never taller than the window: a list past the end of the
+       page makes the page longer, and the sticky menu then slides with it */
+    display: none;
+    max-height: max(280px, var(--window-height) - var(--_panel-window-clearance));
+    transition:
+      transform 0.12s ease,
+      opacity 0.12s ease;
+
+    &.is-open {
+      display: block;
+      opacity: 1;
+      transform: none;
+
+      @starting-style {
+        opacity: 0;
+        transform: translateX(-8px);
+      }
+    }
+  }
+
+  /* in the flow, always shown */
+  &.is-inline {
+    --_sheet-background: none;
+    position: static;
+    display: block;
+    width: auto;
+    max-height: none;
+    overflow: visible;
+    padding: 0 10px 8px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-panel);
+    box-shadow: none;
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+  }
+
+  /* adding to the set: the same list, in the set's color */
+  &.for-set {
+    --_sheet-background: color-mix(in srgb, var(--color-set) 12%, var(--color-sky-1));
+    border-color: var(--color-set);
+    box-shadow: 0 -2px 0 var(--color-set);
+
+    & .stat-sheet-head {
+      color: var(--color-set-bright);
+    }
+    & .stat-group {
+      color: var(--color-set-bright);
+    }
+    & .stat-option:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--color-set) 24%, transparent);
+    }
+
+    @variant lg {
+      box-shadow: var(--shadow-panel);
+    }
+  }
+}
+
+.stat-sheet-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0 8px;
+  background: var(--_sheet-background);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-gold-bright);
+
+  @variant lg {
+    font-size: 15px;
+  }
+}
+
+.stat-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 3px;
+  font-size: 12px;
+  color: var(--color-ink-dim);
+
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--color-line);
+  }
+}
+
+.stat-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 14.5px;
+  text-align: left;
+  text-shadow: var(--shadow-text);
+
+  @variant lg {
+    min-height: 37px;
+  }
+
+  & img {
+    width: 21px;
+    height: 21px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+  &:nth-child(odd) {
+    background: var(--color-glass-lift);
+  }
+  &:hover:not(:disabled) {
+    background: var(--color-glass-main);
+  }
+  &.is-on {
+    font-weight: 700;
+    color: var(--color-gold-bright);
+  }
+  &.is-on::after {
+    content: '✓';
+    margin-left: auto;
+  }
+  &:disabled {
+    color: var(--color-ink-faint);
+    cursor: not-allowed;
+  }
+  &:disabled img {
+    opacity: 0.4;
+  }
+  /* a stat in the set stays blue, whatever the list is adding to */
+  &.is-in-set {
+    color: var(--color-set-bright);
+  }
+}

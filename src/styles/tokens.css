@@ -1,0 +1,73 @@
+/* The design tokens. Source of truth: design-lab/index.html, matched to the in-game Echo
+   screens in design-lab/refs. @theme also feeds Tailwind (text-ink, bg-glass, ...). "static"
+   keeps every token in the output, because Tailwind does not scan component .css files. */
+@theme static {
+  /* scene */
+  --color-sky-0: #05080f;
+  --color-sky-1: #081222;
+  --color-sky-2: #0d2237;
+  --color-sky-3: #16354d;
+
+  /* ink */
+  --color-ink: #f2f6fa;
+  --color-ink-dim: #b9c6d2;
+  --color-ink-faint: #7c8ea0;
+  /* text on ivory and gold fills */
+  --color-ink-dark: #202a36;
+
+  /* accents */
+  --color-ivory: #f4f1e9;
+  --color-ivory-deep: #e6e0cf;
+  --color-gold: #e6cb85;
+  --color-gold-bright: #f7e7ae;
+  --color-gold-chip: #f0da7c;
+  --color-ember: #e0574f;
+  /* the "at least N of" set: blue says "this is a different context from the required gold" */
+  --color-set: #7cc4ee;
+  --color-set-bright: #b9e2fb;
+  /* the five-star color of the echo's rarity */
+  --color-r5: #e6c66e;
+
+  /* surfaces: translucency does the work, not borders */
+  --color-glass: rgba(6, 14, 24, 0.42);
+  --color-glass-lift: rgba(233, 240, 246, 0.08);
+  --color-glass-main: rgba(233, 240, 246, 0.14);
+  --color-glass-panel: rgba(8, 16, 27, 0.5);
+  --color-line: rgba(242, 246, 250, 0.16);
+  --color-line-strong: rgba(242, 246, 250, 0.45);
+
+  --font-sans: 'Lato', 'Segoe UI', system-ui, sans-serif;
+
+  /* shape: two families only, pills and near-square rows */
+  --radius-row: 3px;
+  --radius-panel: 6px;
+  --radius-pill: calc(infinity * 1px);
+}
+
+:root {
+  --shadow-text: 0 1px 2px rgba(3, 8, 14, 0.55);
+  --shadow-panel: 0 12px 32px rgba(3, 8, 14, 0.6);
+  --glow-gold: 0 0 14px rgba(230, 203, 133, 0.35);
+
+  /* the layers, lowest first */
+  --z-sticky: 10;
+  --z-nav: 30;
+  --z-scrim: 35;
+  --z-sheet: 40;
+
+  /* a larger window scales the page content too, so the menu never outgrows the controls.
+     tan(atan2(a, b)) is a / b as a plain number, which zoom needs. */
+  --page-zoom: 1;
+  @variant lg {
+    --page-zoom: clamp(
+      1,
+      min(tan(atan2(100vh, 900px)), tan(atan2(min(100vw, 1600px), 1200px))),
+      1.35
+    );
+  }
+
+  /* the window measured in the page's zoomed pixels: a component inside the page uses these
+     instead of vh and vw, and so needs no knowledge of the zoom */
+  --window-height: calc(100dvh / var(--page-zoom));
+  --window-width: calc(100vw / var(--page-zoom));
+}

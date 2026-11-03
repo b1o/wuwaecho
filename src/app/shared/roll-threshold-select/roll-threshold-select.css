@@ -1,0 +1,14 @@
+:host {
+  display: block;
+}
+
+select {
+  display: block;
+  width: 92px;
+  height: 28px;
+  padding: 2px 22px 2px 10px;
+  font-weight: 700;
+  background-position:
+    right 8px center,
+    0 0;
+}

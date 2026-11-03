@@ -1,0 +1,97 @@
+<div class="goal-layout">
+  <div class="flex flex-col gap-0.5">
+    @for (stat of goal().required; track stat.typeId) {
+      <app-goal-stat-row [constraint]="stat">
+        <button
+          type="button"
+          class="slot-move"
+          [attr.aria-label]="'Make ' + label(stat.typeId) + ' one of a set'"
+          title="Make this stat optional: any of a set will do"
+          [disabled]="store.setIsFull()"
+          (click)="store.moveToSet(stat.typeId)"
+        >
+          or
+        </button>
+      </app-goal-stat-row>
+    }
+
+    @if (goal().set; as set) {
+      <div class="goal-set">
+        <label class="goal-set-head">
+          At least
+          <select
+            wwWheelSelect
+            class="num text-xs"
+            aria-label="How many of these stats the echo needs"
+            (change)="store.setAtLeast(+$any($event.target).value)"
+          >
+            @for (n of atLeastOptions(); track n) {
+              <option [value]="n" [selected]="n === set.atLeast">{{ n }}</option>
+            }
+          </select>
+          of
+        </label>
+        <div class="flex flex-col gap-0.5">
+          @for (stat of set.stats; track stat.typeId) {
+            <app-goal-stat-row [constraint]="stat">
+              <button
+                type="button"
+                class="slot-move"
+                [attr.aria-label]="'Make ' + label(stat.typeId) + ' required'"
+                title="Make this stat required"
+                [disabled]="!store.canMoveToRequired(stat.typeId)"
+                (click)="store.moveToRequired(stat.typeId)"
+              >
+                must
+              </button>
+            </app-goal-stat-row>
+          }
+        </div>
+        @if (!store.setIsFull()) {
+          <button
+            type="button"
+            class="quiet-action goal-set-add"
+            [class.is-target]="inlineList() && addsToSet()"
+            [attr.aria-expanded]="inlineList() ? null : list.isOpen() && addsToSet()"
+            (click)="openList('set')"
+          >
+            + Add a stat to this set
+          </button>
+        }
+      </div>
+    }
+
+    @if (!store.isFull()) {
+      <button
+        ww-slot-row
+        variant="next"
+        type="button"
+        class="goal-add"
+        label="Choose a stat"
+        [class.is-target]="inlineList() && !addsToSet()"
+        [attr.aria-expanded]="inlineList() ? null : list.isOpen() && !addsToSet()"
+        (click)="openList('required')"
+      ></button>
+    }
+    @for (empty of emptySlots(); track $index) {
+      <div ww-slot-row variant="empty" label="Empty slot"></div>
+    }
+    @if (!goal().set && !store.isFull()) {
+      <button type="button" class="quiet-action goal-set-start" (click)="openList('set')">
+        + Add an "at least N of" set
+      </button>
+    }
+  </div>
+
+  <app-stat-list
+    [open]="list.isOpen()"
+    [inline]="inlineList()"
+    [title]="listTitle()"
+    [forSet]="addsToSet()"
+    [selectedIds]="store.ids()"
+    [setIds]="setIds()"
+    [full]="listFull()"
+    (pick)="choose($event)"
+    (closed)="list.close()"
+  />
+</div>

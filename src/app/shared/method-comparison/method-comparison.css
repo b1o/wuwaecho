@@ -1,76 +1,101 @@
-/* Skin for the plan-comparison table and its ⓘ popover. Loaded with
-   ViewEncapsulation.None inside @layer components — the .pane:has()
-   lift reaches this component's own root, and Tailwind utilities keep
-   winning over the skin, same cascade as when this lived in styles.css. */
-@layer components {
-  /* comparison table: currencies as rows, plans as columns */
-  .comp {
-    border-collapse: collapse;
-    font-size: 13px;
-  }
-  .comp thead th,
-  .comp thead td {
+/* comparison table: currencies as rows, plans as columns */
+.comp {
+  border-collapse: collapse;
+  font-size: 13px;
+
+  & thead th,
+  & thead td {
     padding: 2px 12px 9px;
     text-align: left;
     vertical-align: bottom;
   }
-  .comp tbody th,
-  .comp tbody td {
+  & tbody th,
+  & tbody td {
     padding: 7px 12px;
     text-align: left;
     font-weight: 400;
   }
-  .comp tbody th {
+  & tbody th {
     color: var(--color-ink-dim);
     white-space: nowrap;
   }
-  .comp tbody tr:nth-child(odd) {
+  & tbody tr:nth-child(odd) {
     background: var(--color-glass);
   }
-  .comp tbody tr > :first-child {
+  & tbody tr > :first-child {
     border-radius: var(--radius-row) 0 0 var(--radius-row);
   }
-  .comp tbody tr > :last-child {
+  & tbody tr > :last-child {
     border-radius: 0 var(--radius-row) var(--radius-row) 0;
   }
-  .comp tfoot td {
-    padding: 12px 12px 0;
-  }
+}
 
-  /* ---------- plan-info popover ---------- */
-  .cur-panel {
+.comp-wrap {
+  container-type: inline-size;
+}
+.comp-name-col {
+  width: 152px;
+}
+
+/* a narrow column: the rows keep their icons, and a screen reader keeps the names */
+@container (width < 520px) {
+  .comp-name-col {
+    width: 32px;
+  }
+  .comp-name {
     position: absolute;
-    top: calc(100% + 8px);
-    left: 0;
-    z-index: 50;
-    padding: 10px 12px;
-    border-radius: 8px;
-    background: rgba(9, 17, 28, 0.97);
-    box-shadow:
-      inset 0 0 0 1px var(--color-line-strong),
-      0 10px 28px rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(8px);
-    /* display:none (not visibility) — a hidden panel must not add phantom
-       overflow to scroll containers like the comparison table wrapper */
-    display: none;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
-  .cur-pop:hover .cur-panel,
-  .cur-pop:focus-within .cur-panel,
-  .cur-panel.is-open {
+  .comp thead th,
+  .comp thead td,
+  .comp tbody th,
+  .comp tbody td {
+    padding-inline: 6px;
+  }
+}
+
+/* what a plan means, shown while its name is hovered */
+.plan-pop {
+  position: relative;
+  display: inline-flex;
+}
+.plan-info {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 50;
+  width: 200px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(9, 17, 28, 0.97);
+  box-shadow:
+    inset 0 0 0 1px var(--color-line-strong),
+    0 10px 28px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  /* display:none (not visibility): a hidden panel must not add phantom
+     overflow to scroll containers like the comparison table wrapper */
+  display: none;
+  animation: plan-info-in 0.14s ease;
+
+  .plan-name:hover + .plan-pop &,
+  .plan-pop:hover & {
     display: block;
-    animation: cur-pop-in 0.14s ease;
   }
-  @keyframes cur-pop-in {
-    from {
-      opacity: 0;
-      transform: translateY(-4px);
-    }
+}
+@keyframes plan-info-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
   }
-  /* a .pane's backdrop-filter creates a stacking context that would trap the
-     popover beneath later siblings — lift the whole pane while one is open */
-  .pane:has(.cur-pop:hover),
-  .pane:has(.cur-panel.is-open) {
-    position: relative;
-    z-index: 40;
-  }
+}
+
+/* a .pane's backdrop-filter creates a stacking context that would trap the
+   popover beneath later siblings, so the whole pane lifts while one is open */
+.comp-pane:has(.plan-name:hover, .plan-pop:hover) {
+  position: relative;
+  z-index: 40;
 }

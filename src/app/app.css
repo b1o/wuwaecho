@@ -1,0 +1,176 @@
+@reference 'tailwindcss';
+
+/* The app shell: top bar, side rail (a tab bar on phones), and the page area. The whole
+   shell shares one centered width, so nothing drifts apart on wide screens. */
+.shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  max-width: 1600px;
+  min-height: 100vh;
+  margin-inline: auto;
+  /* the menu's icon size: the rest of the menu follows it. Only a short window limits it. */
+  --nav-size: min(36px, 5.5vh);
+  padding-bottom: calc(var(--nav-size) + 42px);
+
+  @variant lg {
+    /* the three items are about 5.1 icon heights tall, and clear the title by 172px in all */
+    --_nav-items-height: 5.1;
+    --_nav-title-clearance: 172px;
+    --nav-size: min(88px, (100vh - var(--_nav-title-clearance)) / var(--_nav-items-height));
+    grid-template-columns: calc(var(--nav-size) * 1.7) minmax(0, 1fr);
+    padding-bottom: 0;
+  }
+}
+
+.shell-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+
+  @variant lg {
+    position: relative;
+    z-index: 1;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    padding: 22px 40px 14px 32px;
+  }
+}
+
+.shell-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  & img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+  }
+
+  @variant lg {
+    gap: 14px;
+
+    & img {
+      width: 40px;
+      height: 40px;
+    }
+  }
+}
+
+.shell-brand {
+  font-size: 11px;
+  color: var(--color-ink-faint);
+  line-height: 1.2;
+}
+
+.shell-screen {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+
+  @variant lg {
+    font-size: 24px;
+  }
+}
+
+.shell-nav {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: var(--z-nav);
+  display: flex;
+  justify-content: space-around;
+  padding: 7px 0 8px;
+  background: var(--color-sky-0);
+  --rail-dot: 14px;
+
+  /* always the full window, so the menu stays in the middle of it on a long page too */
+  @variant lg {
+    position: sticky;
+    inset: 0 auto auto;
+    z-index: auto;
+    grid-column: 1;
+    grid-row: 1 / 4;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    height: 100vh;
+    padding: 0;
+    background: none;
+    /* clear of the title at the top, and fades out toward the page's mist */
+    --rail-track: linear-gradient(
+      180deg,
+      transparent 12%,
+      var(--color-line) 20%,
+      var(--color-line) 72%,
+      transparent 94%
+    );
+  }
+}
+
+.nav-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 88px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-ink-faint);
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+  &.is-active {
+    color: var(--color-gold);
+  }
+
+  @variant lg {
+    width: 100%;
+    gap: calc(var(--nav-size) * 0.1);
+    padding: calc(var(--nav-size) * 0.2) 0;
+    font-size: max(12px, var(--nav-size) * 0.2);
+  }
+}
+
+.nav-ic {
+  display: block;
+  width: var(--nav-size);
+  height: var(--nav-size);
+  background: var(--color-ink-dim);
+  mask: var(--nav-icon) center / contain no-repeat;
+
+  .nav-item:hover & {
+    background: var(--color-ink);
+  }
+  .nav-item.is-active & {
+    background: var(--color-gold-bright);
+  }
+}
+
+.shell-main {
+  min-width: 0;
+  padding: 0 14px 18px;
+  zoom: var(--page-zoom);
+
+  @variant lg {
+    grid-column: 2;
+    grid-row: 2;
+    /* a fixed offset from the window height, so that nothing moves when the content grows */
+    padding-block: max(6px, (100vh - 900px) * 0.12) 24px;
+    padding-inline: calc(40px / var(--page-zoom));
+  }
+}
+
+.shell-foot {
+  padding: 12px 14px 16px;
+  text-align: center;
+
+  @variant lg {
+    grid-column: 2;
+    grid-row: 3;
+  }
+}

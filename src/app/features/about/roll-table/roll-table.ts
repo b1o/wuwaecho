@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { StatBadge } from '../../../shared/stat-badge/stat-badge';
 import { STAT_TYPES, TOTAL_STAT_TYPES, formatStatValue } from '../../../data/substats.data';
 
@@ -30,9 +30,7 @@ const TIER_COUNT = Math.max(...STAT_TYPES.map((s) => s.rolls.length));
   selector: 'app-roll-table',
   imports: [StatBadge],
   templateUrl: './roll-table.html',
-  // ViewEncapsulation.None keeps the table skin under @layer components.
   styleUrl: './roll-table.css',
-  encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RollTable {

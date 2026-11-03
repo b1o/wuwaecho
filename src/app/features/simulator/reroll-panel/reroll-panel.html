@@ -1,31 +1,13 @@
-<p class="mb-3 mt-0 text-[13px] text-ink-dim">
-  Lock the substats you wish to keep — unlocked ones reroll, type and value.
+<div class="sec-center">Data Modify</div>
+<p class="mb-3 text-[13px] text-ink-dim">
+  Use the lock on each stat you wish to keep. The other stats reroll, both type and value.
 </p>
 
-<div class="flex flex-col gap-1.5">
-  @for (row of rows(); track row.roll.typeId) {
-    <ww-stat-row
-      [variant]="row.locked ? 'gold' : 'sub'"
-      [label]="row.stat.label"
-      [value]="row.valueText"
-      [class]="'cat-' + row.stat.category"
-    >
-      <input
-        type="checkbox"
-        [checked]="row.locked"
-        [disabled]="!row.locked && !canLockMore()"
-        (change)="toggle(row.roll.typeId)"
-        [attr.aria-label]="'Keep ' + row.stat.label"
-      />
-    </ww-stat-row>
-  }
-</div>
-
-<div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+<div class="flex flex-wrap items-center justify-between gap-3">
   <span class="num flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-dim">
     <span>Costs</span>
     <ww-currency kind="transducers" [value]="cost()" size="sm" />
-    <span>· {{ locked().size }}/{{ maxLocks() }} locked</span>
+    <span>· {{ kept().size }}/{{ maxKept() }} locked</span>
   </span>
-  <button ww-button size="sm" (click)="modify()">Modify</button>
+  <button ww-button size="sm" (click)="store.reroll(kept())">Modify</button>
 </div>

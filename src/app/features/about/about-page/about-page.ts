@@ -6,8 +6,10 @@ import { RollTable } from '../roll-table/roll-table';
 /** Static explainer for the probability + cost math behind the tools. */
 @Component({
   selector: 'app-about-page',
+  host: { class: 'block' },
   imports: [DatePipe, RollTable],
   templateUrl: './about-page.html',
+  styleUrl: './about-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AboutPage {

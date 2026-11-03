@@ -1,57 +1,71 @@
 // type-only: this module is also bundled into the share worker, which must not pull in Angular
 import type { Params } from '@angular/router';
-import { StatType, ValueConstraint } from '../../core/models';
+import { Goal, StatSet, StatType, ValueConstraint } from '../../core/models';
+import { EMPTY_GOAL, MAX_SET_STATS, normalizeSet } from '../../core/goal';
 import { MAX_SUBSTATS, STAT_TYPES, statById } from '../../data/substats.data';
-
-/**
- * The fresh-craft selection a share link must reproduce. Data-Modify
- * (reroll/lock) state is deliberately out of scope — links describe a
- * crafting goal, not an echo in progress.
- */
-export interface CalcLinkState {
-  readonly chosen: readonly ValueConstraint[];
-  readonly advanced: boolean;
-}
 
 const STAT_IDS = new Set(STAT_TYPES.map((s) => s.id));
 
-/**
- * Serialize a calculator selection into shareable query params, e.g.
- * `?want=crit_rate:8.1,crit_dmg`. An untouched calculator keeps a bare URL.
- * Min thresholds ride along only while the advanced toggle is on — the URL
- * carries the effective goal, not hidden picker state. There is no separate
- * "advanced" param: a threshold in the URL IS the advanced mode.
- */
-export function encodeCalcLink(state: CalcLinkState): Params {
-  const want = state.chosen
-    .map((c) => (state.advanced && c.min !== undefined ? `${c.typeId}:${c.min}` : c.typeId))
-    .join(',');
-  return want ? { want } : {};
+/** Separates a set's N from its stats, because a stat's minimum already uses ":". */
+const AT_LEAST_MARK = '~';
+
+function encodeStats(stats: readonly ValueConstraint[]): string {
+  return stats.map((c) => (c.min !== undefined ? `${c.typeId}:${c.min}` : c.typeId)).join(',');
 }
 
 /**
- * Rebuild a selection from query params, tolerating hand-edited or stale
- * URLs: unknown stats and duplicates are dropped, the list is capped at
- * {@link MAX_SUBSTATS}, and min values snap to the stat's real roll ladder.
- * Any surviving min switches the advanced toggle on.
+ * Serialize a goal into shareable query params, e.g.
+ * `?want=crit_rate:8.1,crit_dmg&any=1~atk_pct,energy`. Data Modify state stays out of
+ * scope: links describe a crafting goal, not an echo in progress. No goal, no params.
  */
-export function decodeCalcLink(params: Params): CalcLinkState {
-  const chosen: ValueConstraint[] = [];
-  let sawMin = false;
-  for (const token of splitParam(params['want'])) {
-    if (chosen.length >= MAX_SUBSTATS) break;
-    const [id, rawMin] = token.split(':');
-    if (!STAT_IDS.has(id) || chosen.some((c) => c.typeId === id)) continue;
-    const min = rawMin === undefined ? undefined : snapMin(statById(id), Number(rawMin));
-    if (min === undefined) {
-      chosen.push({ typeId: id });
-    } else {
-      sawMin = true;
-      chosen.push({ typeId: id, min });
-    }
-  }
+export function encodeCalcLink(goal: Goal): Params {
+  const params: Params = {};
+  if (goal.required.length) params['want'] = encodeStats(goal.required);
+  if (goal.set) params['any'] = `${goal.set.atLeast}${AT_LEAST_MARK}${encodeStats(goal.set.stats)}`;
+  return params;
+}
 
-  return { chosen, advanced: sawMin };
+/**
+ * Cache-buster for the card image. The image is served immutable for a week and
+ * crawlers key their caches on the exact URL, so bump this whenever the card
+ * changes (design, labels, or a fix) to force every crawler to refetch.
+ */
+const CARD_VERSION = '6';
+
+/** Where the 1200×630 card for these share params lives, on any origin of the site. */
+export function cardImagePath(params: Params): string {
+  return `/og.png?${new URLSearchParams(params)}&v=${CARD_VERSION}`;
+}
+
+/**
+ * Rebuild a goal from query params, tolerating hand-edited or stale URLs: unknown stats
+ * and duplicates are dropped, each list is capped, min values snap to the stat's real
+ * roll ladder, and the set's N is kept in range.
+ */
+export function decodeCalcLink(params: Params): Goal {
+  const seen = new Set<string>();
+  const required = decodeStats(params['want'], MAX_SUBSTATS, seen);
+  const any = typeof params['any'] === 'string' ? params['any'] : '';
+  const mark = any.indexOf(AT_LEAST_MARK);
+  if (mark < 0) return required.length ? { required, set: null } : EMPTY_GOAL;
+  const stats = decodeStats(any.slice(mark + 1), MAX_SET_STATS, seen);
+  const set: StatSet = { atLeast: Number(any.slice(0, mark)) || 1, stats };
+  // a set needs at least one free slot, so one that can't fit is dropped with its stats
+  const fits = required.length < MAX_SUBSTATS;
+  return { required, set: fits ? normalizeSet(required.length, set) : null };
+}
+
+function decodeStats(raw: unknown, cap: number, seen: Set<string>): ValueConstraint[] {
+  const stats: ValueConstraint[] = [];
+  for (const token of splitParam(raw)) {
+    if (stats.length >= cap) break;
+    const [id, rawMin] = token.split(':');
+    if (!STAT_IDS.has(id) || seen.has(id)) continue;
+    seen.add(id);
+    const min = rawMin === undefined ? undefined : snapMin(statById(id), Number(rawMin));
+    stats.push(min === undefined ? { typeId: id } : { typeId: id, min });
+  }
+  return stats;
 }
 
 function splitParam(raw: unknown): string[] {

@@ -3,14 +3,14 @@
   <ww-segmented [options]="presetOptions" [(value)]="preset" />
 
   @if (preset() !== 'custom') {
-    <p class="my-0 text-[13px] text-ink-dim">{{ presetDescription() }}</p>
+    <p class="text-[13px] text-ink-dim">{{ presetDescription() }}</p>
   } @else {
-    <p class="my-0 text-[13px] text-ink-dim">
+    <p class="text-[13px] text-ink-dim">
       Scrap the echo when a tune milestone falls short. No rule after tune 5 — that's the goal
       check.
     </p>
 
-    <ul class="m-0 flex list-none flex-col gap-2 p-0">
+    <ul class="flex flex-col gap-2">
       @for (rule of ruleViews(); track rule.index) {
         <li class="rounded-md bg-glass p-2.5">
           <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -48,9 +48,8 @@
               </button>
             }
             <button
-              ww-icon-button
-              size="sm"
-              class="ml-auto"
+              type="button"
+              class="icon-button ml-auto"
               (click)="removeRule(rule.index)"
               aria-label="Remove rule"
             >

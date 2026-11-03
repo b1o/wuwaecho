@@ -1,5 +1,5 @@
 import { Service, signal } from '@angular/core';
-import { EchoState, ValueConstraint } from '../core/models';
+import { EchoState, Goal } from '../core/models';
 import { addLedgers, CostLedger, EMPTY_LEDGER } from '../core/cost';
 import { runCrafts } from '../core/bulk-runner';
 import { Strategy } from '../core/strategy';
@@ -18,9 +18,9 @@ export interface RunOptions {
 }
 
 /**
- * Drives a bulk {@link runCrafts} run off the UI thread: drains the generator in
- * `chunk`-sized slices scheduled with `setTimeout(0)`, publishing signals once per
- * slice so long runs never freeze the page. `stop()` flips a flag checked between
+ * Drives a bulk {@link runCrafts} run on the UI thread, in `chunk`-sized slices
+ * scheduled with `setTimeout(0)`, publishing signals once per slice so long runs
+ * never freeze the page. `stop()` flips a flag checked between
  * slices, ending the run 'stopped' with partial totals.
  */
 @Service()
@@ -47,11 +47,7 @@ export class SimRunner {
    * Start a fresh run. Resolves with the terminal status when the run ends
    * (hit → 'done', {@link stop} → 'stopped').
    */
-  start(
-    goal: readonly ValueConstraint[],
-    strategy: Strategy,
-    opts: RunOptions = {},
-  ): Promise<RunStatus> {
+  start(goal: Goal, strategy: Strategy, opts: RunOptions = {}): Promise<RunStatus> {
     const chunk = opts.chunk ?? 500;
     const seed = opts.seed ?? Date.now() >>> 0;
 

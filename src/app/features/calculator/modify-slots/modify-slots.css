@@ -1,0 +1,33 @@
+:host {
+  display: block;
+  position: relative;
+}
+
+.modify-head {
+  margin: 12px 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-gold);
+
+  &:first-of-type {
+    margin-top: 0;
+  }
+}
+
+.modify-add-want {
+  align-self: flex-start;
+  margin-top: 2px;
+}
+
+.modify-goal {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--color-ink-dim);
+}
+
+.modify-note {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--color-ember);
+}

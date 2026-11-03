@@ -1,0 +1,53 @@
+:host {
+  display: inline-flex;
+}
+
+.goal-dialog {
+  width: min(760px, var(--window-width) * 0.94);
+  max-width: none;
+  margin: auto;
+  overflow: hidden;
+  /* a real border: the backdrop is nearly the same color as the panel */
+  border: 1px solid var(--color-line-strong);
+  border-radius: 8px;
+  background: var(--color-sky-1);
+  color: var(--color-ink);
+  text-align: left;
+  box-shadow: 0 24px 60px rgba(3, 8, 14, 0.7);
+
+  &::backdrop {
+    background: rgba(2, 5, 10, 0.6);
+  }
+}
+
+/* the head and Done stay in view, and only the slots and the list scroll */
+.goal-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: calc(var(--window-height) * 0.92);
+  padding: 14px 16px 16px;
+}
+
+.goal-dialog-slots {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.goal-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  & h2 {
+    font-size: 22px;
+    line-height: 1.2;
+    color: var(--color-gold-bright);
+  }
+}
+
+.goal-done {
+  align-self: center;
+}

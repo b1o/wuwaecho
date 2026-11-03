@@ -1,0 +1,104 @@
+:host {
+  display: block;
+  position: relative;
+}
+
+/* an inline list sits beside the slots when there is room. Only then is the host a container:
+   a container would trap the fixed bottom sheet of a list that is not inline. */
+:host(.list-inline) {
+  container-type: inline-size;
+}
+@container (width >= 550px) {
+  .goal-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+
+    /* the slots stay in view while the list scrolls */
+    & > :first-child {
+      position: sticky;
+      top: 0;
+    }
+  }
+}
+
+.slot-move {
+  flex-shrink: 0;
+  min-width: 38px;
+  padding: 2px 8px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink-dim);
+  font-size: 11px;
+  font-weight: 700;
+
+  &:hover:not(:disabled) {
+    color: var(--color-ink);
+  }
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+/* the same rows as a required stat, joined by a bracket outside them */
+.goal-set {
+  position: relative;
+  margin-block: 6px;
+  padding-left: 18px;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 12px;
+    bottom: 14px;
+    left: 4px;
+    width: 9px;
+    border: 2px solid var(--color-set);
+    border-right: none;
+    border-radius: 8px 0 0 8px;
+    pointer-events: none;
+  }
+
+  & .slot-move {
+    border-color: var(--color-set);
+    color: var(--color-set-bright);
+  }
+}
+
+.goal-set-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-set-bright);
+
+  & select {
+    box-shadow: inset 0 0 0 1px var(--color-set);
+  }
+}
+
+.goal-set-add,
+.goal-set-start {
+  --action-tint: var(--color-set);
+  --action-tint-bright: var(--color-set-bright);
+}
+.goal-set-add {
+  margin-top: 2px;
+}
+.goal-set-start {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+/* in the popup the list is always open, so these rows choose where it adds to */
+.goal-add.is-target {
+  background: color-mix(in srgb, var(--color-gold) 16%, transparent);
+}
+.goal-set-add.is-target {
+  background: color-mix(in srgb, var(--color-set) 22%, transparent);
+  color: var(--color-set-bright);
+}

@@ -17,7 +17,7 @@ export const routes: Routes = [
     title: 'Wuthering Waves Echo Simulator & Crafting Costs · Wuwa Echo',
     data: {
       description:
-        'Craft Wuthering Waves echoes by hand or run bulk strategies — full send vs tune & scrap — and compare the real cost in tubes, tuners, and transducers.',
+        'Craft Wuthering Waves echoes by hand or run bulk strategies — max every echo vs tune & scrap — and compare the real cost in tubes, tuners, and transducers.',
     },
     loadComponent: () =>
       import('./features/simulator/simulator-page/simulator-page').then((m) => m.SimulatorPage),

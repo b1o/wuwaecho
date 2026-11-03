@@ -66,28 +66,28 @@ export const STAT_TYPES: readonly StatType[] = [
   // ---- Damage amplification stats ----
   stat(
     'basic_pct',
-    'Basic Attack DMG%',
+    'Basic Attack DMG Bonus',
     'amplify',
     true,
     buckets([6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], PCT_WEIGHTS),
   ),
   stat(
     'heavy_pct',
-    'Heavy Attack DMG%',
+    'Heavy Attack DMG Bonus',
     'amplify',
     true,
     buckets([6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], PCT_WEIGHTS),
   ),
   stat(
     'skill_pct',
-    'Resonance Skill DMG%',
+    'Resonance Skill DMG Bonus',
     'amplify',
     true,
     buckets([6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], PCT_WEIGHTS),
   ),
   stat(
     'lib_pct',
-    'Resonance Liberation DMG%',
+    'Resonance Liberation DMG Bonus',
     'amplify',
     true,
     buckets([6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], PCT_WEIGHTS),
@@ -96,14 +96,14 @@ export const STAT_TYPES: readonly StatType[] = [
   // ---- Crit stats (own weight ladder) ----
   stat(
     'crit_rate',
-    'Crit Rate%',
+    'Crit. Rate',
     'crit',
     true,
     buckets([6.3, 6.9, 7.5, 8.1, 8.7, 9.3, 9.9, 10.5], CRIT_WEIGHTS),
   ),
   stat(
     'crit_dmg',
-    'Crit DMG%',
+    'Crit. DMG',
     'crit',
     true,
     buckets([12.6, 13.8, 15.0, 16.2, 17.4, 18.6, 19.8, 21.0], CRIT_WEIGHTS),
@@ -112,16 +112,41 @@ export const STAT_TYPES: readonly StatType[] = [
   // ---- Utility ----
   stat(
     'energy',
-    'Energy Regen%',
+    'Energy Regen',
     'utility',
     true,
     buckets([6.8, 7.6, 8.4, 9.2, 10.0, 10.8, 11.6, 12.4], PCT_WEIGHTS),
   ),
 ];
 
+export interface StatGroup {
+  category: StatCategory;
+  label: string;
+  stats: StatType[];
+}
+
+const GROUP_ORDER: StatCategory[] = ['crit', 'amplify', 'percent', 'flat', 'utility'];
+const GROUP_LABELS: Record<StatCategory, string> = {
+  crit: 'Crit',
+  amplify: 'DMG Bonus',
+  percent: 'Percentage',
+  flat: 'Flat',
+  utility: 'Utility',
+};
+
+/** The 13 substats in display order, grouped by category. */
+export const STAT_GROUPS: readonly StatGroup[] = GROUP_ORDER.map((category) => ({
+  category,
+  label: GROUP_LABELS[category],
+  stats: STAT_TYPES.filter((s) => s.category === category),
+}));
+
 export const TOTAL_STAT_TYPES = STAT_TYPES.length; // 13
 /** Max substats a fully-tuned (+25) echo can hold. */
 export const MAX_SUBSTATS = 5;
+
+/** The game allows at most 4 locks on a Data Modify: one slot must always reroll. */
+export const MAX_KEPT_STATS = MAX_SUBSTATS - 1;
 
 const BY_ID = new Map(STAT_TYPES.map((s) => [s.id, s]));
 

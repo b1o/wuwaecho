@@ -1,6 +1,11 @@
 import { ImageResponse } from 'workers-og';
-import { decodeCalcLink, encodeCalcLink } from '../../src/app/features/calculator/calculator-link';
-import { fullEchoProbability } from '../../src/app/core/probability';
+import {
+  cardImagePath,
+  decodeCalcLink,
+  encodeCalcLink,
+} from '../../src/app/features/calculator/calculator-link';
+import { goalProbability } from '../../src/app/core/probability';
+import { describeGoal, goalStats } from '../../src/app/core/goal';
 import { formatOneIn, formatPercent } from '../../src/app/core/format';
 import { formatStatValue, statById } from '../../src/app/data/substats.data';
 import { buildCard, buildEmptyCard } from './card';
@@ -24,13 +29,6 @@ import lato900 from '../assets/lato-900.ttf';
  */
 
 const CANONICAL_HOST = 'wuwaecho.com';
-
-/**
- * Cache-buster for the og:image URL. The image is served immutable for a
- * week and crawlers key their caches on the exact URL, so bump this whenever
- * the card changes (design or a fix) to force every crawler to refetch.
- */
-const OG_VERSION = '3';
 
 /** Link-preview crawlers ("twitterbot", "discordbot", "facebookexternalhit", …). */
 const BOT_UA =
@@ -60,24 +58,27 @@ export default {
 
     // Normalize through the same decoder the app uses: garbage dropped,
     // mins snapped, capped at 5 — the canonical query for image and links.
-    const { chosen } = decodeCalcLink({ want: url.searchParams.get('want') });
-    const query = new URLSearchParams(encodeCalcLink({ chosen, advanced: true })).toString();
+    const goal = decodeCalcLink({
+      want: url.searchParams.get('want'),
+      any: url.searchParams.get('any'),
+    });
+    const hasGoal = goalStats(goal).length > 0;
+    const params = encodeCalcLink(goal);
+    const query = new URLSearchParams(params).toString();
 
     if (url.pathname === '/og.png') {
       // Render each card once per colo, then serve from the edge cache: the
       // satori+resvg pass is CPU-heavy enough to intermittently trip the
       // Worker CPU limit (error 1102 → 503), and a crawler that catches the
       // 503 caches the miss against the URL. The key is the normalized goal
-      // plus OG_VERSION, so every variant of a share link maps to one entry
-      // and a version bump invalidates them all.
+      // plus the card version, so every variant of a share link maps to one
+      // entry and a version bump invalidates them all.
       const cache = (caches as CacheStorage & { default: Cache }).default;
-      const cacheKey = new Request(`https://${CANONICAL_HOST}/og.png?${query}&v=${OG_VERSION}`);
+      const cacheKey = new Request(`https://${CANONICAL_HOST}${cardImagePath(params)}`);
       const hit = await cache.match(cacheKey);
       if (hit) return hit;
 
-      const html = chosen.length
-        ? buildCard(chosen, fullEchoProbability(chosen))
-        : buildEmptyCard();
+      const html = hasGoal ? buildCard(goal, goalProbability(goal)) : buildEmptyCard();
       // Buffer instead of streaming: without a Content-Length, the PNG goes
       // out chunked, and Twitterbot silently drops og:images served that way.
       const image = new ImageResponse(html, { width: 1200, height: 630, fonts: FONTS });
@@ -94,18 +95,14 @@ export default {
     }
 
     // /calculator with stats: crawlers get OG tags, humans get the app.
-    if (BOT_UA.test(request.headers.get('user-agent') ?? '') && chosen.length) {
-      const result = fullEchoProbability(chosen);
-      const goal = chosen
-        .map((c) => {
-          const stat = statById(c.typeId);
-          return c.min !== undefined
-            ? `${stat.label} ≥ ${formatStatValue(stat, c.min)}`
-            : stat.label;
-        })
-        .join(', ');
+    if (BOT_UA.test(request.headers.get('user-agent') ?? '') && hasGoal) {
+      const result = goalProbability(goal);
+      const goalText = describeGoal(goal, (c) => {
+        const stat = statById(c.typeId);
+        return c.min !== undefined ? `${stat.label} ≥ ${formatStatValue(stat, c.min)}` : stat.label;
+      });
       const title = `${formatPercent(result.probability)} — 1 in ${formatOneIn(result.oneIn)} echoes`;
-      const description = `Odds a fully-tuned WuWa echo rolls ${goal}. Open to tweak the goal or price the grind.`;
+      const description = `Odds a WuWa echo rolled from +0 to +25 lands ${goalText}. Open to tweak the goal or price the grind.`;
       // og:url keeps the goal query so unfurl clicks land on it; the
       // canonical consolidates every shared-goal variant onto the bare
       // calculator page (matching the app, services/seo.ts) so search
@@ -114,7 +111,7 @@ export default {
       // crawler can always fetch it.
       const page = `https://${CANONICAL_HOST}${url.pathname}?${query}`;
       const canonical = `https://${CANONICAL_HOST}${url.pathname}`;
-      const image = `${url.origin}/og.png?${query}&v=${OG_VERSION}`;
+      const image = `${url.origin}${cardImagePath(params)}`;
 
       const html = `<!doctype html>
 <html lang="en">

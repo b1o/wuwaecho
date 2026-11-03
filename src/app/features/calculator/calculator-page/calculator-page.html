@@ -1,176 +1,93 @@
-<section
-  class="flex flex-col gap-4 lg:grid lg:grid-cols-[1fr_24rem] lg:grid-rows-[auto_auto_1fr] lg:gap-6"
->
-  <!-- 1. odds — the headline result. Sticky on mobile so it stays visible while picking. -->
-  <!-- solid backing below lg: the pinned card must not let picker chips ghost through its glass -->
-  <div
-    class="sticky top-3 z-10 max-lg:rounded-md max-lg:bg-[#081018] lg:static lg:col-start-2 lg:row-start-1"
-  >
-    <app-probability-readout
-      [result]="result()"
-      [showBreakdown]="advanced() && chosen().length > 0"
-    >
-      @if (mode() === 'reroll') {
-        <div class="num mt-3 border-t border-line pt-2.5 text-xs text-ink-dim">
-          @if (overCommitted()) {
-            <span class="text-ember">
-              {{ chosen().length }} wanted stats, but only {{ openSlots() }} slot{{
-                openSlots() === 1 ? '' : 's'
-              }}
-              reroll — unlock or remove some.
-            </span>
-          } @else if (!chosen().length) {
-            Pick what the reroll should land.
-          } @else {
-            {{ modifyCost() }} Transducer{{ modifyCost() === 1 ? '' : 's' }} per Modify · expected ≈
-            <span class="font-bold text-gold">{{ fmt(expectedTransducers()) }}</span> total,
-            relocking hits
-          }
-        </div>
-        @if (hitBreakdown().length) {
-          <div class="mt-2.5 flex flex-col gap-1 border-t border-line pt-2.5">
-            @for (row of hitBreakdown(); track row.k) {
-              <div class="flex items-baseline justify-between gap-3 text-xs">
-                <span class="text-ink-dim">{{ row.label }}</span>
-                <span class="num font-bold" [class.text-gold]="row.k === hitBreakdown().length">
-                  {{ pct(row.p) }}
-                </span>
-              </div>
-            }
-          </div>
-        }
+<h1 class="sr-only">Echo substat calculator</h1>
+
+<ww-stage>
+  <div stageMain>
+    <div class="echo-name">
+      <h2>Your Echo</h2>
+      <ww-segmented class="ml-auto" [options]="modeOptions" [(value)]="mode" />
+    </div>
+    <div class="echo-level num">
+      <span>{{ mode() === 'fresh' ? '+0 → +25' : '+25' }}</span>
+      @if (mode() === 'fresh') {
+        <span>{{ slotsUsed() }}/{{ maxSubstats }} stats</span>
+      } @else {
+        <span>{{ locked().size }}/{{ maxLocks }} kept</span>
       }
-    </app-probability-readout>
-  </div>
-
-  <!-- 2. expected cost — the other half of the result. On mobile it slots right AFTER the
-       picker (flex order): it appears/changes height as stats are picked, and anything mounted
-       above the picker would shove the chips away from the user's finger. Fresh mode only. -->
-  @if (freshEstimate(); as est) {
-    <div class="max-lg:order-2 lg:col-start-2 lg:row-start-2 lg:self-start">
-      <app-estimate-readout [estimate]="est">
-        <p class="mb-0 mt-3 border-t border-line pt-3 text-xs leading-relaxed text-ink-dim">
-          Priced as full send — every echo leveled to +25 before you judge it. Depending on your
-          goal, scrapping echoes the moment a reveal misses can sink far fewer tubes: you craft more
-          echoes, and the duds stop costing you early.
-          <a
-            routerLink="/simulator"
-            [queryParams]="{ mode: 'auto' }"
-            (click)="carryGoalToSimulator()"
-            class="font-bold text-gold underline hover:text-gold-bright"
-            >Compare the routes for this goal</a
-          >.
-        </p>
-      </app-estimate-readout>
     </div>
-  }
-
-  <!-- ===================== picker ===================== -->
-  <div class="pane p-5 max-lg:order-1 lg:col-start-1 lg:row-start-1 lg:row-span-3">
-    <div class="mb-1 flex flex-wrap items-baseline justify-between gap-3">
-      <h1 class="text-[22px]">Substat Calculator</h1>
-      <span class="num text-xs text-ink-faint">
-        @if (mode() === 'fresh') {
-          {{ chosen().length }}/{{ maxSubstats }} selected
-        } @else {
-          {{ locked().size }} kept · {{ chosen().length }}/{{ openSlots() }} wanted
-        }
-      </span>
-    </div>
-
-    <div class="mb-3 mt-2">
-      <ww-segmented [options]="modeOptions" [(value)]="mode" />
-    </div>
+    <ww-meter
+      class="mb-3"
+      [value]="mode() === 'fresh' ? slotsUsed() : locked().size"
+      [max]="mode() === 'fresh' ? maxSubstats : maxLocks"
+    />
 
     @if (mode() === 'fresh') {
-      <p class="mb-5 max-w-prose text-[13px] text-ink-dim">
-        Pick up to {{ maxSubstats }} desired substats. The odds are for a fully-tuned (+25) echo
-        rolling all of them. Turn on value thresholds to also require minimum rolls.
-      </p>
-
-      <app-substat-picker [selectedIds]="chosenIds()" [locked]="isFull()" (pick)="toggle($event)" />
+      <app-goal-slots />
     } @else {
-      <p class="mb-5 max-w-prose text-[13px] text-ink-dim">
-        Rebuild your echo's situation: lock what it keeps, then pick what the open slots must reroll
-        into. The odds are for a single Modify landing all of it — kept stats can't roll again, and
-        the cost scales with locks.
-      </p>
-
-      <div class="sec mb-2.5">
-        <span class="text-xs font-bold text-ink-dim">
-          Locked on your echo — kept ({{ locked().size }}/{{ maxLocks }})
-        </span>
-      </div>
-      <app-substat-picker
-        [selectedIds]="locked()"
-        [locked]="locksFull()"
-        (pick)="toggleLock($event)"
-      />
-
-      <div class="sec mb-2.5 mt-6">
-        <span class="text-xs font-bold text-ink-dim">
-          Wanted from the reroll ({{ chosen().length }}/{{ openSlots() }})
-        </span>
-      </div>
-      <app-substat-picker [selectedIds]="chosenIds()" [locked]="isFull()" (pick)="toggle($event)" />
+      <app-modify-slots [kept]="locked()" [maxKept]="maxLocks" (keepToggled)="toggleKept($event)" />
     }
+
+    @if (slotsUsed() || locked().size) {
+      @if (mode() === 'fresh') {
+        <app-share-goal class="mt-2" [link]="shareLink()" [image]="shareImage()" [alt]="shareAlt()">
+          <button ww-button variant="ghost" size="sm" class="ml-auto" (click)="clear()">
+            Clear
+          </button>
+        </app-share-goal>
+      } @else {
+        <div class="mt-2 flex justify-end">
+          <button ww-button variant="ghost" size="sm" (click)="clear()">Clear</button>
+        </div>
+      }
+    }
+
+    @if (selectedRoute(); as selected) {
+      <div class="sec-center">Expected cost, {{ routeLabel() }}</div>
+      <app-cost-ledger layout="tiles" [ledger]="selected.ledger" />
+    }
+
+    <button ww-button class="cta mt-4.5" (click)="openSimulator('manual')">
+      Simulate this goal
+    </button>
+    <button type="button" class="link-action mt-3" (click)="openSimulator('auto')">
+      Run this goal in bulk
+    </button>
   </div>
 
-  <!-- ===================== thresholds + selected ===================== -->
-  <aside class="flex flex-col gap-4 max-lg:order-3 lg:col-start-2 lg:row-start-3 lg:self-start">
-    <!-- value thresholds toggle -->
-    <label class="pane flex cursor-pointer items-center justify-between gap-3">
-      <span class="text-[13px] font-bold">Value thresholds</span>
-      <input
-        type="checkbox"
-        class="ww-switch"
-        [checked]="advanced()"
-        (change)="advanced.set($any($event.target).checked)"
-      />
-    </label>
+  <app-probability-readout
+    stageOdds
+    [result]="result()"
+    [label]="
+      mode() === 'fresh'
+        ? 'Chance rolling one echo from +0 to +25'
+        : 'Chance one Modify finishes your goal'
+    "
+    [oneInUnit]="mode() === 'fresh' ? 'echoes' : 'Modifies'"
+    [emptyHint]="
+      slotsUsed()
+        ? null
+        : mode() === 'fresh'
+          ? 'Choose a stat to see the odds'
+          : 'Add what you want to see the odds'
+    "
+    [showBreakdown]="hasThresholds()"
+  >
+    @if (routes().length) {
+      <app-odds-panel label="Costs" title="Total cost by route">
+        <app-route-list
+          [routes]="routes()"
+          [selected]="routeId()"
+          (selectedChange)="routeId.set($event)"
+        />
+        @if (luck(); as luck) {
+          <p class="num text-center text-[13px] text-ink-dim">
+            Half of runs finish within {{ luck.half }} echoes, and 99% within {{ luck.worst }}.
+          </p>
+        }
+      </app-odds-panel>
+    }
+  </app-probability-readout>
 
-    <!-- wanted list -->
-    <div class="pane">
-      <div class="mb-2.5 flex items-center justify-between gap-3">
-        <span class="pane-title">{{ mode() === 'fresh' ? 'Selected' : 'Wanted' }}</span>
-        <div class="flex items-center gap-1.5">
-          @if (mode() === 'fresh' && chosen().length) {
-            <button ww-button variant="ghost" size="sm" (click)="copyLink()">
-              {{ copied() ? 'Copied ✓' : 'Copy link' }}
-            </button>
-          }
-          @if (chosen().length || locked().size) {
-            <button ww-button variant="ghost" size="sm" (click)="clear()">Clear</button>
-          }
-        </div>
-      </div>
-
-      @if (!chosen().length) {
-        <p class="num my-0 py-4 text-center text-xs text-ink-faint">No substats selected</p>
-      } @else {
-        <ul class="m-0 flex list-none flex-col gap-1.5 p-0">
-          @for (c of chosen(); track c.typeId) {
-            <li class="flex flex-col gap-1.5">
-              <ww-stat-row
-                [label]="statById(c.typeId).label"
-                [class]="'cat-' + statById(c.typeId).category"
-              >
-                <button ww-icon-button size="sm" (click)="remove(c.typeId)" aria-label="Remove">
-                  ✕
-                </button>
-              </ww-stat-row>
-              @if (advanced()) {
-                <app-roll-threshold-select
-                  class="block px-1"
-                  [stat]="statById(c.typeId)"
-                  [min]="c.min"
-                  (minChange)="setMin(c.typeId, $event)"
-                />
-              }
-            </li>
-          }
-        </ul>
-      }
-    </div>
-  </aside>
-</section>
+  @if (mode() === 'reroll') {
+    <app-modify-detail stageDetail [kept]="locked()" />
+  }
+</ww-stage>

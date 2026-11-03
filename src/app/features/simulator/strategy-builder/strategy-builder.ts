@@ -7,10 +7,16 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { ScrapRule, Strategy, STRATEGY_PRESETS } from '../../../core/strategy';
-import { StatType } from '../../../core/models';
+import {
+  ruleProblem,
+  rulePool,
+  ScrapRule,
+  Strategy,
+  STRATEGY_PRESETS,
+} from '../../../core/strategy';
+import { Goal, StatType } from '../../../core/models';
 import { SubstatPicker } from '../../../shared/substat-picker/substat-picker';
-import { WwButton, WwIconButton, WwSegmented, WwSegOption } from '../../../ui';
+import { WwButton, WwSegmented, WwSegOption } from '../../../ui';
 
 type PresetId = 'strict' | 'crit-hardcore' | 'lenient' | 'custom';
 
@@ -32,19 +38,18 @@ interface RuleView {
  */
 @Component({
   selector: 'app-strategy-builder',
-  imports: [SubstatPicker, WwButton, WwIconButton, WwSegmented],
+  host: { class: 'block' },
+  imports: [SubstatPicker, WwButton, WwSegmented],
   templateUrl: './strategy-builder.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StrategyBuilder {
-  readonly goalIds = input.required<ReadonlySet<string>>();
+  readonly goal = input.required<Goal>();
   readonly strategyChange = output<Strategy>();
 
   protected readonly preset = signal<PresetId>('strict');
   protected readonly presetOptions: WwSegOption<PresetId>[] = [
-    { label: 'Strict', value: 'strict' },
-    { label: 'Crit-hardcore', value: 'crit-hardcore' },
-    { label: 'Lenient', value: 'lenient' },
+    ...STRATEGY_PRESETS.map((p) => ({ label: p.label, value: p.id })),
     { label: 'Custom', value: 'custom' },
   ];
 
@@ -60,33 +65,25 @@ export class StrategyBuilder {
   /** The resolved strategy for the current mode. */
   protected readonly strategy = computed<Strategy>(() => {
     if (this.preset() === 'custom') return this.customRules();
-    return STRATEGY_PRESETS.find((p) => p.id === this.preset())!.build(this.goalIds());
+    return STRATEGY_PRESETS.find((p) => p.id === this.preset())!.build(this.goal());
   });
 
   protected readonly ruleViews = computed<RuleView[]>(() =>
     this.customRules().map((r, index) => {
       const poolMode = r.pool === 'goal' ? 'goal' : 'custom';
-      const poolIds = r.pool === 'goal' ? this.goalIds() : new Set(r.pool);
-      const poolSize = poolIds.size;
-      let error = '';
-      if (r.atLeast > r.afterTune)
-        error = `Can't need ${r.atLeast} hits in only ${r.afterTune} tunes.`;
-      else if (r.atLeast > poolSize)
-        error = `Only ${poolSize} stat${poolSize === 1 ? '' : 's'} in the pool.`;
+      const poolIds = rulePool(r, this.goal());
       return {
         index,
         afterTune: r.afterTune,
         atLeast: r.atLeast,
         poolMode,
         poolIds,
-        poolSize,
+        poolSize: poolIds.size,
         editingPool: this.openPools().has(index),
-        error,
+        error: ruleProblem(r, this.goal()),
       };
     }),
   );
-
-  protected readonly anyError = computed(() => this.ruleViews().some((r) => r.error));
 
   constructor() {
     // Re-emit whenever the preset, custom rules, or goal changes.
@@ -132,6 +129,9 @@ export class StrategyBuilder {
 
   protected removeRule(i: number): void {
     this.customRules.set(this.customRules().filter((_, idx) => idx !== i));
+    // the rules after it move up one place, and their open pickers move with them
+    const open = [...this.openPools()].filter((idx) => idx !== i);
+    this.openPools.set(new Set(open.map((idx) => (idx > i ? idx - 1 : idx))));
   }
 
   private mutate(i: number, fn: (r: ScrapRule) => ScrapRule): void {

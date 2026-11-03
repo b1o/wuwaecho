@@ -92,7 +92,5 @@ function formatCompact(n: number): string {
     tier += 1;
   }
   if (tier >= COMPACT_SUFFIXES.length) return n.toExponential(2).replace('e+', 'e');
-  return (
-    scaled.toLocaleString('en-US', { maximumSignificantDigits: 3 }) + COMPACT_SUFFIXES[tier]
-  );
+  return scaled.toLocaleString('en-US', { maximumSignificantDigits: 3 }) + COMPACT_SUFFIXES[tier];
 }

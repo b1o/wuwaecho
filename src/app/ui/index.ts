@@ -1,23 +1,16 @@
 /**
- * WuWa Echo Sim UI kit — atoms only.
- *
- * Atoms add typed variants and behaviour; skins are token-driven CSS. The
- * directive atoms (buttons) are skinned in src/styles.css because a directive
- * can't own a stylesheet. Component atoms colocate their skin (stat-row.css,
- * meter.css, currency.css) via ViewEncapsulation.None inside
- * `@layer components`, so the cascade matches the global sheet. Micro-atoms
- * with no behaviour (panes, `.sec` headers, `.ww-switch`) stay as global
- * classes in src/styles.css.
+ * WuWa Echo UI kit: atoms only. Each atom owns its .css file, except the two directives
+ * that can't: the `ww-button` and `wwRail` skins are in src/styles. Classes with no
+ * behaviour (`.pane`, `.sec`, `.icon-button`) are in src/styles too.
  */
-export { WwButton, WwIconButton } from './button';
-export {
-  WwIntPipe,
-  WwIntTitlePipe,
-  WwOneInPipe,
-  WwPercentPipe,
-  WwQtyPipe,
-} from './format-pipes';
-export { WwCurrency, CURRENCY, type CurrencyKind } from './currency';
-export { WwStatRow } from './stat-row';
+export { WwButton } from './button';
+export { WwIntPipe, WwIntTitlePipe, WwOneInPipe, WwPercentPipe, WwQtyPipe } from './format-pipes';
+export { WwCurrency, CURRENCY, tubeCurrency, type CurrencyKind } from './currency';
 export { WwMeter } from './meter';
 export { WwSegmented, type WwSegOption } from './segmented';
+export { WwStage } from './stage';
+export { WwCollapsible } from './collapsible';
+export { WwSlotRow } from './slot-row';
+export { WwKeepButton } from './keep-button';
+export { WwRail, type RailEdge, type RailOrientation } from './rail';
+export { WwWheelSelect } from './wheel-select';

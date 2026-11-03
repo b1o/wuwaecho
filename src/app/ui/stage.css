@@ -1,0 +1,75 @@
+@reference 'tailwindcss';
+
+/* No column is declared: each part says what it needs, and takes what the others leave. */
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  @variant lg {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 40px;
+  }
+}
+
+.stage-main {
+  min-width: 0;
+
+  @variant lg {
+    flex: 0 1 440px;
+    min-width: 360px;
+  }
+}
+
+/* phones: one stack, so the odds can pin above the working column */
+.stage-results {
+  display: contents;
+
+  @variant lg {
+    display: flex;
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 20px 40px;
+    min-width: 0;
+  }
+
+  /* alone, the odds hold one place in the window however long the working column gets. The
+     place depends only on the window, so nothing moves them while the player works. */
+  &:not(:has(> .stage-detail > *)) {
+    @variant lg {
+      --_stage-odds-top: calc(var(--window-height) * 0.18);
+      position: sticky;
+      top: var(--_stage-odds-top);
+      margin-top: var(--_stage-odds-top);
+    }
+  }
+}
+
+.stage-odds {
+  @variant max-lg {
+    order: -1;
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+  }
+
+  /* the odds get the larger share, and all of it when there is no detail */
+  @variant lg {
+    flex: 2 1 360px;
+    min-width: 0;
+  }
+}
+
+.stage-detail {
+  min-width: 0;
+
+  &:not(:has(> *)) {
+    display: none;
+  }
+
+  @variant lg {
+    flex: 1 1 360px;
+  }
+}

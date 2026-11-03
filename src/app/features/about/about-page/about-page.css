@@ -1,0 +1,13 @@
+/* the same outer edges as the tool pages: as many columns as fit the roll table */
+.about {
+  columns: 600px;
+  column-gap: 20px;
+
+  & > * {
+    break-inside: avoid;
+    margin-bottom: 20px;
+  }
+  & > header {
+    column-span: all;
+  }
+}

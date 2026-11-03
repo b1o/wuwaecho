@@ -1,4 +1,4 @@
-import { addLedgers, CostLedger, EMPTY_LEDGER, scaleLedger } from './cost';
+import { addLedgers, CostLedger, EMPTY_LEDGER, scaleLedger, splitRecycledTubes } from './cost';
 
 const a: CostLedger = {
   echoes: 2,
@@ -42,5 +42,24 @@ describe('scaleLedger', () => {
 
   it('× 1 round-trips', () => {
     expect(scaleLedger(a, 1)).toEqual(a);
+  });
+});
+
+describe('splitRecycledTubes', () => {
+  it('splits the tubes by the recovered EXP, and the parts sum back', () => {
+    const split = splitRecycledTubes({ premium: 4 }, 5_000); // 5,000 of 20,000 EXP
+    expect(split.hasRecycled).toBe(true);
+    expect(split.recycledPct).toBe(25);
+    expect(split.recycled.tubes).toEqual({ premium: 1 });
+    expect(split.fromStock.tubes).toEqual({ premium: 3 });
+  });
+
+  it('never recycles more than was fed', () => {
+    expect(splitRecycledTubes({ basic: 1 }, 10_000).recycledPct).toBe(100);
+  });
+
+  it('has nothing recycled with no tubes or no recovery', () => {
+    expect(splitRecycledTubes({}, 500).hasRecycled).toBe(false);
+    expect(splitRecycledTubes({ basic: 1 }, 0).hasRecycled).toBe(false);
   });
 });

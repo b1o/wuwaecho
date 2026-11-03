@@ -53,3 +53,6 @@ Thumbs.db
 # Design documents / internal planning — kept local, not published to the remote
 /docs
 /design-lab
+
+# Temporary files of working sessions
+.scratch/

@@ -1,18 +1,26 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { StatType } from '../../core/models';
 import { formatStatValue, statById } from '../../data/substats.data';
+import { statIconSrc } from '../../data/stat-icons';
 
 /**
- * Atomic display of a substat: a category-coloured ✦ pip, the stat label,
+ * Atomic display of a substat: the game's stat icon, the stat label,
  * and (optionally) a rolled/threshold value. Reused wherever a stat is
- * named outside a ww-stat-row (picker chips, summaries).
+ * named outside a slot row (picker chips, the roll table).
  */
 @Component({
   selector: 'app-stat-badge',
+  host: { class: 'block' },
   template: `
     @if (resolved(); as s) {
-      <span class="inline-flex w-full min-w-0 items-center gap-2" [class]="'cat-' + s.category">
-        <span class="pip num text-[10px]" aria-hidden="true">✦</span>
+      <span class="flex min-w-0 items-center gap-2">
+        <img
+          class="size-4 shrink-0 object-contain"
+          [src]="icon(s.id)"
+          alt=""
+          width="16"
+          height="16"
+        />
         <span class="truncate">{{ s.label }}</span>
         @if (valueText()) {
           <span class="num ml-auto whitespace-nowrap font-bold text-gold">{{ valueText() }}</span>
@@ -23,6 +31,8 @@ import { formatStatValue, statById } from '../../data/substats.data';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatBadge {
+  protected readonly icon = statIconSrc;
+
   /** Either pass a StatType directly or its id. */
   readonly stat = input<StatType>();
   readonly statId = input<string>();

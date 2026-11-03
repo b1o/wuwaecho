@@ -8,6 +8,7 @@ import { WwButton } from '../../../ui';
  */
 @Component({
   selector: 'app-sim-config-panel',
+  host: { class: 'block' },
   imports: [WwButton],
   template: `
     <div class="pane flex flex-col gap-3">

@@ -1,18 +1,21 @@
-<ww-stat-row
-  [variant]="status() === 'filled' ? 'sub' : 'muted'"
-  [label]="stat()?.label"
-  [value]="valueText()"
-  [highlight]="highlight()"
-  [class]="stat() ? 'cat-' + stat()!.category : ''"
-  [class.row-ready]="status() === 'ready'"
-  [class.row-reveal]="justRevealed()"
->
-  @switch (status()) {
-    @case ('ready') {
-      <span class="label num">✦ Ready to tune</span>
-    }
-    @case ('locked') {
-      <span class="label num">Unlocks at +{{ unlockLevel() }}</span>
-    }
+@switch (status()) {
+  @case ('filled') {
+    <div
+      ww-slot-row
+      variant="filled"
+      [icon]="icon()"
+      [label]="stat()?.label ?? ''"
+      [class.is-hit]="highlight()"
+      [class.row-reveal]="justRevealed()"
+    >
+      <span class="num text-[17px]">{{ valueText() }}</span>
+      <ng-content />
+    </div>
   }
-</ww-stat-row>
+  @case ('ready') {
+    <div ww-slot-row variant="next" label="To be Tuned"></div>
+  }
+  @case ('locked') {
+    <div ww-slot-row variant="empty" [label]="'Upgrade to +' + unlockLevel() + ' to Tune'"></div>
+  }
+}

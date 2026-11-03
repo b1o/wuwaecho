@@ -6,14 +6,13 @@ export interface WwSegOption<T> {
 }
 
 /**
- * Segmented pill picker — one value out of a few (the game's
+ * Segmented pill picker: one value out of a few (the game's
  * Mainstat / Substat tabs). Two-way bind the value, or listen to
  * `(valueChange)` when the source of truth lives in a store.
  *
  * ```html
  * <ww-segmented [options]="modes" [(value)]="mode" />
  * ```
- * Skin: src/styles.css → `.tab`.
  */
 @Component({
   selector: 'ww-segmented',
@@ -30,10 +29,8 @@ export interface WwSegOption<T> {
       </button>
     }
   `,
-  host: {
-    class: 'inline-flex items-center gap-2',
-    role: 'group',
-  },
+  host: { role: 'group' },
+  styleUrl: './segmented.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WwSegmented<T> {

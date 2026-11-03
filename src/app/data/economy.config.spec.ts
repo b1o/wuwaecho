@@ -1,5 +1,12 @@
-import { tubeCounts, tubesForXp } from './economy.config';
+import { expInPremiumTubes, premiumTubes, tubeCounts, tubesForXp } from './economy.config';
 import { fullCraftPlan } from '../core/echo-engine';
+
+describe('Premium tube equivalents', () => {
+  it('count every tier in units of 5,000 EXP', () => {
+    expect(expInPremiumTubes(12_500)).toBe(2.5);
+    expect(premiumTubes({ premium: 25, advanced: 7, medium: 2, basic: 4 })).toBe(28.6);
+  });
+});
 
 describe('tubesForXp — premium-only policy', () => {
   it('rounds any amount up to whole Premium tubes', () => {
@@ -23,10 +30,10 @@ describe('tubesForXp — premium-only policy', () => {
 
 describe('fullCraftPlan under premium-only', () => {
   it('a fresh 5★ max-out costs exactly 29 Premium tubes', () => {
-    expect(fullCraftPlan(5, 'premium-only').tubes).toEqual({ premium: 29 });
+    expect(fullCraftPlan('premium-only').tubes).toEqual({ premium: 29 });
   });
 
   it('smallest-exact keeps the pinned mixed ledger', () => {
-    expect(fullCraftPlan(5).tubes).toEqual({ premium: 25, advanced: 7, medium: 2, basic: 4 });
+    expect(fullCraftPlan().tubes).toEqual({ premium: 25, advanced: 7, medium: 2, basic: 4 });
   });
 });

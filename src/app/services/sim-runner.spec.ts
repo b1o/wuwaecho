@@ -1,16 +1,13 @@
+import { plainGoal } from '../core/goal';
 import { TestBed } from '@angular/core/testing';
 import { SimRunner } from './sim-runner';
 import { ValueConstraint } from '../core/models';
 
-const FIVE_STAT: ValueConstraint[] = [
-  'crit_rate',
-  'crit_dmg',
-  'atk_pct',
-  'energy',
-  'skill_pct',
-].map((typeId) => ({ typeId }));
+const FIVE_STAT = plainGoal(
+  ['crit_rate', 'crit_dmg', 'atk_pct', 'energy', 'skill_pct'].map((typeId) => ({ typeId })),
+);
 
-const TWO_STAT: ValueConstraint[] = [{ typeId: 'crit_rate' }, { typeId: 'crit_dmg' }];
+const TWO_STAT = plainGoal([{ typeId: 'crit_rate' }, { typeId: 'crit_dmg' }]);
 
 describe('SimRunner', () => {
   let runner: SimRunner;
@@ -37,7 +34,7 @@ describe('SimRunner', () => {
 
   it('tracks EXP recovered from the scrapped (non-winning) echoes', async () => {
     await runner.start(TWO_STAT, [], { seed: 5, chunk: 500 });
-    // Full send: every non-winner is a completed +25 echo (142,600 EXP), each
+    // Max every echo: every non-winner is a completed +25 echo (142,600 EXP), each
     // refunding floor(0.75 × 142,600 / 500) × 500 = 106,500 EXP. The kept winner
     // refunds nothing.
     const nonWinners = runner.echoesUsed() - 1;

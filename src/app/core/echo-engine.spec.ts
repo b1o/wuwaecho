@@ -15,7 +15,7 @@ import { statById } from '../data/substats.data';
 
 describe('levelOf / feedXp', () => {
   it('derives level from cumulative XP (5★ ladder)', () => {
-    let e = createEcho(5);
+    let e = createEcho();
     expect(levelOf(e)).toBe(0);
     e = feedXp(e, 400);
     expect(levelOf(e)).toBe(1);
@@ -23,29 +23,29 @@ describe('levelOf / feedXp', () => {
     expect(levelOf(e)).toBe(5);
   });
 
-  it('clamps XP at the rarity max', () => {
-    const e = feedXp(createEcho(5), 10_000_000);
-    expect(e.xp).toBe(xpForLevel(5, 25));
+  it('clamps XP at the max level', () => {
+    const e = feedXp(createEcho(), 10_000_000);
+    expect(e.xp).toBe(xpForLevel(25));
     expect(levelOf(e)).toBe(25);
   });
 });
 
 describe('milestones & slots', () => {
-  it('unlocks one slot every 5 levels, capped at rarity', () => {
-    const e = feedToNextMilestone(createEcho(5)); // → level 5
+  it('unlocks one slot every 5 levels, up to the last slot', () => {
+    const e = feedToNextMilestone(createEcho()); // → level 5
     expect(levelOf(e)).toBe(5);
     expect(unlockedSlots(e)).toBe(1);
     expect(canTune(e)).toBe(true);
     expect(nextMilestoneLevel(e)).toBe(10);
   });
 
-  it('a maxed 5★ has 5 unlockable milestones then null', () => {
-    let e = createEcho(5);
+  it('a maxed echo has 5 unlockable milestones then null', () => {
+    let e = createEcho();
     const milestones: number[] = [];
     let m = nextMilestoneLevel(e);
     while (m != null) {
       milestones.push(m);
-      e = feedXp(e, xpForLevel(5, m) - e.xp);
+      e = feedXp(e, xpForLevel(m) - e.xp);
       m = nextMilestoneLevel(e);
     }
     expect(milestones).toEqual([5, 10, 15, 20, 25]);
@@ -53,9 +53,9 @@ describe('milestones & slots', () => {
 });
 
 describe('tuneNext', () => {
-  it('never repeats a type and fills exactly the rarity’s slots', () => {
+  it('never repeats a type and fills exactly the 5 slots', () => {
     const rng = mulberry32(12345);
-    let e = createEcho(5);
+    let e = createEcho();
     for (let i = 0; i < 5; i++) {
       e = feedToNextMilestone(e);
       const res = tuneNext(e, rng);
@@ -73,7 +73,7 @@ describe('tuneNext', () => {
   });
 
   it('throws when no slot is unlocked', () => {
-    expect(() => tuneNext(createEcho(5), mulberry32(1))).toThrow();
+    expect(() => tuneNext(createEcho(), mulberry32(1))).toThrow();
   });
 });
 
@@ -83,7 +83,7 @@ describe('Monte Carlo — empirical frequencies match the sheet', () => {
     const counts = new Map<string, number>();
     const N = 200_000;
     for (let i = 0; i < N; i++) {
-      const e = feedToNextMilestone(createEcho(5));
+      const e = feedToNextMilestone(createEcho());
       const { revealed } = tuneNext(e, rng);
       counts.set(revealed.typeId, (counts.get(revealed.typeId) ?? 0) + 1);
     }
@@ -99,7 +99,7 @@ describe('Monte Carlo — empirical frequencies match the sheet', () => {
     const hits = new Map<number, number>();
     let total = 0;
     for (let i = 0; i < 400_000 && total < 60_000; i++) {
-      const e = feedToNextMilestone(createEcho(5));
+      const e = feedToNextMilestone(createEcho());
       const { revealed } = tuneNext(e, rng);
       if (revealed.typeId === 'crit_rate') {
         hits.set(revealed.value, (hits.get(revealed.value) ?? 0) + 1);
@@ -117,14 +117,14 @@ describe('rerollEcho (Data Modify)', () => {
   /** Build a fully-tuned 5★ echo with a seeded rng. */
   function fullEcho(seed = 1): ReturnType<typeof createEcho> {
     const rng = mulberry32(seed);
-    let e = feedXp(createEcho(5), xpForLevel(5, 25));
+    let e = feedXp(createEcho(), xpForLevel(25));
     while (canTune(e)) e = tuneNext(e, rng).echo;
     return e;
   }
 
   it('rejects echoes that are not fully tuned', () => {
-    expect(() => rerollEcho(createEcho(5), new Set())).toThrow();
-    expect(() => rerollEcho(feedXp(createEcho(5), xpForLevel(5, 25)), new Set())).toThrow();
+    expect(() => rerollEcho(createEcho(), new Set())).toThrow();
+    expect(() => rerollEcho(feedXp(createEcho(), xpForLevel(25)), new Set())).toThrow();
   });
 
   it('rejects locking every slot and locks not on the echo', () => {
@@ -141,9 +141,8 @@ describe('rerollEcho (Data Modify)', () => {
     expect(res.echo.substats[0]).toEqual(e.substats[0]); // type AND value kept
     expect(res.echo.substats[1]).toEqual(e.substats[1]);
     expect(new Set(res.echo.substats.map((s) => s.typeId)).size).toBe(5);
-    expect(res.rerolled).toHaveLength(3);
     expect(res.transducersSpent).toBe(1);
-    for (const roll of res.rerolled) {
+    for (const roll of res.echo.substats.slice(2)) {
       expect(locked.has(roll.typeId)).toBe(false);
       expect(statById(roll.typeId).rolls.some((b) => b.value === roll.value)).toBe(true);
     }

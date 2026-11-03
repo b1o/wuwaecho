@@ -1,0 +1,128 @@
+/* The rail marker's two edges: registered as lengths so they can transition. */
+@property --_rail-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --_rail-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@layer components {
+  /* ============================================================
+     the rail: behaviour lives in src/app/ui/rail.ts, skin here.
+     .ww-rail-track is the hairline along the list's edge, and
+     .ww-rail-marker is the ball that travels on it.
+
+     Public controls are listed in rail.ts; set them on the list or
+     an ancestor. They are only ever read here, never declared, so
+     a list's value always wins. --_rail-* is private to this block.
+     ============================================================ */
+  .ww-rail-track,
+  .ww-rail-marker {
+    position: absolute;
+    display: block;
+    list-style: none;
+    pointer-events: none;
+  }
+  .ww-rail-track {
+    background: var(--rail-track, var(--color-line));
+  }
+  .ww-rail-marker {
+    --_rail-length: var(--rail-length, var(--rail-dot, 8px));
+    --_rail-item-size: calc(var(--rail-item-end, 0px) - var(--rail-item-start, 0px));
+    --_rail-rest: calc(
+      var(--_rail-length) + (var(--_rail-item-size) - var(--_rail-length)) * var(--rail-fill, 0)
+    );
+    --_rail-thickness: var(--rail-dot, 8px);
+    /* half the track, so the marker stays centered on it at any size */
+    --_rail-track-half: calc(var(--rail-track-size, 1px) / 2);
+    /* the marker's two edges, centered on the active item */
+    --_rail-start: calc(
+      (var(--rail-item-start, 0px) + var(--rail-item-end, 0px)) / 2 - var(--_rail-rest) / 2
+    );
+    --_rail-end: calc(
+      (var(--rail-item-start, 0px) + var(--rail-item-end, 0px)) / 2 + var(--_rail-rest) / 2
+    );
+    /* they travel at different speeds, so the ball stretches and then squeezes */
+    --_rail-lead: var(--rail-lead-time, 0.2s) cubic-bezier(0.3, 0.9, 0.4, 1);
+    --_rail-trail: var(--rail-trail-time, 0.42s) cubic-bezier(0.55, 0, 0.15, 1);
+    --_rail-edges: --_rail-end var(--_rail-lead), --_rail-start var(--_rail-trail);
+    /* thickness pops back with a small overshoot on arrival */
+    --_rail-pop: var(--rail-pop-time, 0.28s) cubic-bezier(0.34, 1.7, 0.64, 1);
+    z-index: 1;
+    border-radius: calc(infinity * 1px);
+    background: var(--rail-marker, var(--color-gold-bright));
+    box-shadow: var(--rail-glow, 0 0 6px color-mix(in srgb, var(--color-gold) 55%, transparent));
+  }
+  [data-rail-direction='backward'] > .ww-rail-marker {
+    --_rail-edges: --_rail-start var(--_rail-lead), --_rail-end var(--_rail-trail);
+  }
+  [data-rail-instant][data-rail-orientation] > .ww-rail-marker {
+    transition: none;
+  }
+  [data-rail-empty] > .ww-rail-marker {
+    opacity: 0;
+  }
+  /* in flight: a thin streak */
+  [data-rail-moving] > .ww-rail-marker {
+    --_rail-thickness: var(--rail-streak, 3px);
+  }
+  /* a column: the rail runs down the left or right side */
+  [data-rail-orientation='vertical'] > .ww-rail-track {
+    top: 0;
+    bottom: 0;
+    width: var(--rail-track-size, 1px);
+  }
+  [data-rail-orientation='vertical'] > .ww-rail-marker {
+    top: 0;
+    width: var(--_rail-thickness);
+    height: calc(var(--_rail-end) - var(--_rail-start));
+    transform: translate(var(--_rail-cross), var(--_rail-start));
+    transition:
+      var(--_rail-edges),
+      width var(--_rail-pop),
+      opacity 0.15s ease;
+  }
+  /* a row: the rail runs along the top or bottom */
+  [data-rail-orientation='horizontal'] > .ww-rail-track {
+    left: 0;
+    right: 0;
+    height: var(--rail-track-size, 1px);
+  }
+  [data-rail-orientation='horizontal'] > .ww-rail-marker {
+    left: 0;
+    height: var(--_rail-thickness);
+    width: calc(var(--_rail-end) - var(--_rail-start));
+    transform: translate(var(--_rail-start), var(--_rail-cross));
+    transition:
+      var(--_rail-edges),
+      height var(--_rail-pop),
+      opacity 0.15s ease;
+  }
+  /* which side the rail runs along */
+  [data-rail-orientation='vertical'][data-rail-edge='end'] > :is(.ww-rail-track, .ww-rail-marker) {
+    right: 0;
+  }
+  [data-rail-orientation='vertical'][data-rail-edge='start']
+    > :is(.ww-rail-track, .ww-rail-marker) {
+    left: 0;
+  }
+  [data-rail-orientation='horizontal'][data-rail-edge='end']
+    > :is(.ww-rail-track, .ww-rail-marker) {
+    bottom: 0;
+  }
+  [data-rail-orientation='horizontal'][data-rail-edge='start']
+    > :is(.ww-rail-track, .ww-rail-marker) {
+    top: 0;
+  }
+  /* half the marker past the edge, so it stays centered on the track */
+  [data-rail-edge='end'] > .ww-rail-marker {
+    --_rail-cross: calc(50% - var(--_rail-track-half));
+  }
+  [data-rail-edge='start'] > .ww-rail-marker {
+    --_rail-cross: calc(-50% + var(--_rail-track-half));
+  }
+}

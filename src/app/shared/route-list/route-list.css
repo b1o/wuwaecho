@@ -1,0 +1,63 @@
+@reference 'tailwindcss';
+
+:host {
+  display: block;
+}
+
+/* one grid for all rows: the number columns fit the widest figure and stay aligned */
+.route-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content max-content;
+  column-gap: 14px;
+}
+
+.route-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: 48px;
+  padding: 4px 14px;
+  font-size: 14px;
+  text-align: left;
+  text-shadow: var(--shadow-text);
+
+  & > .num {
+    text-align: right;
+  }
+  &:nth-child(odd) {
+    background: var(--color-glass-lift);
+  }
+  &:hover {
+    background: var(--color-glass-main);
+  }
+  &.is-on {
+    box-shadow: inset 0 0 0 2px var(--color-gold);
+    color: var(--color-gold-bright);
+  }
+}
+
+.route-tag {
+  display: block;
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--color-gold);
+}
+
+/* phones: the name takes its own line, so long figures can't squeeze it */
+@variant max-sm {
+  .route-list {
+    grid-template-columns: minmax(0, 1fr) max-content;
+  }
+  .route-row {
+    row-gap: 2px;
+    padding-block: 8px;
+
+    & > :first-child {
+      grid-column: 1 / -1;
+    }
+    & > .num:nth-child(2) {
+      text-align: left;
+    }
+  }
+}
