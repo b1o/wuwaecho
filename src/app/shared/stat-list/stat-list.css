@@ -14,8 +14,6 @@
 /* A bottom sheet on phones. On desktop, a panel against the slots' right edge, over the odds. */
 .stat-sheet {
   --_sheet-background: var(--color-sky-1);
-  /* the panel stays this far short of the window's height, and so clears the title and menu */
-  --_panel-window-clearance: --spacing(55);
   position: fixed;
   inset: auto 0 0;
   z-index: var(--z-sheet);
@@ -48,10 +46,14 @@
     border: 1px solid var(--color-line-strong);
     border-radius: var(--radius-panel);
     box-shadow: var(--shadow-panel);
-    /* removed while closed, and never taller than the window: a list past the end of the
-       page makes the page longer, and the sticky menu then slides with it */
+    /* removed while closed, and it ends above the window's bottom band: a list past the end
+       of the page makes the page longer, and the sticky menu then slides with it.
+       --_panel-top is where the open panel starts, which stat-list.ts measures. */
     display: none;
-    max-height: max(--spacing(70), var(--window-height) - var(--_panel-window-clearance));
+    max-height: max(
+      --spacing(70),
+      var(--window-height) - var(--page-band) - var(--_panel-top, var(--page-band))
+    );
     transition:
       transform 0.12s ease,
       opacity 0.12s ease;

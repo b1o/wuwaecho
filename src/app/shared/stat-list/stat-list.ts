@@ -1,4 +1,15 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  effect,
+  inject,
+  input,
+  output,
+  viewChild,
+} from '@angular/core';
 import { StatType } from '../../core/models';
 import { statIconSrc } from '../../data/stat-icons';
 import { STAT_GROUPS } from '../../data/substats.data';
@@ -9,15 +20,21 @@ import { STAT_GROUPS } from '../../data/substats.data';
  * "at least N of" set, so the context is clear. Owned by the slot list that hosts it,
  * which decides when it is open and what it adds to. The host is the box the panel
  * sits beside, so it must be positioned.
+ *
+ * The panel must end above the window's bottom band, wherever its host sits. So it
+ * measures where it starts each time it opens, and on a resize while open, and its
+ * stylesheet takes the rest of the window from there. The sheet on phones has a height
+ * of its own and needs no measure.
  */
 @Component({
   selector: 'app-stat-list',
-  host: { class: 'contents' },
+  host: { class: 'contents', '(window:resize)': 'fit()' },
   template: `
     @if (open()) {
       <div class="stat-scrim" (click)="closed.emit()"></div>
     }
     <section
+      #sheet
       class="stat-sheet"
       [class.is-open]="open()"
       [class.is-inline]="inline()"
@@ -45,7 +62,7 @@ import { STAT_GROUPS } from '../../data/substats.data';
               [disabled]="!selectedIds().has(stat.id) && full()"
               (click)="pick.emit(stat)"
             >
-              <img [src]="icon(stat.id)" alt="" width="21" height="21" />
+              <img [src]="icon(stat.id)" alt="" width="20" height="20" />
               {{ stat.label }}
             </button>
           }
@@ -74,4 +91,30 @@ export class StatList {
 
   protected readonly groups = STAT_GROUPS;
   protected readonly icon = statIconSrc;
+
+  private readonly sheet = viewChild.required<ElementRef<HTMLElement>>('sheet');
+  private readonly injector = inject(Injector);
+
+  constructor() {
+    // measure after the open panel is laid out; a closed panel has no box
+    effect(() => {
+      if (!this.open() || this.inline()) return;
+      afterNextRender(() => this.fit(), { injector: this.injector });
+    });
+  }
+
+  /**
+   * Writes where the open panel starts, in the page's pixels, for its max height. One
+   * read and one write. Only the panel beside the slots is measured: the phone sheet and
+   * the inline list are not positioned against their host.
+   */
+  protected fit(): void {
+    if (!this.open() || this.inline()) return;
+    const sheet = this.sheet().nativeElement;
+    if (getComputedStyle(sheet).position !== 'absolute') return;
+    const box = sheet.getBoundingClientRect();
+    // the page may be zoomed: the box is in window pixels, the stylesheet in page pixels
+    const scale = sheet.offsetHeight ? box.height / sheet.offsetHeight : 1;
+    sheet.style.setProperty('--_panel-top', `${box.top / scale}px`);
+  }
 }
