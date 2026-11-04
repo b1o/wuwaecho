@@ -5,7 +5,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
  * and the odds with their details in the space that it leaves. On desktop the odds and
  * the detail stack in a box pinned to the window's center, so they stay put while the
  * working column scrolls. Leave out `stageDetail` when there is nothing to show. On
- * phones it all stacks, with the odds pinned on top.
+ * phones it all stacks, with the odds on top, and the odds scroll with the page.
  *
  * ```html
  * <ww-stage>

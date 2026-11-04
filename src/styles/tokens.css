@@ -50,7 +50,6 @@
   --glow-gold: 0 0 14px rgba(230, 203, 133, 0.35);
 
   /* the layers, lowest first */
-  --z-sticky: 10;
   --z-nav: 30;
   --z-scrim: 35;
   --z-sheet: 40;

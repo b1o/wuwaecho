@@ -120,6 +120,15 @@ describe('CalculatorPage slots', () => {
     [...root.querySelectorAll<HTMLButtonElement>('ww-segmented button')]
       .find((b) => text(b) === label)!
       .click();
+  /** The heading that folds the routes, or undefined while the page has no routes. */
+  const routesHeading = (root: HTMLElement) =>
+    [...root.querySelectorAll<HTMLButtonElement>('ww-collapsible .collapsible-head')].find((b) =>
+      text(b).startsWith('Total cost by route'),
+    );
+  const toggleRoutes = async (root: HTMLElement, settle: () => Promise<void>) => {
+    routesHeading(root)!.click();
+    await settle();
+  };
 
   it('the next slot opens the list beside it, and the list closes from outside', async () => {
     const { root, settle } = await mount('/calculator');
@@ -189,7 +198,9 @@ describe('CalculatorPage slots', () => {
   });
 
   it('a full goal keeps its row, so the same list can swap a stat', async () => {
-    const { root, settle } = await mount('/calculator?want=crit_rate,crit_dmg,atk_pct,hp_pct,def_pct');
+    const { root, settle } = await mount(
+      '/calculator?want=crit_rate,crit_dmg,atk_pct,hp_pct,def_pct',
+    );
     const row = root.querySelector<HTMLButtonElement>('.slot-next')!;
     expect(text(row)).toBe('Change stats'); // no plus: a full goal adds nothing
 
@@ -242,9 +253,23 @@ describe('CalculatorPage slots', () => {
     expect(card.alt).toContain('Crit. Rate and Crit. DMG');
   });
 
+  it('folds the routes under their heading, closed at first, and the heading toggles them', async () => {
+    const { root, settle } = await mount('/calculator?want=crit_rate');
+    expect(routesHeading(root)!.getAttribute('aria-expanded')).toBe('false');
+    expect(root.querySelector('.route-row')).toBeNull();
+
+    await toggleRoutes(root, settle);
+    expect(routesHeading(root)!.getAttribute('aria-expanded')).toBe('true');
+    expect(root.querySelectorAll('.route-row')).toHaveLength(3);
+
+    await toggleRoutes(root, settle);
+    expect(root.querySelector('.route-row')).toBeNull();
+  });
+
   it('lists the routes under the stats, and prices the chosen one under them', async () => {
     const { root, settle } = await mount('/calculator?want=crit_rate');
     const main = () => root.querySelector('[stageMain]')!;
+    await toggleRoutes(root, settle);
     expect(main().querySelectorAll('.route-row')).toHaveLength(3);
     expect(root.querySelector('[stageDetail]')).toBeNull();
     const tubes = () => text(main().querySelector('.cost-tile b'));
@@ -265,12 +290,14 @@ describe('CalculatorPage slots', () => {
 
   it('has no routes on an empty echo or in Data Modify', async () => {
     const { root, settle } = await mount('/calculator');
-    expect(root.querySelector('.route-row')).toBeNull();
+    expect(routesHeading(root)).toBeUndefined();
     option(root, 'Crit. Rate').click();
     await settle();
+    await toggleRoutes(root, settle);
     expect(root.querySelectorAll('.route-row')).toHaveLength(3);
     mode(root, 'Data Modify');
     await settle();
+    expect(routesHeading(root)).toBeUndefined();
     expect(root.querySelector('.route-row')).toBeNull();
   });
 
@@ -282,7 +309,8 @@ describe('CalculatorPage slots', () => {
   });
 
   it('prices the three routes for the goal', async () => {
-    const { root } = await mount('/calculator?want=crit_rate,crit_dmg,atk_pct');
+    const { root, settle } = await mount('/calculator?want=crit_rate,crit_dmg,atk_pct');
+    await toggleRoutes(root, settle);
     const rows = [...root.querySelectorAll('.route-row')].map(text);
     expect(rows).toHaveLength(3);
     expect(rows[0]).toContain('Fewest echoes');

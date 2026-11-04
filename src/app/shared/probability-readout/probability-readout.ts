@@ -13,9 +13,9 @@ export interface OddsVerdict {
 
 /**
  * The odds as the page's centerpiece, in the space where the game shows the echo's
- * model: the probability, "1 in N", and an optional type/value breakdown. Shrinks
- * to a pinned bar on phones, so it stays visible while picking. Anything projected
- * is an action on the odds, placed after them.
+ * model: the probability, "1 in N", and an optional type/value breakdown. Phones
+ * get the same centered stack in smaller type. Anything projected is an action on
+ * the odds, placed after them.
  */
 @Component({
   selector: 'app-probability-readout',
@@ -30,11 +30,7 @@ export interface OddsVerdict {
       <div class="odds-verdict" [class.is-reached]="verdict.reached">{{ verdict.title }}</div>
       <div class="odds-sub">{{ verdict.detail }}</div>
     } @else {
-      <div
-        class="odds-big num"
-        [class.is-long]="figureLength() >= 8"
-        [style.--odds-chars]="figureLength()"
-      >
+      <div class="odds-big num" [style.--odds-chars]="figureLength()">
         {{ result().probability | wwPercent }}
       </div>
       <div class="odds-sub num" [attr.title]="result().oneIn | wwIntTitle">

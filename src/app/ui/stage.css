@@ -17,12 +17,12 @@
   min-width: 0;
 
   @variant lg {
-    flex: 0 1 440px;
+    flex: 0 1 520px;
     min-width: 360px;
   }
 }
 
-/* phones: one stack, so the odds can pin above the working column */
+/* phones: one stack, with the odds above the working column */
 .stage-results {
   display: contents;
 
@@ -39,16 +39,14 @@
     justify-content: center;
     gap: 20px;
     min-height: calc(var(--window-height) - 2 * var(--page-band));
-    min-width: 0;
+    /* the working column gives way first, so the odds keep room for a large figure */
+    min-width: 300px;
   }
 }
 
 .stage-odds {
   @variant max-lg {
     order: -1;
-    position: sticky;
-    top: 0;
-    z-index: var(--z-sticky);
   }
 
   @variant lg {

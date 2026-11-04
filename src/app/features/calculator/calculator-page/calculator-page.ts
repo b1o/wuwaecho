@@ -25,7 +25,7 @@ import { ShareGoal } from '../share-goal/share-goal';
 import { ProbabilityReadout } from '../../../shared/probability-readout/probability-readout';
 import { GoalSlots } from '../../../shared/goal-slots/goal-slots';
 import { RouteList } from '../../../shared/route-list/route-list';
-import { WwButton, WwMeter, WwSegmented, WwSegOption, WwStage } from '../../../ui';
+import { WwButton, WwCollapsible, WwMeter, WwSegmented, WwSegOption, WwStage } from '../../../ui';
 
 type CalcMode = 'fresh' | 'reroll';
 
@@ -41,6 +41,7 @@ type CalcMode = 'fresh' | 'reroll';
     RouteList,
     ShareGoal,
     WwButton,
+    WwCollapsible,
     WwMeter,
     WwSegmented,
     WwStage,

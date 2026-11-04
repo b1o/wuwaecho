@@ -18,8 +18,9 @@
       }
 
       @if (hasSpent()) {
-        <div class="sec-center">Spent on this echo</div>
-        <app-cost-ledger layout="tiles" [ledger]="sessionCost()" />
+        <ww-collapsible class="mt-2" look="section" title="Spent on this echo">
+          <app-cost-ledger layout="tiles" [ledger]="sessionCost()" />
+        </ww-collapsible>
       }
 
       @if (store.isComplete()) {
@@ -46,8 +47,9 @@
       }
 
       @if (estimate(); as est) {
-        <div class="sec-center">Crafting a new echo</div>
-        <app-estimate-readout class="pane" [estimate]="est" />
+        <ww-collapsible class="mt-2" look="section" title="Crafting a new echo">
+          <app-estimate-readout class="pane" [estimate]="est" />
+        </ww-collapsible>
       }
     </div>
 

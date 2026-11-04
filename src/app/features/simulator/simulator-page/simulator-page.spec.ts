@@ -36,6 +36,11 @@ async function render(goal: ValueConstraint[] | null, substats: SubstatRoll[], x
 }
 
 const roll = (typeId: string, value = 10): SubstatRoll => ({ typeId, value });
+/** The heading of a folding section in the working column, or undefined if it is not there. */
+const sectionHeading = (root: HTMLElement, title: string) =>
+  [
+    ...root.querySelectorAll<HTMLButtonElement>('[stageMain] ww-collapsible .collapsible-head'),
+  ].find((b) => b.textContent?.trim().startsWith(title));
 const CRIT_GOAL = [{ typeId: 'crit_rate' }, { typeId: 'crit_dmg' }];
 
 describe('SimulatorPage finished echo', () => {
@@ -102,13 +107,18 @@ describe('SimulatorPage finished echo', () => {
     const { root } = await finished();
     expect(root.querySelector('.banner-success')).toBeNull();
     expect(root.querySelector('app-echo-card')!.textContent).not.toContain('Max level reached');
+    expect(sectionHeading(root, 'Crafting a new echo')).toBeUndefined();
     expect(root.querySelector('app-estimate-readout')).toBeNull();
   });
 
   it('an unfinished echo has no locks, and keeps its forecast in the column', async () => {
-    const { root } = await render(CRIT_GOAL, [roll('crit_rate')], 4_400);
+    const { root, settle } = await render(CRIT_GOAL, [roll('crit_rate')], 4_400);
     expect(root.querySelector('app-echo-card .slot-keep')).toBeNull();
     expect(root.querySelector('app-reroll-panel')).toBeNull();
+    // folded at first: the heading shows that the forecast is there
+    expect(root.querySelector('app-estimate-readout')).toBeNull();
+    sectionHeading(root, 'Crafting a new echo')!.click();
+    await settle();
     expect(root.querySelector('[stageMain] app-estimate-readout')).not.toBeNull();
     expect(root.querySelector('.odds app-estimate-readout')).toBeNull();
   });

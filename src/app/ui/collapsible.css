@@ -26,6 +26,59 @@
   }
 }
 
+.collapsible-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.collapsible-mark {
+  color: var(--color-ink-dim);
+}
+
 .collapsible-body {
   padding: 16px;
+}
+
+/* the section look: the page's hairline heading, and the content flows under it unframed */
+:host(.is-section) {
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+:host(.is-section) .collapsible-head {
+  justify-content: center;
+  gap: 10px;
+  /* a touch target: the title sits about 10px above the content, as on a plain heading */
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: center;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--color-line);
+  }
+  &:hover::before,
+  &:hover::after {
+    background: var(--color-line-strong);
+  }
+}
+
+:host(.is-section) .collapsible-head:hover .collapsible-mark {
+  color: var(--color-ink);
+}
+
+:host(.is-section) .collapsible-title {
+  font-size: 17px;
+}
+
+/* the 44px header already leaves the heading's gap under its title */
+:host(.is-section) .collapsible-body {
+  padding: 0;
 }

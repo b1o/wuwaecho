@@ -18,7 +18,7 @@ import { CostLedgerComponent } from '../../../shared/cost-ledger/cost-ledger';
 import { EstimateReadout } from '../../../shared/estimate-readout/estimate-readout';
 import { GoalDialog } from '../../../shared/goal-dialog/goal-dialog';
 import { ProbabilityReadout } from '../../../shared/probability-readout/probability-readout';
-import { WwButton, WwSegmented, WwSegOption, WwStage } from '../../../ui';
+import { WwButton, WwCollapsible, WwSegmented, WwSegOption, WwStage } from '../../../ui';
 import { EchoCard } from '../echo-card/echo-card';
 import { RerollPanel } from '../reroll-panel/reroll-panel';
 import { RunConsole } from '../run-console/run-console';
@@ -42,6 +42,7 @@ type SimMode = 'manual' | 'auto';
     SimConfigPanel,
     TuneControls,
     WwButton,
+    WwCollapsible,
     WwSegmented,
     WwStage,
   ],
