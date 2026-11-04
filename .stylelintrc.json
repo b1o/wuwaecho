@@ -1,0 +1,24 @@
+{
+  "reportDescriptionlessDisables": true,
+  "reportNeedlessDisables": true,
+  "reportInvalidScopeDisables": true,
+  "rules": {
+    "unit-disallowed-list": [
+      ["px"],
+      {
+        "ignoreProperties": {
+          "px": [
+            "/^border(-(top|right|bottom|left|block|inline)(-(start|end))?)?(-width)?$/",
+            "/^outline/",
+            "box-shadow",
+            "text-shadow",
+            "filter",
+            "backdrop-filter",
+            "/^--(shadow|glow)-/"
+          ]
+        },
+        "message": "No px: use --spacing(n), var(--text-*), or a token from tokens.css. Strokes, shadows, and filters may use px. For any other px, add `/* stylelint-disable-next-line unit-disallowed-list -- <the reason> */`."
+      }
+    ]
+  }
+}

@@ -16,13 +16,13 @@
   }
   .ww-rail-marker {
     z-index: 1;
-    border-radius: calc(infinity * 1px);
+    border-radius: var(--radius-pill);
     background: var(--rail-marker, var(--color-gold-bright));
     box-shadow: var(--rail-glow, 0 0 6px color-mix(in srgb, var(--color-gold) 55%, transparent));
     transition: opacity 0.15s ease;
   }
   .ww-rail-trail {
-    border-radius: calc(infinity * 1px);
+    border-radius: var(--radius-pill);
     background: var(--rail-marker, var(--color-gold-bright));
     opacity: 0;
   }
@@ -35,13 +35,13 @@
     top: 0;
     bottom: 0;
     right: 0;
-    width: var(--rail-track-size, 1px);
+    width: var(--rail-track-size, var(--hairline));
   }
   [data-rail-orientation='vertical'] > :is(.ww-rail-marker, .ww-rail-trail) {
     top: 0;
     right: 0;
     /* half the marker past the edge, so it stays centered on the track at any thickness */
-    translate: calc(50% - var(--rail-track-size, 1px) / 2) 0;
+    translate: calc(50% - var(--rail-track-size, var(--hairline)) / 2) 0;
   }
 
   /* a row: the rail runs along the top edge */
@@ -49,11 +49,11 @@
     left: 0;
     right: 0;
     top: 0;
-    height: var(--rail-track-size, 1px);
+    height: var(--rail-track-size, var(--hairline));
   }
   [data-rail-orientation='horizontal'] > :is(.ww-rail-marker, .ww-rail-trail) {
     left: 0;
     top: 0;
-    translate: 0 calc(-50% + var(--rail-track-size, 1px) / 2);
+    translate: 0 calc(-50% + var(--rail-track-size, var(--hairline)) / 2);
   }
 }

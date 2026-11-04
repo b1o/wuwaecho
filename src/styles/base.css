@@ -43,6 +43,7 @@
       inset: 0;
       z-index: -1;
       pointer-events: none;
+      /* stylelint-disable unit-disallowed-list -- starfield art: star sizes and tile sizes are drawn geometry, not layout, and must not grow with the text size */
       background-image:
         radial-gradient(1.6px 1.6px at 22% 34%, rgba(255, 255, 255, 0.75), transparent 55%),
         radial-gradient(1.1px 1.1px at 68% 12%, rgba(255, 255, 255, 0.55), transparent 55%),
@@ -55,6 +56,7 @@
         640px 640px,
         440px 440px,
         560px 560px;
+      /* stylelint-enable unit-disallowed-list */
       mask-image: linear-gradient(180deg, #000 0%, #000 52%, transparent 82%);
     }
   }

@@ -20,7 +20,7 @@
     &::after {
       content: '';
       flex: 1;
-      height: 1px;
+      height: var(--hairline);
       background: var(--color-line);
     }
   }

@@ -105,11 +105,16 @@ a style, open the `.css` file next to the component you see on the page.
    - Font sizes: `var(--text-2xs)` to `var(--text-3xl)` in CSS, and `text-2xs` to `text-3xl` in a
      template. These are the only sizes: the scale replaces Tailwind's, so there is no
      `text-[13px]`. Only the odds' fluid display sizes are outside it, named in their component.
-   - Named measures: `--touch-target`, the `--stage-*` widths, the `--radius-*` shapes, and the
-     window measures (`--shell-max-width`, `--design-window-*`).
-   - Literal on purpose: strokes (1–2px borders, rings, outlines and their offsets), shadow and
-     blur geometry, the starfield art, and container-query thresholds, where CSS allows no
-     `var()`.
+   - Named measures: `--touch-target`, `--hairline`, the `--stage-*` widths, the `--radius-*`
+     shapes, and the window measures (`--shell-max-width`, `--design-window-*`).
+   - px only where it is the honest unit: strokes (borders, rings, outlines and their offsets),
+     shadows, filters, and container-query thresholds, where CSS allows no `var()`.
+   - `npm run lint` enforces this, and the deploy runs it first. Stylelint rejects any other px
+     in CSS. A real exception gets a disable comment with its reason, and a comment without a
+     reason fails too:
+     `/* stylelint-disable-next-line unit-disallowed-list -- <why px> */`.
+     `scripts/lint-sizes.mjs` rejects px in templates (`text-[13px]`, a static `style`) and
+     a `--spacing()` file without its `@reference`.
 
 All the CSS features in use (native nesting, `:has()`, container queries, `@starting-style`,
 `@property`, `color-mix()`, subgrid) work in all current browsers. The build also flattens nesting.

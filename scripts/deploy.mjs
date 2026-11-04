@@ -1,4 +1,4 @@
-// Manual deploy: tests → build → deploy the Worker. There is no CI; this is
+// Manual deploy: lint → tests → build → deploy the Worker. There is no CI; this is
 // the whole pipeline. `npm run build` triggers `prebuild`, which stamps the
 // build info (scripts/gen-build-info.mjs), so nothing here touches source.
 //
@@ -13,6 +13,7 @@ import { dirname, join } from 'node:path';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const run = (cmd, cwd = root) => execSync(cmd, { cwd, stdio: 'inherit' });
 
+run('npm run lint');
 run('npm test -- --watch=false');
 run('npm run build');
 
