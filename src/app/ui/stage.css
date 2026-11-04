@@ -5,6 +5,8 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  /* the page's room between the shell's bands on desktop */
+  --_room-height: calc(var(--window-height) - 2 * var(--page-band));
 
   @variant lg {
     flex-direction: row;
@@ -16,9 +18,15 @@
 .stage-main {
   min-width: 0;
 
+  /* desktop: at least as tall as the odds' box, with the column centered in it. So a short
+     column sits level with the odds, and a long one starts at the top and scrolls. */
   @variant lg {
+    display: flex;
     flex: 0 1 520px;
+    flex-direction: column;
+    justify-content: center;
     min-width: 360px;
+    min-height: var(--_room-height);
   }
 }
 
@@ -38,7 +46,7 @@
     flex-direction: column;
     justify-content: center;
     gap: 20px;
-    min-height: calc(var(--window-height) - 2 * var(--page-band));
+    min-height: var(--_room-height);
     /* the working column gives way first, so the odds keep room for a large figure */
     min-width: 300px;
   }

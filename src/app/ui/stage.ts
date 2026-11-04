@@ -4,7 +4,8 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
  * The one page layout, shared so that pages can't drift apart: the working column,
  * and the odds with their details in the space that it leaves. On desktop the odds and
  * the detail stack in a box pinned to the window's center, so they stay put while the
- * working column scrolls. Leave out `stageDetail` when there is nothing to show. On
+ * working column scrolls. A working column shorter than the window centers level with
+ * the odds. Leave out `stageDetail` when there is nothing to show. On
  * phones it all stacks, with the odds on top, and the odds scroll with the page.
  *
  * ```html
