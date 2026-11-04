@@ -110,6 +110,9 @@ describe('CalculatorPage slots', () => {
   }
 
   const text = (el: Element | null) => el?.textContent?.trim() ?? '';
+  /** A part of the odds face on show: the readout keeps all its faces in the page. */
+  const shownOdds = (root: HTMLElement, part: 'big' | 'sub' | 'label') =>
+    root.querySelector(`.odds-face.is-shown .odds-${part}`);
   const option = (root: HTMLElement, label: string) =>
     [...root.querySelectorAll<HTMLButtonElement>('.stat-option')].find((b) =>
       text(b).startsWith(label),
@@ -120,7 +123,7 @@ describe('CalculatorPage slots', () => {
     [...root.querySelectorAll<HTMLButtonElement>('ww-segmented button')]
       .find((b) => text(b) === label)!
       .click();
-  /** The heading that folds the routes, or undefined while the page has no routes. */
+  /** The heading that folds the routes, or undefined in Data Modify, which has none. */
   const routesHeading = (root: HTMLElement) =>
     [...root.querySelectorAll<HTMLButtonElement>('ww-collapsible .collapsible-head')].find((b) =>
       text(b).startsWith('Total cost by route'),
@@ -173,8 +176,8 @@ describe('CalculatorPage slots', () => {
 
   it('asks for a stat instead of showing odds on an empty echo', async () => {
     const { root } = await mount('/calculator');
-    expect(text(root.querySelector('.odds-sub'))).toBe('Choose a stat to see the odds');
-    expect(root.querySelector('.odds-big')).toBeNull();
+    expect(text(shownOdds(root, 'sub'))).toBe('Choose a stat to see the odds');
+    expect(shownOdds(root, 'big')).toBeNull();
     expect(root.querySelectorAll('.slot-next')).toHaveLength(1);
     expect(root.querySelectorAll('.slot-empty')).toHaveLength(4);
   });
@@ -227,17 +230,25 @@ describe('CalculatorPage slots', () => {
     expect(root.querySelector('.stat-sheet')!.classList.contains('is-open')).toBe(true);
   });
 
-  it('offers sharing only for a fresh goal with stats', async () => {
+  it('keeps Share and Clear in place, disabled until there is a stat, and Share only for a fresh goal', async () => {
     const { root, settle } = await mount('/calculator');
-    expect(root.querySelector('app-share-goal')).toBeNull();
+    const share = () => root.querySelector<HTMLButtonElement>('.share-button');
+    const clearButton = () =>
+      [...root.querySelectorAll<HTMLButtonElement>('[stageMain] button')].find(
+        (b) => text(b) === 'Clear',
+      )!;
+    expect(share()!.disabled).toBe(true);
+    expect(clearButton().disabled).toBe(true);
 
     option(root, 'Crit. Rate').click();
     await settle();
-    expect(root.querySelector('app-share-goal')).not.toBeNull();
+    expect(share()!.disabled).toBe(false);
+    expect(clearButton().disabled).toBe(false);
 
     mode(root, 'Data Modify');
     await settle();
-    expect(root.querySelector('app-share-goal')).toBeNull();
+    expect(share()).toBeNull();
+    expect(clearButton().disabled).toBe(false);
   });
 
   it('Share opens the card of the goal on the page', async () => {
@@ -288,12 +299,15 @@ describe('CalculatorPage slots', () => {
     expect(root.querySelector('.stage-detail > [stageDetail] .pane')).not.toBeNull();
   });
 
-  it('has no routes on an empty echo or in Data Modify', async () => {
+  it('keeps the cost heading on an empty echo, and has no routes there or in Data Modify', async () => {
     const { root, settle } = await mount('/calculator');
-    expect(routesHeading(root)).toBeUndefined();
+    await toggleRoutes(root, settle);
+    expect(root.querySelector('.route-row')).toBeNull();
+    expect(text(root.querySelector('ww-collapsible .collapsible-body'))).toBe(
+      'Choose a stat to see the costs.',
+    );
     option(root, 'Crit. Rate').click();
     await settle();
-    await toggleRoutes(root, settle);
     expect(root.querySelectorAll('.route-row')).toHaveLength(3);
     mode(root, 'Data Modify');
     await settle();
@@ -323,12 +337,12 @@ describe('CalculatorPage slots', () => {
     const { root, settle } = await mount('/calculator?want=crit_rate,crit_dmg,atk_pct');
     mode(root, 'Data Modify');
     await settle();
-    expect(text(root.querySelector('.odds-big'))).toBe('3.50%');
+    expect(text(shownOdds(root, 'big'))).toBe('3.50%');
 
     root.querySelector<HTMLButtonElement>('[aria-label="Keep Crit. Rate"]')!.click();
     await settle();
     // 2 wanted stats in 4 open slots of a pool of 12
-    expect(text(root.querySelector('.odds-big'))).toBe('9.09%');
+    expect(text(shownOdds(root, 'big'))).toBe('9.09%');
     expect(filledLabels(root)).toEqual(['Crit. Rate', 'Crit. DMG', 'ATK%']);
     expect(root.querySelector('[aria-label="Keep Crit. Rate"]')!.getAttribute('aria-pressed')).toBe(
       'true',
@@ -336,7 +350,7 @@ describe('CalculatorPage slots', () => {
 
     root.querySelector<HTMLButtonElement>('[aria-label="Keep Crit. Rate"]')!.click();
     await settle();
-    expect(text(root.querySelector('.odds-big'))).toBe('3.50%');
+    expect(text(shownOdds(root, 'big'))).toBe('3.50%');
   });
 
   it('keeps at most four stats', async () => {
@@ -384,7 +398,7 @@ describe('CalculatorPage slots', () => {
 
     it('builds a set from the rows, and the odds and the link follow', async () => {
       const { root, settle } = await mount('/calculator?want=crit_rate,crit_dmg,atk_pct,energy');
-      expect(text(root.querySelector('.odds-big'))).toBe('0.699%'); // 9 of 1,287 draws
+      expect(text(shownOdds(root, 'big'))).toBe('0.699%'); // 9 of 1,287 draws
 
       root.querySelector<HTMLButtonElement>('[aria-label="Make ATK% one of a set"]')!.click();
       await settle();
@@ -394,7 +408,7 @@ describe('CalculatorPage slots', () => {
       await settle();
 
       // 81 of 1,287 draws: both crits, and atk or energy
-      expect(text(root.querySelector('.odds-big'))).toBe('6.29%');
+      expect(text(shownOdds(root, 'big'))).toBe('6.29%');
       expect(text(root.querySelector('.goal-set-head'))).toContain('At least');
       expect(TestBed.inject(Router).url).toBe(
         '/calculator?want=crit_rate,crit_dmg&any=1~atk_pct,energy',
@@ -403,10 +417,8 @@ describe('CalculatorPage slots', () => {
 
     it('says the odds roll a whole echo, and counts them in echoes', async () => {
       const { root } = await mount('/calculator?want=crit_rate');
-      expect(text(root.querySelector('.odds-label'))).toBe(
-        'Chance rolling one echo from +0 to +25',
-      );
-      expect(text(root.querySelector('.odds-sub'))).toContain('echoes');
+      expect(text(shownOdds(root, 'label'))).toBe('Chance rolling one echo from +0 to +25');
+      expect(text(shownOdds(root, 'sub'))).toContain('echoes');
       expect(text(root.querySelector('.echo-level'))).toContain('+0 → +25');
     });
 
@@ -424,14 +436,14 @@ describe('CalculatorPage slots', () => {
         keep(root, 'ATK%');
         await settle();
         expect(note(root)).toBe('');
-        expect(text(root.querySelector('.odds-big'))).toBe('9.09%');
+        expect(text(shownOdds(root, 'big'))).toBe('9.09%');
 
         keep(root, 'Energy Regen');
         await settle();
         expect(note(root)).toBe(
           'Your goal only needs 1 stat from its set. Keeping another lowers the odds.',
         );
-        expect(text(root.querySelector('.odds-big'))).toBe('5.45%');
+        expect(text(shownOdds(root, 'big'))).toBe('5.45%');
 
         keep(root, 'Energy Regen');
         await settle();
@@ -457,7 +469,7 @@ describe('CalculatorPage slots', () => {
           keep(root, label);
           await settle();
         }
-        expect(text(root.querySelector('.odds-big'))).toBe('100.00%');
+        expect(text(shownOdds(root, 'big'))).toBe('100.00%');
         expect(pane(root)).toContain('already finishes your goal');
         expect(pane(root)).not.toContain('Choose what');
       });
@@ -467,7 +479,7 @@ describe('CalculatorPage slots', () => {
         mode(root, 'Data Modify');
         await settle();
         expect(pane(root)).toContain('Choose what the reroll should land.');
-        expect(text(root.querySelector('.odds-sub'))).toBe('Add what you want to see the odds');
+        expect(text(shownOdds(root, 'sub'))).toBe('Add what you want to see the odds');
       });
 
       it('keeps a stat you do not want, and leaves the goal alone', async () => {
@@ -479,7 +491,7 @@ describe('CalculatorPage slots', () => {
         option(root, 'DEF%').click();
         await settle();
         // a filler lock: both crits in 4 slots of 12
-        expect(text(root.querySelector('.odds-big'))).toBe('9.09%');
+        expect(text(shownOdds(root, 'big'))).toBe('9.09%');
         expect(store().ids().has('def_pct')).toBe(false);
       });
 
@@ -501,7 +513,7 @@ describe('CalculatorPage slots', () => {
           'One Modify finishes your goal if it lands at least 1 of ATK% or Energy Regen.',
         );
         // 3 slots of 11: 81 of 165 draws hold at least one of the two
-        expect(text(root.querySelector('.odds-big'))).toBe('49.09%');
+        expect(text(shownOdds(root, 'big'))).toBe('49.09%');
       });
 
       it('says a set of one as a plain required stat', async () => {
@@ -518,7 +530,7 @@ describe('CalculatorPage slots', () => {
           'One Modify finishes your goal if it lands ATK%, Energy Regen, and HP%.',
         );
         // 3 slots of 11, all three wanted: 1 of 165 draws, the same figure as the ladder's "All 3"
-        expect(text(root.querySelector('.odds-big'))).toBe('0.606%');
+        expect(text(shownOdds(root, 'big'))).toBe('0.606%');
         expect(pane(root)).toContain('All 3');
       });
 
@@ -550,7 +562,7 @@ describe('CalculatorPage slots', () => {
       root.querySelector<HTMLButtonElement>('[aria-label="Keep ATK%"]')!.click();
       await settle();
       // both crits in 4 slots of 12
-      expect(text(root.querySelector('.odds-big'))).toBe('9.09%');
+      expect(text(shownOdds(root, 'big'))).toBe('9.09%');
     });
   });
 });

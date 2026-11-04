@@ -26,18 +26,38 @@
       <app-modify-slots [kept]="locked()" [maxKept]="maxLocks" (keepToggled)="toggleKept($event)" />
     }
 
-    @if (slotsUsed() || locked().size) {
-      @if (mode() === 'fresh') {
-        <app-share-goal class="mt-2" [link]="shareLink()" [image]="shareImage()" [alt]="shareAlt()">
-          <button ww-button variant="ghost" size="sm" class="ml-auto" (click)="clear()">
-            Clear
-          </button>
-        </app-share-goal>
-      } @else {
-        <div class="mt-2 flex justify-end">
-          <button ww-button variant="ghost" size="sm" (click)="clear()">Clear</button>
-        </div>
-      }
+    <!-- always in place, disabled while empty: a row that appeared would push the page -->
+    @if (mode() === 'fresh') {
+      <app-share-goal
+        class="mt-2"
+        [link]="shareLink()"
+        [image]="shareImage()"
+        [alt]="shareAlt()"
+        [disabled]="!slotsUsed()"
+      >
+        <button
+          ww-button
+          variant="ghost"
+          size="sm"
+          class="ml-auto"
+          [disabled]="!slotsUsed()"
+          (click)="clear()"
+        >
+          Clear
+        </button>
+      </app-share-goal>
+    } @else {
+      <div class="mt-2 flex justify-end">
+        <button
+          ww-button
+          variant="ghost"
+          size="sm"
+          [disabled]="!slotsUsed() && !locked().size"
+          (click)="clear()"
+        >
+          Clear
+        </button>
+      </div>
     }
 
     <button ww-button class="cta mt-4.5" (click)="openSimulator('manual')">
@@ -47,20 +67,25 @@
       Run this goal in bulk
     </button>
 
-    @if (routes().length) {
+    <!-- the heading is there before the goal is, so the first stat adds nothing to the page -->
+    @if (mode() === 'fresh') {
       <ww-collapsible class="mt-2" look="section" title="Total cost by route">
-        <app-route-list
-          [routes]="routes()"
-          [selected]="routeId()"
-          (selectedChange)="routeId.set($event)"
-        />
-        @if (selectedRoute(); as selected) {
-          <app-cost-ledger class="mt-3" layout="tiles" [ledger]="selected.ledger" />
-        }
-        @if (luck(); as luck) {
-          <p class="num mt-2 text-center text-sm text-ink-dim">
-            Half of runs finish within {{ luck.half }} echoes, and 99% within {{ luck.worst }}.
-          </p>
+        @if (routes().length) {
+          <app-route-list
+            [routes]="routes()"
+            [selected]="routeId()"
+            (selectedChange)="routeId.set($event)"
+          />
+          @if (selectedRoute(); as selected) {
+            <app-cost-ledger class="mt-3" layout="tiles" [ledger]="selected.ledger" />
+          }
+          @if (luck(); as luck) {
+            <p class="num mt-2 text-center text-sm text-ink-dim">
+              Half of runs finish within {{ luck.half }} echoes, and 99% within {{ luck.worst }}.
+            </p>
+          }
+        } @else {
+          <p class="text-center text-sm text-ink-dim">Choose a stat to see the costs.</p>
         }
       </ww-collapsible>
     }
@@ -82,7 +107,7 @@
           ? 'Choose a stat to see the odds'
           : 'Add what you want to see the odds'
     "
-    [showBreakdown]="hasThresholds()"
+    [breakdown]="hasThresholds() ? 'on' : 'blank'"
   />
 
   @if (mode() === 'reroll') {

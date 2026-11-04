@@ -23,7 +23,8 @@ type CopyState = 'none' | 'copied' | 'blocked';
  * Sharing a goal. One button copies the link and opens the real card that the link
  * turns into when it is pasted, so the player sees what they are about to send. The
  * card loads only while the section is open. Anything projected sits at the end of
- * the button row.
+ * the button row. With nothing to share the button stays in place, disabled, so the
+ * row does not appear and push the page when the first stat is chosen.
  */
 @Component({
   selector: 'app-share-goal',
@@ -35,6 +36,7 @@ type CopyState = 'none' | 'copied' | 'blocked';
         variant="ghost"
         size="sm"
         class="share-button"
+        [disabled]="disabled()"
         [attr.aria-expanded]="open()"
         (click)="share()"
       >
@@ -112,8 +114,14 @@ export class ShareGoal {
   /** The card image for this link. */
   readonly image = input.required<string>();
   readonly alt = input.required<string>();
+  /** Nothing to share yet: the button keeps its place but does nothing. */
+  readonly disabled = input(false);
 
-  protected readonly open = signal(false);
+  /** The card of a goal that was cleared must not stay on show, so disabling closes it. */
+  protected readonly open = linkedSignal<boolean, boolean>({
+    source: this.disabled,
+    computation: () => false,
+  });
   /** What the clipboard held belonged to the old link, so a new link starts over. */
   protected readonly copyState = linkedSignal<string, CopyState>({
     source: this.link,

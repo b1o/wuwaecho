@@ -29,6 +29,28 @@
   }
 }
 
+/* the three faces in one cell: the cell is as tall as the tallest, so a change of face moves
+   nothing. A hidden face keeps its space and leaves the accessibility tree. */
+.odds-faces {
+  display: grid;
+}
+.odds-face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  visibility: hidden;
+
+  &.is-shown {
+    visibility: visible;
+  }
+}
+
+/* a row with nothing to say keeps its space, so the figure above it stays put */
+.is-blank {
+  visibility: hidden;
+}
+
 .odds-label {
   font-size: var(--text-base);
   font-weight: 700;
@@ -40,12 +62,15 @@
 }
 
 /* display type, larger than the scale: as large as the column allows, up to a cap.
-   0.6em is about one character of this type. */
+   0.6em is about one character of this type. The row is sized for six characters, and a
+   shorter figure takes that size too, so the row keeps one height for any figure: a longer
+   one only gets smaller type inside it. */
 .odds-big {
   --_figure-max: 4.75rem; /* 76px */
-  font-size: min(var(--_figure-max), 100cqi / (var(--odds-chars, 6) * 0.6));
+  --_figure-row: calc(min(var(--_figure-max), 100cqi / (6 * 0.6)) * 1.1);
+  font-size: min(var(--_figure-max), 100cqi / (max(var(--odds-chars, 6), 6) * 0.6));
   font-weight: 900;
-  line-height: 1.1;
+  line-height: var(--_figure-row);
 
   @variant lg {
     --_figure-max: 10rem; /* 160px */
@@ -91,7 +116,11 @@
   }
 }
 
+/* desktop keeps two lines for the note, which appears only for rare odds. A phone leaves
+   the note out: its two blank lines would push the stats and the tune button down. */
 .odds-note {
+  display: none;
+  min-height: 2lh;
   max-width: --spacing(85);
   margin: --spacing(1.5) auto 0;
   font-size: var(--text-xs);
@@ -100,6 +129,7 @@
   color: var(--color-ink-faint);
 
   @variant lg {
+    display: block;
     margin-top: --spacing(2.5);
   }
 }

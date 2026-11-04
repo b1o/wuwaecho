@@ -17,11 +17,14 @@
         <app-reroll-panel [kept]="kept()" [maxKept]="maxKept" />
       }
 
-      @if (hasSpent()) {
-        <ww-collapsible class="mt-2" look="section" title="Spent on this echo">
+      <!-- in place from the start, so the first tune adds nothing above the tune button -->
+      <ww-collapsible class="mt-2" look="section" title="Spent on this echo">
+        @if (hasSpent()) {
           <app-cost-ledger layout="tiles" [ledger]="sessionCost()" />
-        </ww-collapsible>
-      }
+        } @else {
+          <p class="text-center text-sm text-ink-dim">Nothing spent on this echo yet.</p>
+        }
+      </ww-collapsible>
 
       @if (store.isComplete()) {
         <button ww-button class="cta mt-4.5" (click)="store.reset()">Start a new echo</button>
@@ -40,11 +43,21 @@
         <app-tune-controls />
       }
 
-      @if (scrapRefund(); as refund) {
-        <button type="button" class="link-action mt-3" (click)="store.reset()">
+      <!-- the line keeps its space while there is nothing to scrap; hidden, it leaves the
+           tab order and the accessibility tree -->
+      <button
+        type="button"
+        class="link-action mt-3"
+        [class.invisible]="!scrapRefund()"
+        [disabled]="!scrapRefund()"
+        (click)="store.reset()"
+      >
+        @if (scrapRefund(); as refund) {
           Scrap it: get back {{ refund.tubes }} tubes and {{ refund.tuners }} tuners
-        </button>
-      }
+        } @else {
+          Scrap it
+        }
+      </button>
 
       @if (estimate(); as est) {
         <ww-collapsible class="mt-2" look="section" title="Crafting a new echo">

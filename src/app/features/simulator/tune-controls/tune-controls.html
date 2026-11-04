@@ -1,10 +1,9 @@
-@if (targetsRemaining().length) {
-  <p class="num mt-4 text-center text-xs text-ink-dim">
-    {{ perStatChance() | wwPercent }} per remaining stat ·
-    <span class="font-bold text-gold">{{ chanceHitTarget() | wwPercent }} to hit a target</span>
-    on the next tune
-  </p>
-}
+<!-- the line keeps its space once no goal stat can land, so the tune button stays put -->
+<p class="num mt-4 text-center text-xs text-ink-dim" [class.invisible]="!targetsRemaining().length">
+  {{ perStatChance() | wwPercent }} per remaining stat ·
+  <span class="font-bold text-gold">{{ chanceHitTarget() | wwPercent }} to hit a target</span>
+  on the next tune
+</p>
 <p class="num mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-ink-dim">
   <span>Next step costs</span>
   @for (t of tubesToTarget(); track t.tube.id) {

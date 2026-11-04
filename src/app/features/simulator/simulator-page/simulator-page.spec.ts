@@ -28,14 +28,20 @@ async function render(goal: ValueConstraint[] | null, substats: SubstatRoll[], x
       fixture.detectChanges();
       await fixture.whenStable();
     },
-    figure: root.querySelector('.odds-big')?.textContent?.trim() ?? null,
-    label: root.querySelector('.odds-label')?.textContent?.trim() ?? null,
-    title: root.querySelector('.odds-verdict')?.textContent?.trim() ?? null,
-    detail: root.querySelector('.odds-sub')?.textContent?.trim() ?? null,
+    // the readout keeps all its faces in the page, so read the one on show
+    figure: root.querySelector('.odds-face.is-shown .odds-big')?.textContent?.trim() ?? null,
+    label: root.querySelector('.odds-face.is-shown .odds-label')?.textContent?.trim() ?? null,
+    title: root.querySelector('.odds-face.is-shown .odds-verdict')?.textContent?.trim() ?? null,
+    detail: root.querySelector('.odds-face.is-shown .odds-sub')?.textContent?.trim() ?? null,
   };
 }
 
 const roll = (typeId: string, value = 10): SubstatRoll => ({ typeId, value });
+/** The tune line with the chance to hit a target. It keeps its space, hidden, once none can. */
+const hitLine = (root: HTMLElement) =>
+  [...root.querySelectorAll('app-tune-controls p')].find((p) =>
+    p.textContent?.includes('to hit a target'),
+  )!;
 /** The heading of a folding section in the working column, or undefined if it is not there. */
 const sectionHeading = (root: HTMLElement, title: string) =>
   [
@@ -170,7 +176,7 @@ describe('SimulatorPage goal', () => {
     const { root } = await render(CRIT_GOAL, [roll('crit_rate')], 4_400);
     expect(root.querySelector('[stageDetail]')).toBeNull();
     expect(root.querySelector('app-goal-slots')).toBeNull();
-    expect(root.querySelector('[stageMain]')!.textContent).toContain('to hit a target');
+    expect(hitLine(root).classList.contains('invisible')).toBe(false);
   });
 
   it('the button says how much of the goal is set', async () => {
@@ -308,13 +314,23 @@ describe('SimulatorPage verdict', () => {
     expect(state.detail).toBe('3 goal stats missing, but only 2 slots left');
   });
 
-  it('offers no chance to hit a target once the goal is out of reach', async () => {
+  it('hides the chance to hit a target once the goal is out of reach, and keeps its space', async () => {
     const state = await render(
       [...CRIT_GOAL, { typeId: 'atk_pct' }],
       ['hp', 'atk', 'def'].map((id) => roll(id)),
       39_600,
     );
-    expect(state.root.querySelector('[stageMain]')!.textContent).not.toContain('to hit a target');
+    expect(hitLine(state.root).classList.contains('invisible')).toBe(true);
+  });
+
+  it('keeps the spent heading and the scrap line in place before the first tune', async () => {
+    const { root } = await render(CRIT_GOAL, [], 0);
+    expect(sectionHeading(root, 'Spent on this echo')).toBeDefined();
+    const scrap = [...root.querySelectorAll<HTMLButtonElement>('[stageMain] .link-action')].find(
+      (b) => b.textContent?.includes('Scrap it'),
+    )!;
+    expect(scrap.classList.contains('invisible')).toBe(true);
+    expect(scrap.disabled).toBe(true);
   });
 
   it('says when a low roll put the goal out of reach', async () => {

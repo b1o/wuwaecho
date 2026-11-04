@@ -91,9 +91,11 @@
 .goal-set-add {
   margin-top: --spacing(0.5);
 }
+/* as tall as a slot row: a full goal swaps this link for its "Change stats" row, and the
+   two take the same space, so filling the last slot moves nothing */
 .goal-set-start {
   align-self: flex-start;
-  margin-top: --spacing(1);
+  min-height: var(--touch-target);
 }
 
 /* in the popup the list is always open, so these rows choose where it adds to */
