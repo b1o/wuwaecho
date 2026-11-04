@@ -1,3 +1,5 @@
+@reference 'tailwindcss';
+
 /* The table needs about 600px. In less, each substat is a card: its label on top, its roll
    tiers wrapping four across. The same markup becomes a real table when the column has room. */
 :host {
@@ -7,7 +9,7 @@
 
 .rolls {
   display: block;
-  font-size: 12px;
+  font-size: var(--text-xs);
 
   /* the tier numbers only make sense once the cells line up in columns */
   & thead {
@@ -16,24 +18,24 @@
   & tbody {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: --spacing(1.5);
   }
   & tbody tr {
     display: flex;
     flex-wrap: wrap;
-    padding: 8px 10px 6px;
+    padding: --spacing(2) --spacing(2.5) --spacing(1.5);
     border-radius: var(--radius-row);
     background: var(--color-glass);
   }
   & tbody th {
     flex: 0 0 100%;
-    padding: 0 0 6px;
+    padding: 0 0 --spacing(1.5);
     text-align: left;
     font-weight: 400;
   }
   & tbody td {
     flex: 0 0 25%;
-    padding: 3px 2px;
+    padding: --spacing(0.5);
     text-align: center;
   }
   /* a card just stops after the last tier: nothing to keep aligned here */
@@ -49,9 +51,9 @@
       display: table-header-group;
     }
     & thead th {
-      padding: 0 5px 7px;
+      padding: 0 --spacing(1) --spacing(1.5);
       text-align: center;
-      font-size: 10px;
+      font-size: var(--text-2xs);
       font-weight: 700;
       letter-spacing: 0.06em;
       color: var(--color-ink-faint);
@@ -71,10 +73,10 @@
       background: var(--color-glass);
     }
     & tbody th {
-      padding: 5px 10px 5px 8px;
+      padding: --spacing(1) --spacing(2.5) --spacing(1) --spacing(2);
     }
     & tbody td {
-      padding: 4px 5px;
+      padding: --spacing(1);
     }
     & tbody td.is-empty {
       display: table-cell;

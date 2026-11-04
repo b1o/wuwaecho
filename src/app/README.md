@@ -98,6 +98,18 @@ a style, open the `.css` file next to the component you see on the page.
 7. **Names and values.** A public variable has a plain name and a `var()` fallback at the point of
    use. A private variable starts with `--_`. Name each value that depends on another element.
    Take z-indexes from `--z-*`.
+8. **Sizes come from the tokens in `tokens.css`, not from numbers.**
+   - Space and element sizes: `--spacing(n)` with `n` on a half step, so all of them sit on a 2px
+     grid. It is the same step as `mt-2` or `gap-3` in a template. A file that uses it starts with
+     `@reference 'tailwindcss';`, or the function stays raw in the output.
+   - Font sizes: `var(--text-2xs)` to `var(--text-3xl)` in CSS, and `text-2xs` to `text-3xl` in a
+     template. These are the only sizes: the scale replaces Tailwind's, so there is no
+     `text-[13px]`. Only the odds' fluid display sizes are outside it, named in their component.
+   - Named measures: `--touch-target`, the `--stage-*` widths, the `--radius-*` shapes, and the
+     window measures (`--shell-max-width`, `--design-window-*`).
+   - Literal on purpose: strokes (1–2px borders, rings, outlines and their offsets), shadow and
+     blur geometry, the starfield art, and container-query thresholds, where CSS allows no
+     `var()`.
 
 All the CSS features in use (native nesting, `:has()`, container queries, `@starting-style`,
 `@property`, `color-mix()`, subgrid) work in all current browsers. The build also flattens nesting.

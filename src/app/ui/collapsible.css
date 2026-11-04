@@ -1,7 +1,9 @@
+@reference 'tailwindcss';
+
 :host {
   display: block;
   /* opening scrolls the header to the window's top: this gap keeps it off the edge */
-  scroll-margin-top: 16px;
+  scroll-margin-top: --spacing(4);
   border-radius: var(--radius-panel);
   background: var(--color-glass-panel);
   box-shadow: inset 0 0 0 1px var(--color-line);
@@ -11,9 +13,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: --spacing(3);
   width: 100%;
-  padding: 16px;
+  padding: --spacing(4);
   border-radius: var(--radius-panel);
   text-align: left;
 
@@ -29,7 +31,7 @@
 }
 
 .collapsible-title {
-  font-size: 15px;
+  font-size: var(--text-md);
   font-weight: 700;
 }
 
@@ -38,7 +40,7 @@
 }
 
 .collapsible-body {
-  padding: 16px;
+  padding: --spacing(4);
 }
 
 /* the section look: the page's hairline heading, and the content flows under it unframed */
@@ -50,9 +52,9 @@
 
 :host(.is-section) .collapsible-head {
   justify-content: center;
-  gap: 10px;
+  gap: --spacing(2.5);
   /* a touch target: the title sits about 10px above the content, as on a plain heading */
-  min-height: 44px;
+  min-height: var(--touch-target);
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -77,10 +79,10 @@
 }
 
 :host(.is-section) .collapsible-title {
-  font-size: 17px;
+  font-size: var(--text-lg);
 }
 
-/* the 44px header already leaves the heading's gap under its title */
+/* the touch-target header already leaves the heading's gap under its title */
 :host(.is-section) .collapsible-body {
   padding: 0;
 }

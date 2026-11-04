@@ -1,3 +1,5 @@
+@reference 'tailwindcss';
+
 :host {
   display: block;
 }
@@ -9,7 +11,7 @@
 @keyframes row-enter {
   from {
     opacity: 0;
-    transform: translateX(-14px) scale(0.97);
+    transform: translateX(calc(-1 * --spacing(3.5))) scale(0.97);
     filter: brightness(1.8);
   }
   60% {

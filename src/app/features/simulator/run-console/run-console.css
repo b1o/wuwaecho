@@ -1,11 +1,13 @@
+@reference 'tailwindcss';
+
 /* the sections of a panel, flat: a hairline and space between each */
 .sections {
   display: flex;
   flex-direction: column;
 
   & > * + * {
-    margin-top: 20px;
-    padding-top: 20px;
+    margin-top: --spacing(5);
+    padding-top: --spacing(5);
     border-top: 1px solid var(--color-line);
   }
 }
@@ -21,10 +23,10 @@
   position: absolute;
   top: 100%;
   left: 50%;
-  z-index: 50;
-  width: min(100%, 22rem);
+  z-index: var(--z-popover);
+  width: min(100%, --spacing(88));
   /* padding, not a gap: the pointer keeps the hover on its way to the card */
-  padding-top: 8px;
+  padding-top: --spacing(2);
   translate: -50% 0;
   display: none;
   animation: win-pop-in 0.14s ease;
@@ -37,6 +39,6 @@
 @keyframes win-pop-in {
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(calc(-1 * --spacing(1)));
   }
 }

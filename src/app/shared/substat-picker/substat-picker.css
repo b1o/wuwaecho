@@ -1,16 +1,18 @@
+@reference 'tailwindcss';
+
 :host {
   display: block;
 }
 
 .stat-chip {
-  padding: 7px 12px;
+  padding: --spacing(1.5) --spacing(3);
   text-align: left;
   border-radius: var(--radius-row);
   background: var(--color-glass);
   box-shadow: inset 0 0 0 1px var(--color-line);
   color: var(--color-ink);
-  font-size: 0.75rem;
-  line-height: calc(1 / 0.75);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
   text-shadow: var(--shadow-text);
   transition:
     box-shadow 0.15s ease,

@@ -75,7 +75,7 @@ type CopyState = 'none' | 'copied' | 'blocked';
                 </p>
               }
               @case ('blocked') {
-                <label class="block text-[13px] text-ember">
+                <label class="block text-sm text-ember">
                   Your browser blocked the copy. Select this link and copy it yourself.
                   <input
                     class="share-link num"

@@ -2,7 +2,7 @@
   /* The rail of src/app/ui/rail.ts: the track along the list's edge, the marker that
      glides on it, and the trail it leaves. The directive drives the position and size
      of the marker and the trail; this skin owns everything else. Set the --rail-*
-     variables on the list or an ancestor; they are only read here. */
+     variables on the list or an ancestor; the sizes are read by the directive. */
   .ww-rail-track,
   .ww-rail-marker,
   .ww-rail-trail {

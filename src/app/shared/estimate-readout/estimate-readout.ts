@@ -24,7 +24,7 @@ const SPREAD = [
   template: `
     <div class="flex items-baseline justify-between gap-3">
       <span class="pane-title">Expected cost</span>
-      <span class="num text-sm">
+      <span class="num text-base">
         ≈ 1 in
         <span class="font-bold text-gold" [attr.title]="estimate().expectedEchoes | wwIntTitle">{{
           estimate().expectedEchoes | wwOneIn
@@ -36,11 +36,11 @@ const SPREAD = [
     <div class="mt-3">
       @if (reachable()) {
         <app-cost-ledger [ledger]="estimate().expectedNet" />
-        <p class="num mt-2 text-[11px] text-ink-faint">
+        <p class="num mt-2 text-2xs text-ink-faint">
           Refunds from scrapped echoes are already subtracted.
         </p>
       } @else {
-        <p class="text-[13px] text-ember">
+        <p class="text-sm text-ember">
           No echo reaches your goal this way, so there is no cost to show.
         </p>
       }
@@ -49,14 +49,14 @@ const SPREAD = [
     @if (spread(); as rows) {
       <div class="mt-4">
         <div class="mb-2 flex items-baseline justify-between gap-3">
-          <span class="text-[11px] font-bold tracking-wide text-ink-dim">If luck runs cold</span>
-          <span class="num text-[11px] text-ink-faint">finish within</span>
+          <span class="text-2xs font-bold tracking-wide text-ink-dim">If luck runs cold</span>
+          <span class="num text-2xs text-ink-faint">finish within</span>
         </div>
         <div class="grid grid-cols-3 gap-2">
           @for (row of rows; track row.label) {
             <div class="flex flex-col gap-0.5">
-              <span class="num text-[11px] text-ink-faint">{{ row.label }}</span>
-              <span class="num text-sm font-bold" [attr.title]="row.echoes | wwIntTitle"
+              <span class="num text-2xs text-ink-faint">{{ row.label }}</span>
+              <span class="num text-base font-bold" [attr.title]="row.echoes | wwIntTitle"
                 >≤ {{ row.echoes | wwInt }}
                 <span class="font-normal text-ink-dim">echoes</span></span
               >

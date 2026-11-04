@@ -7,10 +7,10 @@
   display: block;
   isolation: isolate;
   container-type: inline-size;
-  padding: 8px 0;
+  padding: --spacing(2) 0;
   text-align: center;
   /* how far the pattern bleeds above and below the text: on phones the title bar is near */
-  --_pattern-bleed: 24px;
+  --_pattern-bleed: --spacing(6);
 
   /* decoration only: painted behind the text, so it can bleed past the box and the text
      alone decides how much room the odds take */
@@ -25,58 +25,59 @@
   }
 
   @variant lg {
-    --_pattern-bleed: 72px;
+    --_pattern-bleed: --spacing(18);
   }
 }
 
 .odds-label {
-  font-size: 14px;
+  font-size: var(--text-base);
   font-weight: 700;
   color: var(--color-gold);
 
   @variant lg {
-    font-size: 15px;
+    font-size: var(--text-md);
   }
 }
 
-/* as large as the column allows: 0.6em is about one character of this type */
+/* display type, larger than the scale: as large as the column allows, up to a cap.
+   0.6em is about one character of this type. */
 .odds-big {
-  --_figure-max: 76px;
+  --_figure-max: 4.75rem; /* 76px */
   font-size: min(var(--_figure-max), 100cqi / (var(--odds-chars, 6) * 0.6));
   font-weight: 900;
   line-height: 1.1;
 
   @variant lg {
-    --_figure-max: 160px;
+    --_figure-max: 10rem; /* 160px */
   }
 }
 
 .odds-sub {
-  font-size: 14px;
+  font-size: var(--text-base);
   color: var(--color-ink-dim);
 
   @variant lg {
-    font-size: 17px;
+    font-size: var(--text-lg);
   }
 }
 
 .odds-actions {
   display: flex;
   justify-content: center;
-  gap: 6px;
-  margin-top: 10px;
+  gap: --spacing(1.5);
+  margin-top: --spacing(2.5);
 
   &:empty {
     display: none;
   }
 
   @variant lg {
-    margin-top: 12px;
+    margin-top: --spacing(3);
   }
 }
 
 .odds-verdict {
-  font-size: 30px;
+  font-size: var(--text-3xl);
   font-weight: 900;
   line-height: 1.15;
 
@@ -84,34 +85,35 @@
     color: var(--color-gold-bright);
   }
 
+  /* display type: grows with the window from the top of the scale */
   @variant lg {
-    font-size: clamp(38px, 4vw, 56px);
+    font-size: clamp(2.375rem, 4vw, 3.5rem); /* 38px to 56px */
   }
 }
 
 .odds-note {
-  max-width: 340px;
-  margin: 6px auto 0;
-  font-size: 12px;
+  max-width: --spacing(85);
+  margin: --spacing(1.5) auto 0;
+  font-size: var(--text-xs);
   line-height: 1.35;
   font-style: italic;
   color: var(--color-ink-faint);
 
   @variant lg {
-    margin-top: 10px;
+    margin-top: --spacing(2.5);
   }
 }
 
 .odds-breakdown {
   display: flex;
   justify-content: center;
-  gap: 14px;
-  margin-top: 4px;
-  font-size: 12px;
+  gap: --spacing(3.5);
+  margin-top: --spacing(1);
+  font-size: var(--text-xs);
 
   @variant lg {
-    gap: 18px;
-    margin-top: 8px;
-    font-size: 13px;
+    gap: --spacing(4.5);
+    margin-top: --spacing(2);
+    font-size: var(--text-sm);
   }
 }

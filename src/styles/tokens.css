@@ -38,9 +38,31 @@
 
   --font-sans: 'Lato', 'Segoe UI', system-ui, sans-serif;
 
-  /* shape: two families only, pills and near-square rows */
+  /* type: the only font sizes. They replace Tailwind's scale, so a template's text-sm and a
+     component's var(--text-sm) are the same size. xs and base keep the line heights that the
+     templates were laid out with. The fluid sizes of the odds are in probability-readout.css. */
+  --text-*: initial;
+  --text-2xs: 0.6875rem; /* 11px: tags, badges, the smallest labels */
+  --text-xs: 0.75rem; /* 12px: figures and notes in dense rows */
+  --text-xs--line-height: calc(1 / 0.75);
+  --text-sm: 0.8125rem; /* 13px: secondary text, small buttons */
+  --text-base: 0.875rem; /* 14px: body text and buttons */
+  --text-base--line-height: calc(1.25 / 0.875);
+  --text-md: 0.9375rem; /* 15px: row names, panel titles */
+  --text-lg: 1.0625rem; /* 17px: section headings */
+  --text-xl: 1.25rem; /* 20px: the main action, dialog titles */
+  --text-2xl: 1.5rem; /* 24px: page titles on phones */
+  --text-3xl: 2rem; /* 32px: page titles on desktop, verdicts */
+
+  /* space: Tailwind's one step, 4px. Component CSS writes --spacing(n) with n on a half step,
+     so every gap, padding, margin, and element size sits on a 2px grid. Strokes (1-2px borders,
+     rings, outlines), shadows, and blurs are not space and stay literal. */
+  --spacing: 0.25rem;
+
+  /* shape: pills, near-square rows, and the cards that float over the page */
   --radius-row: 3px;
   --radius-panel: 6px;
+  --radius-card: 8px;
   --radius-pill: calc(infinity * 1px);
 }
 
@@ -53,6 +75,22 @@
   --z-nav: 30;
   --z-scrim: 35;
   --z-sheet: 40;
+  --z-popover: 50;
+
+  /* the widest the shell grows, and the window the layout is drawn for: a larger window zooms
+     the page. These meet vw and vh, so they are window pixels, not the rem scale. */
+  --shell-max-width: 1600px;
+  --design-window-width: 1200px;
+  --design-window-height: 900px;
+
+  /* the least height of a row or header that a finger presses */
+  --touch-target: --spacing(11); /* 44px */
+
+  /* the stage: the working column's width and the least it shrinks to, and the least room
+     that the odds keep beside it */
+  --stage-column-width: --spacing(130); /* 520px */
+  --stage-column-min-width: --spacing(90); /* 360px */
+  --stage-odds-min-width: --spacing(75); /* 300px */
 
   /* a larger window scales the page content too, so the menu never outgrows the controls.
      tan(atan2(a, b)) is a / b as a plain number, which zoom needs. */
@@ -60,7 +98,10 @@
   @variant lg {
     --page-zoom: clamp(
       1,
-      min(tan(atan2(100vh, 900px)), tan(atan2(min(100vw, 1600px), 1200px))),
+      min(
+        tan(atan2(100vh, var(--design-window-height))),
+        tan(atan2(min(100vw, var(--shell-max-width)), var(--design-window-width)))
+      ),
       1.35
     );
   }
@@ -76,7 +117,7 @@
   --shell-band: 0px;
   --page-band: 0px;
   @variant lg {
-    --shell-band: 78px;
-    --page-band: calc((var(--shell-band) + 12px) / var(--page-zoom));
+    --shell-band: --spacing(19.5); /* 78px */
+    --page-band: calc((var(--shell-band) + --spacing(3)) / var(--page-zoom));
   }
 }

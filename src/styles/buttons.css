@@ -7,12 +7,12 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    min-width: 116px;
-    padding: 8px 26px;
+    gap: --spacing(2);
+    min-width: --spacing(29);
+    padding: --spacing(2) --spacing(6.5);
     border-radius: var(--radius-pill);
     border: none;
-    font: 700 14.5px/1.4 var(--font-sans);
+    font: 700 var(--text-base) / 1.4 var(--font-sans);
     letter-spacing: 0.01em;
     cursor: pointer;
     transition:
@@ -23,7 +23,7 @@
     &::after {
       content: '';
       position: absolute;
-      inset: -5px;
+      inset: calc(-1 * --spacing(1));
       border-radius: var(--radius-pill);
       border: 1px solid rgba(242, 246, 250, 0.3);
       pointer-events: none;
@@ -78,8 +78,8 @@
     /* small pills drop the detached ring: too busy at this scale */
     &[data-size='sm'] {
       min-width: 0;
-      padding: 4px 16px;
-      font-size: 12.5px;
+      padding: --spacing(1) --spacing(4);
+      font-size: var(--text-xs);
 
       &::after {
         content: none;
@@ -88,12 +88,12 @@
         outline: 1px solid var(--color-gold);
         outline-offset: 3px;
       }
-      /* a small button keeps its look, but a finger needs a 44px target */
+      /* a small button keeps its look, but a finger needs a full touch target */
       @media (pointer: coarse) {
         &::before {
           content: '';
           position: absolute;
-          inset: -9px 0;
+          inset: calc((100% - var(--touch-target)) / 2) 0;
         }
       }
     }
@@ -103,17 +103,17 @@
   [ww-button].cta {
     display: flex;
     width: 100%;
-    min-height: 56px;
-    font-size: 19px;
+    min-height: --spacing(14);
+    font-size: var(--text-xl);
   }
 
   .icon-button {
     display: inline-grid;
     place-items: center;
-    width: 26px;
-    height: 26px;
+    width: --spacing(6.5);
+    height: --spacing(6.5);
     border-radius: 50%;
-    font-size: 13px;
+    font-size: var(--text-sm);
     line-height: 1;
     color: var(--color-ink);
     background: rgba(8, 16, 27, 0.3);

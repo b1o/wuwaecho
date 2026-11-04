@@ -1,3 +1,5 @@
+@reference 'tailwindcss';
+
 :host {
   display: block;
 }
@@ -6,7 +8,7 @@
   container-type: inline-size;
   display: grid;
   grid-template-columns: repeat(var(--tile-count, 4), minmax(0, 1fr));
-  gap: 8px;
+  gap: --spacing(2);
 }
 
 .cost-tile {
@@ -14,29 +16,29 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  padding: 10px 2px 8px;
+  gap: --spacing(0.5);
+  padding: --spacing(2.5) --spacing(0.5) --spacing(2);
   border-radius: var(--radius-row);
   background: var(--color-glass-panel);
   box-shadow: inset 0 0 0 1px var(--color-line);
   text-align: center;
 
   & img {
-    width: 44px;
-    height: 44px;
+    width: --spacing(11);
+    height: --spacing(11);
     object-fit: contain;
   }
   & b {
-    font-size: 15px;
+    font-size: var(--text-md);
     line-height: 1.2;
 
     /* four tiles this narrow are about 80px wide, and 9-digit figures must still fit */
     @container (width < 360px) {
-      font-size: 13px;
+      font-size: var(--text-sm);
     }
   }
   & small {
-    font-size: 11px;
+    font-size: var(--text-2xs);
     line-height: 1.2;
     color: var(--color-ink-dim);
   }

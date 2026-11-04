@@ -1,6 +1,8 @@
+@reference 'tailwindcss';
+
 :host {
   display: block;
-  height: 6px;
+  height: --spacing(1.5);
   border-radius: var(--radius-pill);
   background: rgba(3, 8, 14, 0.55);
   box-shadow: inset 0 0 0 1px rgba(242, 246, 250, 0.12);

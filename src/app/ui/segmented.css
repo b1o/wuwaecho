@@ -1,15 +1,17 @@
+@reference 'tailwindcss';
+
 :host {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: --spacing(2);
 }
 
 .tab {
   min-width: 0;
-  padding: 6px 20px;
+  padding: --spacing(1.5) --spacing(5);
   text-align: center;
   border-radius: var(--radius-pill);
-  font: 700 13.5px/1.4 var(--font-sans);
+  font: 700 var(--text-sm) / 1.4 var(--font-sans);
   color: var(--color-ink);
   text-shadow: var(--shadow-text);
   background: rgba(8, 16, 27, 0.4);

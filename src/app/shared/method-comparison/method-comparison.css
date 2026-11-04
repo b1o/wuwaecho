@@ -1,17 +1,19 @@
+@reference 'tailwindcss';
+
 /* comparison table: currencies as rows, plans as columns */
 .comp {
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: var(--text-sm);
 
   & thead th,
   & thead td {
-    padding: 2px 12px 9px;
+    padding: --spacing(0.5) --spacing(3) --spacing(2);
     text-align: left;
     vertical-align: bottom;
   }
   & tbody th,
   & tbody td {
-    padding: 7px 12px;
+    padding: --spacing(1.5) --spacing(3);
     text-align: left;
     font-weight: 400;
   }
@@ -34,13 +36,13 @@
   container-type: inline-size;
 }
 .comp-name-col {
-  width: 152px;
+  width: --spacing(38);
 }
 
 /* a narrow column: the rows keep their icons, and a screen reader keeps the names */
 @container (width < 520px) {
   .comp-name-col {
-    width: 32px;
+    width: --spacing(8);
   }
   .comp-name {
     position: absolute;
@@ -54,7 +56,7 @@
   .comp thead td,
   .comp tbody th,
   .comp tbody td {
-    padding-inline: 6px;
+    padding-inline: --spacing(1.5);
   }
 }
 
@@ -65,10 +67,10 @@
 }
 .plan-info {
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + --spacing(2));
   left: 0;
-  z-index: 50;
-  width: 200px;
+  z-index: var(--z-popover);
+  width: --spacing(50);
   /* display:none (not visibility): a hidden panel must not add phantom
      overflow to scroll containers like the comparison table wrapper */
   display: none;
@@ -82,6 +84,6 @@
 @keyframes plan-info-in {
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(calc(-1 * --spacing(1)));
   }
 }

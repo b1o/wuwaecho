@@ -6,18 +6,21 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
-  max-width: 1600px;
+  max-width: var(--shell-max-width);
   min-height: 100vh;
   margin-inline: auto;
   /* the menu's icon size: the rest of the menu follows it. Only a short window limits it. */
-  --nav-size: min(36px, 5.5vh);
-  padding-bottom: calc(var(--nav-size) + 42px);
+  --nav-size: min(--spacing(9), 5.5vh);
+  padding-bottom: calc(var(--nav-size) + --spacing(10.5));
 
   @variant lg {
     /* the three items are about 5.1 icon heights tall, and clear the title by 172px in all */
     --_nav-items-height: 5.1;
-    --_nav-title-clearance: 172px;
-    --nav-size: min(88px, (100vh - var(--_nav-title-clearance)) / var(--_nav-items-height));
+    --_nav-title-clearance: --spacing(43);
+    --nav-size: min(
+      --spacing(22),
+      (100vh - var(--_nav-title-clearance)) / var(--_nav-items-height)
+    );
     grid-template-columns: calc(var(--nav-size) * 1.7) minmax(0, 1fr);
     padding-bottom: 0;
   }
@@ -27,8 +30,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
+  gap: --spacing(3);
+  padding: --spacing(3) --spacing(3.5);
 
   /* the top band: the page's top padding is the same height, so the page clears it */
   @variant lg {
@@ -38,44 +41,44 @@
     grid-row: 1;
     box-sizing: border-box;
     height: var(--shell-band);
-    padding: 0 40px 0 32px;
+    padding: 0 --spacing(10) 0 --spacing(8);
   }
 }
 
 .shell-title {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: --spacing(2.5);
 
   & img {
-    width: 32px;
-    height: 32px;
+    width: --spacing(8);
+    height: --spacing(8);
     object-fit: contain;
   }
 
   @variant lg {
-    gap: 14px;
+    gap: --spacing(3.5);
 
     & img {
-      width: 40px;
-      height: 40px;
+      width: --spacing(10);
+      height: --spacing(10);
     }
   }
 }
 
 .shell-brand {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   color: var(--color-ink-faint);
   line-height: 1.2;
 }
 
 .shell-screen {
-  font-size: 18px;
+  font-size: var(--text-lg);
   font-weight: 700;
   line-height: 1.2;
 
   @variant lg {
-    font-size: 24px;
+    font-size: var(--text-2xl);
   }
 }
 
@@ -85,9 +88,9 @@
   z-index: var(--z-nav);
   display: flex;
   justify-content: space-around;
-  padding: 7px 0 8px;
+  padding: --spacing(1.5) 0 --spacing(2);
   background: var(--color-sky-0);
-  --rail-dot: 14px;
+  --rail-dot: --spacing(3.5);
 
   /* always the full window, so the menu stays in the middle of it on a long page too */
   @variant lg {
@@ -98,7 +101,7 @@
     grid-row: 1 / 4;
     flex-direction: column;
     justify-content: center;
-    gap: 8px;
+    gap: --spacing(2);
     height: 100vh;
     padding: 0;
     background: none;
@@ -118,9 +121,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  width: 88px;
-  font-size: 11px;
+  gap: --spacing(0.5);
+  width: --spacing(22);
+  font-size: var(--text-2xs);
   font-weight: 700;
   color: var(--color-ink-faint);
 
@@ -135,7 +138,7 @@
     width: 100%;
     gap: calc(var(--nav-size) * 0.1);
     padding: calc(var(--nav-size) * 0.2) 0;
-    font-size: max(12px, var(--nav-size) * 0.2);
+    font-size: max(var(--text-xs), var(--nav-size) * 0.2);
   }
 }
 
@@ -161,7 +164,7 @@
   grid-template-columns: minmax(0, 1fr);
   align-content: center;
   min-width: 0;
-  padding: 0 14px 18px;
+  padding: 0 --spacing(3.5) --spacing(4.5);
   zoom: var(--page-zoom);
 
   /* the whole window, centered on it like the menu: the bands at the top and the bottom are
@@ -170,12 +173,12 @@
     grid-column: 2;
     grid-row: 1 / 4;
     padding-block: var(--page-band);
-    padding-inline: calc(40px / var(--page-zoom));
+    padding-inline: calc(--spacing(10) / var(--page-zoom));
   }
 }
 
 .shell-foot {
-  padding: 12px 14px 16px;
+  padding: --spacing(3) --spacing(3.5) --spacing(4);
   text-align: center;
 
   /* the bottom band, over the page's bottom padding */

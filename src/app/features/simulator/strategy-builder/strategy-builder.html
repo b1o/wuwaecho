@@ -3,7 +3,7 @@
   <ww-segmented [options]="choiceOptions" [(value)]="choice" />
 
   @if (choice() !== 'custom') {
-    <p class="text-[13px] text-ink-dim">{{ presetDescription() }}</p>
+    <p class="text-sm text-ink-dim">{{ presetDescription() }}</p>
   } @else {
     <ul class="flex flex-col gap-2">
       @for (rule of ruleViews(); track rule.index) {
@@ -62,7 +62,7 @@
           }
 
           @if (rule.error) {
-            <p class="my-1 text-[11px] font-semibold text-ember">{{ rule.error }}</p>
+            <p class="my-1 text-2xs font-semibold text-ember">{{ rule.error }}</p>
           }
         </li>
       }

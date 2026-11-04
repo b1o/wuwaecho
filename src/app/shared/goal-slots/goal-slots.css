@@ -1,3 +1,5 @@
+@reference 'tailwindcss';
+
 :host {
   display: block;
   position: relative;
@@ -13,7 +15,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
-    gap: 16px;
+    gap: --spacing(4);
 
     /* the slots stay in view while the list scrolls */
     & > :first-child {
@@ -25,12 +27,12 @@
 
 .slot-move {
   flex-shrink: 0;
-  min-width: 38px;
-  padding: 2px 8px;
+  min-width: --spacing(9.5);
+  padding: --spacing(0.5) --spacing(2);
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-pill);
   color: var(--color-ink-dim);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 700;
 
   &:hover:not(:disabled) {
@@ -45,19 +47,19 @@
 /* the same rows as a required stat, joined by a bracket outside them */
 .goal-set {
   position: relative;
-  margin-block: 6px;
-  padding-left: 18px;
+  margin-block: --spacing(1.5);
+  padding-left: --spacing(4.5);
 
   &::before {
     content: '';
     position: absolute;
-    top: 12px;
-    bottom: 14px;
-    left: 4px;
-    width: 9px;
+    top: --spacing(3);
+    bottom: --spacing(3.5);
+    left: --spacing(1);
+    width: --spacing(2);
     border: 2px solid var(--color-set);
     border-right: none;
-    border-radius: 8px 0 0 8px;
+    border-radius: var(--radius-panel) 0 0 var(--radius-panel);
     pointer-events: none;
   }
 
@@ -70,9 +72,9 @@
 .goal-set-head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 5px;
-  font-size: 13px;
+  gap: --spacing(2);
+  margin-bottom: --spacing(1);
+  font-size: var(--text-sm);
   font-weight: 700;
   color: var(--color-set-bright);
 
@@ -87,11 +89,11 @@
   --action-tint-bright: var(--color-set-bright);
 }
 .goal-set-add {
-  margin-top: 2px;
+  margin-top: --spacing(0.5);
 }
 .goal-set-start {
   align-self: flex-start;
-  margin-top: 4px;
+  margin-top: --spacing(1);
 }
 
 /* in the popup the list is always open, so these rows choose where it adds to */

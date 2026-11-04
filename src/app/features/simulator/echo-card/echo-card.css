@@ -1,18 +1,20 @@
+@reference 'tailwindcss';
+
 .chip-max {
   display: inline-block;
-  padding: 1px 8px 2px;
-  border-radius: 2px;
+  padding: --spacing(0.5) --spacing(2);
+  border-radius: var(--radius-row);
   background: var(--color-gold-chip);
   color: #232014;
   text-shadow: none;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 900;
   letter-spacing: 0.04em;
 }
 
 .echo-stars {
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--text-base);
+  line-height: --spacing(5);
   font-weight: 400;
   color: var(--color-r5);
 }

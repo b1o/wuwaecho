@@ -4,14 +4,14 @@
 :host {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: --spacing(4);
   /* the page's room between the shell's bands on desktop */
   --_room-height: calc(var(--window-height) - 2 * var(--page-band));
 
   @variant lg {
     flex-direction: row;
     align-items: flex-start;
-    gap: 40px;
+    gap: --spacing(10);
   }
 }
 
@@ -22,10 +22,10 @@
      column sits level with the odds, and a long one starts at the top and scrolls. */
   @variant lg {
     display: flex;
-    flex: 0 1 520px;
+    flex: 0 1 var(--stage-column-width);
     flex-direction: column;
     justify-content: center;
-    min-width: 360px;
+    min-width: var(--stage-column-min-width);
     min-height: var(--_room-height);
   }
 }
@@ -45,10 +45,10 @@
     flex: 1 1 0;
     flex-direction: column;
     justify-content: center;
-    gap: 20px;
+    gap: --spacing(5);
     min-height: var(--_room-height);
     /* the working column gives way first, so the odds keep room for a large figure */
-    min-width: 300px;
+    min-width: var(--stage-odds-min-width);
   }
 }
 

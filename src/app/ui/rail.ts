@@ -220,8 +220,17 @@ export class WwRail {
     part.style.height = String(height);
   }
 
+  /**
+   * A length variable in px, in any unit (px, rem, calc, --spacing). A custom property is
+   * plain text until a real property uses it, so the marker's outline offset resolves it:
+   * that property computes to px with no layout, and the marker draws no outline.
+   */
   private readPx(variable: string, fallback: number): number {
-    return parseFloat(getComputedStyle(this.marker!).getPropertyValue(variable)) || fallback;
+    const marker = this.marker!;
+    marker.style.outlineOffset = `var(${variable}, ${fallback}px)`;
+    const px = parseFloat(getComputedStyle(marker).outlineOffset);
+    marker.style.outlineOffset = '';
+    return Number.isFinite(px) ? px : fallback;
   }
 }
 

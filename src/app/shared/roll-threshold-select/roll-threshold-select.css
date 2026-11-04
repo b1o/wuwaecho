@@ -1,14 +1,16 @@
+@reference 'tailwindcss';
+
 :host {
   display: block;
 }
 
 select {
   display: block;
-  width: 92px;
-  height: 28px;
-  padding: 2px 22px 2px 10px;
+  width: --spacing(23);
+  height: --spacing(7);
+  padding: --spacing(0.5) --spacing(5.5) --spacing(0.5) --spacing(2.5);
   font-weight: 700;
   background-position:
-    right 8px center,
+    right --spacing(2) center,
     0 0;
 }

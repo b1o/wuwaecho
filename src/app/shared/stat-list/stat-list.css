@@ -15,13 +15,13 @@
 .stat-sheet {
   --_sheet-background: var(--color-sky-1);
   /* the panel stays this far short of the window's height, and so clears the title and menu */
-  --_panel-window-clearance: 220px;
+  --_panel-window-clearance: --spacing(55);
   position: fixed;
   inset: auto 0 0;
   z-index: var(--z-sheet);
   max-height: 76vh;
   overflow: auto;
-  padding: 0 14px 20px;
+  padding: 0 --spacing(3.5) --spacing(5);
   background: var(--_sheet-background);
   box-shadow: 0 -1px 0 var(--color-line-strong);
   transform: translateY(102%);
@@ -41,9 +41,9 @@
 
   @variant lg {
     position: absolute;
-    inset: 0 auto auto calc(100% + 12px);
-    width: 320px;
-    padding: 0 12px 12px;
+    inset: 0 auto auto calc(100% + --spacing(3));
+    width: --spacing(80);
+    padding: 0 --spacing(3) --spacing(3);
     /* a real border: the header's solid background would paint over an inset shadow */
     border: 1px solid var(--color-line-strong);
     border-radius: var(--radius-panel);
@@ -51,7 +51,7 @@
     /* removed while closed, and never taller than the window: a list past the end of the
        page makes the page longer, and the sticky menu then slides with it */
     display: none;
-    max-height: max(280px, var(--window-height) - var(--_panel-window-clearance));
+    max-height: max(--spacing(70), var(--window-height) - var(--_panel-window-clearance));
     transition:
       transform 0.12s ease,
       opacity 0.12s ease;
@@ -63,7 +63,7 @@
 
       @starting-style {
         opacity: 0;
-        transform: translateX(-8px);
+        transform: translateX(calc(-1 * --spacing(2)));
       }
     }
   }
@@ -76,7 +76,7 @@
     width: auto;
     max-height: none;
     overflow: visible;
-    padding: 0 10px 8px;
+    padding: 0 --spacing(2.5) --spacing(2);
     border: 1px solid transparent;
     border-radius: var(--radius-panel);
     box-shadow: none;
@@ -114,23 +114,23 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 0 8px;
+  padding: --spacing(3) 0 --spacing(2);
   background: var(--_sheet-background);
-  font-size: 17px;
+  font-size: var(--text-lg);
   font-weight: 700;
   color: var(--color-gold-bright);
 
   @variant lg {
-    font-size: 15px;
+    font-size: var(--text-md);
   }
 }
 
 .stat-group {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 12px 0 3px;
-  font-size: 12px;
+  gap: --spacing(2);
+  margin: --spacing(3) 0 --spacing(0.5);
+  font-size: var(--text-xs);
   color: var(--color-ink-dim);
 
   &::after {
@@ -144,21 +144,22 @@
 .stat-option {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: --spacing(2.5);
   width: 100%;
-  min-height: 44px;
-  padding: 0 10px;
-  font-size: 14.5px;
+  min-height: var(--touch-target);
+  padding: 0 --spacing(2.5);
+  font-size: var(--text-base);
   text-align: left;
   text-shadow: var(--shadow-text);
 
+  /* a mouse needs less than a finger, so the list fits more rows */
   @variant lg {
-    min-height: 37px;
+    min-height: --spacing(9);
   }
 
   & img {
-    width: 21px;
-    height: 21px;
+    width: --spacing(5);
+    height: --spacing(5);
     object-fit: contain;
     flex-shrink: 0;
   }

@@ -1,4 +1,4 @@
-<p class="mb-3 text-[11px] text-ink-faint lg:hidden">Tap a category to pick its substats.</p>
+<p class="mb-3 text-2xs text-ink-faint lg:hidden">Tap a category to pick its substats.</p>
 
 @for (group of groups; track group.category) {
   <div class="mb-4 last:mb-0">
@@ -11,9 +11,7 @@
     >
       <span class="text-xs font-bold text-ink-dim">{{ group.label }}</span>
       @if (countIn(group); as n) {
-        <span class="num rounded-full bg-glass px-1.5 text-[10px] font-bold text-gold">{{
-          n
-        }}</span>
+        <span class="num rounded-full bg-glass px-1.5 text-2xs font-bold text-gold">{{ n }}</span>
       }
       <span
         class="h-px flex-1 bg-[linear-gradient(90deg,var(--color-line-strong),transparent)]"

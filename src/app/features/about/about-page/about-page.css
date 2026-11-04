@@ -1,11 +1,13 @@
+@reference 'tailwindcss';
+
 /* the same outer edges as the tool pages: as many columns as fit the roll table */
 .about {
-  columns: 600px;
-  column-gap: 20px;
+  columns: --spacing(150);
+  column-gap: --spacing(5);
 
   & > * {
     break-inside: avoid;
-    margin-bottom: 20px;
+    margin-bottom: --spacing(5);
   }
   & > header {
     column-span: all;

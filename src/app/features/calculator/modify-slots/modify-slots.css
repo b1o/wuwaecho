@@ -1,11 +1,13 @@
+@reference 'tailwindcss';
+
 :host {
   display: block;
   position: relative;
 }
 
 .modify-head {
-  margin: 12px 0 4px;
-  font-size: 13px;
+  margin: --spacing(3) 0 --spacing(1);
+  font-size: var(--text-sm);
   font-weight: 700;
   color: var(--color-gold);
 
@@ -16,18 +18,18 @@
 
 .modify-add-want {
   align-self: flex-start;
-  margin-top: 2px;
+  margin-top: --spacing(0.5);
 }
 
 .modify-goal {
-  margin: 8px 0 0;
-  font-size: 13px;
+  margin: --spacing(2) 0 0;
+  font-size: var(--text-sm);
   color: var(--color-ink-dim);
 }
 
 .modify-note {
-  margin: 4px 0 0;
-  font-size: 12px;
+  margin: --spacing(1) 0 0;
+  font-size: var(--text-xs);
   line-height: 1.35;
   color: var(--color-ember);
 }

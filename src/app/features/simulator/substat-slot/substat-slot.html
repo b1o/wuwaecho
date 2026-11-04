@@ -9,7 +9,7 @@
       [animate.enter]="revealOrder() >= 0 ? 'row-enter' : ''"
       [style.animation-delay.ms]="revealDelayMs()"
     >
-      <span class="num text-[17px]">{{ valueText() }}</span>
+      <span class="num text-lg">{{ valueText() }}</span>
       <ng-content />
     </div>
   }

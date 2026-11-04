@@ -1,7 +1,7 @@
 <section class="about">
   <header>
     <h1 class="sr-only">How the WuWa echo math works</h1>
-    <p class="mt-1 text-[13px] text-ink-dim">
+    <p class="mt-1 text-sm text-ink-dim">
       Everything here runs on Kuro Games'
       <a
         href="https://wutheringwaves.kurogames.com/p/language_ko/product_info.html"
@@ -17,17 +17,17 @@
   <!-- the draw -->
   <div class="pane flex flex-col gap-2.5">
     <div class="pane-title">The substat draw</div>
-    <p class="text-[13px] text-ink-dim">
+    <p class="text-sm text-ink-dim">
       A 5★ echo has <span class="text-gold">5 substat slots</span>, each unlocked and rolled
       ("tuned") at +5, +10, +15, +20, +25. Every reveal draws one of the
       <span class="text-gold">13 substat types</span>, each equally likely, and never repeats a type
       already on the echo — a draw <em>without replacement</em>. So the chance the next tune is one
       specific missing type climbs as the echo fills:
     </p>
-    <p class="num my-1 rounded-md bg-glass p-3 text-center text-sm">
+    <p class="num my-1 rounded-md bg-glass p-3 text-center text-base">
       P(next is a given missing type) = 1 / (13 − n)
     </p>
-    <p class="text-[13px] text-ink-dim">
+    <p class="text-sm text-ink-dim">
       The value each substat rolls is a separate, independent draw from that type's own weighted
       table (also from the disclosure).
     </p>
@@ -39,14 +39,14 @@
   <!-- fresh echo odds -->
   <div class="pane flex flex-col gap-2.5">
     <div class="pane-title">Fresh-echo odds (Calculator)</div>
-    <p class="text-[13px] text-ink-dim">
+    <p class="text-sm text-ink-dim">
       Because the five substats are a uniformly random 5-subset of the 13 types, the chance a
       finished echo carries all <span class="text-gold">k</span> stats you want is pure counting:
     </p>
-    <p class="num my-1 rounded-md bg-glass p-3 text-center text-sm">
+    <p class="num my-1 rounded-md bg-glass p-3 text-center text-base">
       P(k desired types) = C(13 − k, 5 − k) / C(13, 5)
     </p>
-    <p class="text-[13px] text-ink-dim">
+    <p class="text-sm text-ink-dim">
       Wanting all five distinct stats is the famous <span class="num text-gold">1 in 1,287</span>.
       Add a minimum-roll threshold and each stat contributes an independent factor — the summed
       weight of the roll buckets at or above your cutoff — multiplied onto the type odds.
@@ -56,19 +56,19 @@
   <!-- data modify -->
   <div class="pane flex flex-col gap-2.5">
     <div class="pane-title">Data Modify — the reroll</div>
-    <p class="text-[13px] text-ink-dim">
+    <p class="text-sm text-ink-dim">
       Locking <span class="text-gold">L</span> substats keeps their type <em>and</em> value and
       removes them from the pool, so one Modify is just a fresh draw over the shrunken board:
     </p>
-    <p class="num my-1 rounded-md bg-glass p-3 text-center text-sm">
+    <p class="num my-1 rounded-md bg-glass p-3 text-center text-base">
       reroll = draw (5 − L) slots from (13 − L) types
     </p>
-    <p class="text-[13px] text-ink-dim">
+    <p class="text-sm text-ink-dim">
       The "at least k" rows under the odds come from the same draw: how many wanted stats one reroll
       lands is hypergeometric over the shrunken pool, and each landed stat independently passes its
       value threshold.
     </p>
-    <p class="text-[13px] text-ink-dim">
+    <p class="text-sm text-ink-dim">
       The "expected Transducers, relocking hits" figure assumes you play optimally: reroll, lock
       every new goal stat you land, and repeat. That's a small Markov chain over "which goal stats
       are secured" — the secured set only grows, so it solves exactly. Each reroll costs
@@ -80,7 +80,7 @@
   <!-- cost model -->
   <div class="pane flex flex-col gap-2.5">
     <div class="pane-title">The cost model</div>
-    <p class="text-[13px] text-ink-dim">
+    <p class="text-sm text-ink-dim">
       Leveling one 5★ echo to +25 absorbs <span class="num text-gold">142,600</span> Echo EXP, fed
       as Sealed Tubes. Every tube tier delivers the same EXP per Shell (<span class="num"
         >0.1 Shell</span
@@ -92,14 +92,14 @@
       <span class="num">10 Premium Tuners</span> (50 for a full echo) and a flat
       <span class="num">2,000 Shell</span>.
     </p>
-    <p class="text-[13px] text-ink-dim">
+    <p class="text-sm text-ink-dim">
       <span class="font-bold text-ink">Discards refund most of it.</span> Scrapping or feeding a
       leveled echo returns <span class="num text-gold">75%</span> of its Echo EXP (as reusable
       tubes) and <span class="num text-gold">30%</span> of its Tuners — Shell is lost. So a run's
       <em>net</em> tube cost is far below its gross: everything except the echo you keep pays back
       three-quarters of its leveling. The estimates report this net figure.
     </p>
-    <p class="text-[13px] text-ink-dim">
+    <p class="text-sm text-ink-dim">
       <span class="font-bold text-ink">Currencies differ in scarcity.</span> Tubes, Tuners and Shell
       farm freely and mostly recycle. <span class="text-gold">Transducers</span> — spent on Data
       Modify — don't refund and are bought only from a per-patch-limited shop with Afterglow Corals
@@ -111,7 +111,7 @@
   <!-- at least N of -->
   <div class="pane flex flex-col gap-2.5">
     <div class="pane-title">"At least N of" goals</div>
-    <p class="text-[13px] text-ink-dim">
+    <p class="text-sm text-ink-dim">
       A goal can ask for some stats outright, and for any N of a set: both crits, and at least one
       of ATK% or Energy Regen. Given the required stats are on the echo, the other slots are a
       smaller draw, so the chance is exact:
@@ -119,7 +119,7 @@
       165 of the 1,287 possible draws hold both crits, 84 of those hold neither of the other two,
       and the answer is <span class="num">81 / 1,287 = 6.29%</span>.
     </p>
-    <p class="text-[13px] text-ink-dim">
+    <p class="text-sm text-ink-dim">
       Unless a page says otherwise, every chance here rolls a whole echo, from +0 to +25.
     </p>
   </div>
@@ -127,27 +127,27 @@
   <!-- automation -->
   <div class="pane flex flex-col gap-2.5">
     <div class="pane-title">Automation estimates</div>
-    <p class="text-[13px] text-ink-dim">
+    <p class="text-sm text-ink-dim">
       <span class="font-bold text-ink">Max every echo</span> — craft complete echoes until one
       matches. With per-echo hit chance <span class="num">p</span>, the expected number of echoes is
       <span class="num">1 / p</span>, and each echo's cost is fixed, so the expected total is just
       that cost scaled up.
     </p>
-    <p class="text-[13px] text-ink-dim">
+    <p class="text-sm text-ink-dim">
       <span class="font-bold text-ink">Tune &amp; scrap</span> — bail on an echo the moment a tune
       milestone falls short. Scrapped echoes still paid for the tubes and tuners spent so far, so
       the estimate tracks per-stage <em>survival</em> probabilities (a hypergeometric walk over the
       five draws) and the partial cost paid when a rule scraps. It's solved exactly when all rules
       share one stat pool; otherwise it falls back to a fast seeded Monte-Carlo run.
     </p>
-    <p class="text-[13px] text-ink-dim">
+    <p class="text-sm text-ink-dim">
       Every run is <span class="text-gold">seeded</span> and reproducible — the same seed always
       produces the same outcome.
     </p>
   </div>
 
   <!-- build stamp — filled in by CI, placeholder text on a local dev build -->
-  <footer class="num pb-2 text-center text-[11px] text-ink-faint">
+  <footer class="num pb-2 text-center text-2xs text-ink-faint">
     <p class="mb-1.5 not-italic">
       Made by
       <a
