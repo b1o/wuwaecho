@@ -8,6 +8,7 @@ import {
   input,
   untracked,
 } from '@angular/core';
+import { prefersReducedMotion } from './motion';
 
 export type RailOrientation = 'vertical' | 'horizontal';
 
@@ -247,8 +248,4 @@ function samePlacement(a: Placement, b: Placement): boolean {
     a.span?.start === b.span?.start &&
     a.span?.end === b.span?.end
   );
-}
-
-function prefersReducedMotion(): boolean {
-  return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
