@@ -9,6 +9,15 @@ import {
   untracked,
 } from '@angular/core';
 import { prefersReducedMotion } from './motion';
+import {
+  type BallPath,
+  type BallState,
+  ballAt,
+  ballScale,
+  ballTrail,
+  flyBall,
+  restingBall,
+} from './rail-ball';
 
 export type RailOrientation = 'vertical' | 'horizontal';
 
@@ -24,26 +33,17 @@ interface Placement {
   span: Span | null;
 }
 
-const GLIDE_MS = 520;
-/** Keyframes sampled per glide; the curves below are smooth at this count. */
-const FRAMES = 40;
-/** The leading edge lands at this share of the glide, and the pop follows. */
-const LEAD_SHARE = 0.65;
 const DEFAULT_DOT_PX = 8;
-const DEFAULT_STREAK_PX = 3;
-const TRAIL_PX = 2;
-
-/** Lands with a small overshoot, then settles. */
-const easeOutBack = (t: number, s = 1.3): number => 1 + (s + 1) * (t - 1) ** 3 + s * (t - 1) ** 2;
-const easeInOutCubic = (t: number): number => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
-const easeOutCubic = (t: number): number => 1 - (1 - t) ** 3;
-const easeInCubic = (t: number): number => t ** 3;
-const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+/** The tail's width as a share of the ball's width across the rail. */
+const TRAIL_WIDTH = 0.85;
 
 /**
- * The nav's rail: a hairline track along the list's edge and a marker that glides to the
- * active item. The marker stretches toward its destination, lands with a pop, and leaves
- * a fading trail. Items know nothing about it: the list says which index is active.
+ * The nav's rail: a hairline track along the list's edge and a soft ball that rolls to the
+ * active item. The ball stretches as it flies, goes flat when it lands, and wobbles round
+ * again, and a comet tail grows behind it with its speed (see ./rail-ball.ts). A new
+ * choice in flight turns the ball from where it is, at the speed it has. Both parts move
+ * by transform and opacity only, so the browser runs the flight off the main thread.
+ * Items know nothing about the rail: the list says which index is active.
  *
  * ```html
  * <nav wwRail [railActive]="activeIndex()">…</nav>
@@ -52,7 +52,7 @@ const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
  * decides which it is by how its items are laid out, so a breakpoint needs no input.
  *
  * Looks are CSS variables on the list or an ancestor, with defaults in src/styles/rail.css:
- * `--rail-dot`, `--rail-streak`, `--rail-marker`, `--rail-glow`, `--rail-track`,
+ * `--rail-dot`, `--rail-marker`, `--rail-glow`, `--rail-trail`, `--rail-track`,
  * `--rail-track-size`.
  */
 @Directive({ selector: '[wwRail]' })
@@ -72,6 +72,7 @@ export class WwRail {
   private placed: Placement | null = null;
   private glide: Animation | null = null;
   private trailGlide: Animation | null = null;
+  private path: BallPath | null = null;
 
   constructor() {
     afterRenderEffect(() => {
@@ -131,20 +132,55 @@ export class WwRail {
     this.list.toggleAttribute('data-rail-empty', !next.span);
     if (!next.span) return;
 
+    // Read where the ball is before its flight stops: a new flight starts from there.
+    const inFlight = this.ballInFlight();
     this.glide?.cancel();
     this.trailGlide?.cancel();
+    this.glide = this.trailGlide = null;
     const dot = this.readPx('--rail-dot', DEFAULT_DOT_PX);
-    const rest = centered(next.span, dot);
-    this.style(this.marker!, next.orientation, rest, dot);
+    const target = middle(next.span);
+    const marker = this.marker!;
+    const trail = this.trail!;
+    for (const part of [marker, trail]) {
+      part.style.width = `${dot}px`;
+      part.style.height = `${dot}px`;
+    }
+    marker.style.transform = ballTransform(next.orientation, restingBall(target), dot);
+    trail.style.transform = trailTransform(next.orientation, restingBall(target), dot);
 
     const glides =
       mode === 'glide' &&
       !!last?.span &&
       last.orientation === next.orientation &&
       last.item !== next.item &&
-      typeof this.marker!.animate === 'function' &&
+      typeof marker.animate === 'function' &&
       !prefersReducedMotion();
-    if (glides) this.animateGlide(next.orientation, centered(last.span!, dot), rest, dot);
+    if (!glides) return;
+
+    const start = inFlight ?? restingBall(middle(last.span!));
+    this.path = flyBall(start, target, dot);
+    const { frames, frameMs } = this.path;
+    const timing = { duration: (frames.length - 1) * frameMs, easing: 'linear' };
+    this.glide = marker.animate(
+      frames.map((ball) => ({ transform: ballTransform(next.orientation, ball, dot) })),
+      timing,
+    );
+    this.trailGlide = trail.animate(
+      frames.map((ball) => ({
+        transform: trailTransform(next.orientation, ball, dot),
+        opacity: ballTrail(ball, dot).strength,
+      })),
+      timing,
+    );
+  }
+
+  /** The ball of the running flight at this moment, or null when it is at rest. */
+  private ballInFlight(): BallState | null {
+    const elapsed = this.glide?.currentTime;
+    if (!this.path || this.glide?.playState !== 'running' || typeof elapsed !== 'number') {
+      return null;
+    }
+    return ballAt(this.path, elapsed);
   }
 
   private measure(index: number | null): Placement {
@@ -163,64 +199,6 @@ export class WwRail {
   }
 
   /**
-   * The edge facing the destination leads and lands first with an overshoot; the other
-   * edge catches up, so the dot stretches to a streak and squeezes back. The trail is a
-   * comet tail from where the dot was, fading as it is drawn in.
-   */
-  private animateGlide(o: RailOrientation, from: Span, to: Span, dot: number): void {
-    const streak = this.readPx('--rail-streak', DEFAULT_STREAK_PX);
-    const forward = to.start > from.start;
-    const fromCenter = (from.start + from.end) / 2;
-    const toCenter = (to.start + to.end) / 2;
-
-    const marker: Keyframe[] = [];
-    const trail: Keyframe[] = [];
-    for (let i = 0; i < FRAMES; i++) {
-      const t = i / (FRAMES - 1);
-      const lead = easeOutBack(Math.min(1, t / LEAD_SHARE));
-      const follow = easeInOutCubic(t);
-      const edges = forward
-        ? { start: lerp(from.start, to.start, follow), end: lerp(from.end, to.end, lead) }
-        : { start: lerp(from.start, to.start, lead), end: lerp(from.end, to.end, follow) };
-      const landing =
-        t > LEAD_SHARE ? Math.sin((Math.PI * (t - LEAD_SHARE)) / (1 - LEAD_SHARE)) : 0;
-      const thickness = dot - (dot - streak) * Math.sin(Math.PI * t) + dot * 0.25 * landing;
-      marker.push(this.frame(o, edges, thickness));
-
-      const tailEnd = lerp(fromCenter, toCenter, easeInCubic(t));
-      const tailHead = lerp(fromCenter, toCenter, easeOutCubic(t));
-      trail.push({
-        ...this.frame(
-          o,
-          { start: Math.min(tailEnd, tailHead), end: Math.max(tailEnd, tailHead) },
-          TRAIL_PX,
-        ),
-        opacity: 0.6 * (1 - easeInCubic(t)),
-      });
-    }
-
-    const toward = o === 'vertical' ? (forward ? 'bottom' : 'top') : forward ? 'right' : 'left';
-    this.trail!.style.maskImage = `linear-gradient(to ${toward}, transparent, #000)`;
-    this.glide = this.marker!.animate(marker, { duration: GLIDE_MS, easing: 'linear' });
-    this.trailGlide = this.trail!.animate(trail, { duration: GLIDE_MS, easing: 'linear' });
-  }
-
-  private frame(o: RailOrientation, span: Span, thickness: number): Keyframe {
-    const size = `${Math.max(0, span.end - span.start)}px`;
-    const thick = `${thickness}px`;
-    return o === 'vertical'
-      ? { transform: `translateY(${span.start}px)`, height: size, width: thick }
-      : { transform: `translateX(${span.start}px)`, width: size, height: thick };
-  }
-
-  private style(part: HTMLElement, o: RailOrientation, span: Span, thickness: number): void {
-    const { transform, width, height } = this.frame(o, span, thickness);
-    part.style.transform = String(transform);
-    part.style.width = String(width);
-    part.style.height = String(height);
-  }
-
-  /**
    * A length variable in px, in any unit (px, rem, calc, --spacing). A custom property is
    * plain text until a real property uses it, so the marker's outline offset resolves it:
    * that property computes to px with no layout, and the marker draws no outline.
@@ -234,6 +212,31 @@ export class WwRail {
   }
 }
 
+/**
+ * The ball's box moved so its center is on `ball.center`, and scaled about that center:
+ * longer along the rail and thinner across it, or the reverse.
+ */
+function ballTransform(o: RailOrientation, ball: BallState, dot: number): string {
+  const offset = ball.center - dot / 2;
+  const { along, across } = ballScale(ball);
+  return o === 'vertical'
+    ? `translateY(${offset}px) scale(${across}, ${along})`
+    : `translateX(${offset}px) scale(${along}, ${across})`;
+}
+
+/**
+ * The tail's box starts on the ball's center (its head edge, the CSS transform origin) and
+ * is scaled out to the tail's length. A negative scale flips it to trail the other way.
+ */
+function trailTransform(o: RailOrientation, ball: BallState, dot: number): string {
+  const { length, behind } = ballTrail(ball, dot);
+  const along = (behind * length) / dot;
+  const across = ballScale(ball).across * TRAIL_WIDTH;
+  return o === 'vertical'
+    ? `translateY(${ball.center}px) scale(${across}, ${along})`
+    : `translateX(${ball.center}px) scale(${along}, ${across})`;
+}
+
 /** A column unless the items spread further sideways than down; null with one item. */
 function readOrientation(items: Element[]): RailOrientation | null {
   if (items.length < 2) return null;
@@ -244,10 +247,8 @@ function readOrientation(items: Element[]): RailOrientation | null {
     : 'vertical';
 }
 
-/** The dot's rest box: `size` wide, centered on the item. */
-function centered(span: Span, size: number): Span {
-  const center = (span.start + span.end) / 2;
-  return { start: center - size / 2, end: center + size / 2 };
+function middle(span: Span): number {
+  return (span.start + span.end) / 2;
 }
 
 function samePlacement(a: Placement, b: Placement): boolean {

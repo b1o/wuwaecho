@@ -1,8 +1,9 @@
 @layer components {
-  /* The rail of src/app/ui/rail.ts: the track along the list's edge, the marker that
-     glides on it, and the trail it leaves. The directive drives the position and size
-     of the marker and the trail; this skin owns everything else. Set the --rail-*
-     variables on the list or an ancestor; the sizes are read by the directive. */
+  /* The rail of src/app/ui/rail.ts: the track along the list's edge, the ball that rolls
+     on it, and the comet tail behind the ball. The directive drives the size, position,
+     and squash of the ball and the length of the tail; this skin owns everything else.
+     Set the --rail-* variables on the list or an ancestor; the sizes are read by the
+     directive. */
   .ww-rail-track,
   .ww-rail-marker,
   .ww-rail-trail {
@@ -16,15 +17,17 @@
   }
   .ww-rail-marker {
     z-index: 1;
-    border-radius: var(--radius-pill);
+    border-radius: 50%;
     background: var(--rail-marker, var(--color-gold-bright));
     box-shadow: var(--rail-glow, 0 0 6px color-mix(in srgb, var(--color-gold) 55%, transparent));
     transition: opacity 0.15s ease;
   }
+  /* The head edge sits on the ball's center and is the transform origin; the tail fades
+     from it to nothing. The directive scales the box out to the tail's length. */
   .ww-rail-trail {
-    border-radius: var(--radius-pill);
-    background: var(--rail-marker, var(--color-gold-bright));
+    border-radius: 50%;
     opacity: 0;
+    --_rail-trail: var(--rail-trail, var(--rail-marker, var(--color-gold-bright)));
   }
   [data-rail-empty] > .ww-rail-marker {
     opacity: 0;
@@ -40,8 +43,12 @@
   [data-rail-orientation='vertical'] > :is(.ww-rail-marker, .ww-rail-trail) {
     top: 0;
     right: 0;
-    /* half the marker past the edge, so it stays centered on the track at any thickness */
+    /* half the part past the edge, so it stays centered on the track at any thickness */
     translate: calc(50% - var(--rail-track-size, var(--hairline)) / 2) 0;
+  }
+  [data-rail-orientation='vertical'] > .ww-rail-trail {
+    transform-origin: 50% 0;
+    background: linear-gradient(to bottom, var(--_rail-trail), transparent);
   }
 
   /* a row: the rail runs along the top edge */
@@ -55,5 +62,9 @@
     left: 0;
     top: 0;
     translate: 0 calc(-50% + var(--rail-track-size, var(--hairline)) / 2);
+  }
+  [data-rail-orientation='horizontal'] > .ww-rail-trail {
+    transform-origin: 0 50%;
+    background: linear-gradient(to right, var(--_rail-trail), transparent);
   }
 }

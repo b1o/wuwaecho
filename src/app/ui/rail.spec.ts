@@ -25,20 +25,43 @@ const ROW = {
 interface FakeAnimation {
   frames: Keyframe[];
   cancelled: boolean;
+  /** What the directive reads back; a test moves the clock to stop a flight midway. */
+  handle: { currentTime: number | null; playState: AnimationPlayState };
 }
 
 /** jsdom has no Web Animations: record each `animate()` call instead. */
 function recordAnimations(): FakeAnimation[] {
   const animations: FakeAnimation[] = [];
   HTMLElement.prototype.animate = function (frames: Keyframe[] | PropertyIndexedKeyframes | null) {
-    const animation = { frames: frames as Keyframe[], cancelled: false };
+    const animation: FakeAnimation = {
+      frames: frames as Keyframe[],
+      cancelled: false,
+      handle: { currentTime: 0, playState: 'running' },
+    };
     animations.push(animation);
-    return {
-      cancel: () => (animation.cancelled = true),
+    return Object.assign(animation.handle, {
+      cancel: () => {
+        animation.cancelled = true;
+        animation.handle.playState = 'idle';
+      },
       finished: Promise.resolve(),
-    } as unknown as Animation;
+    }) as unknown as Animation;
   };
   return animations;
+}
+
+/** A keyframe's transform: the offset along the rail and the scale along and across it. */
+function ballFrame(frame: Keyframe, axis: 'x' | 'y') {
+  const match = /translate[XY]\((-?[\d.e-]+)px\) scale\(([\d.e-]+), ([\d.e-]+)\)/.exec(
+    String(frame['transform']),
+  );
+  if (!match) throw new Error(`not a ball transform: ${frame['transform']}`);
+  const [x, y] = [Number(match[2]), Number(match[3])];
+  return {
+    offset: Number(match[1]),
+    along: axis === 'y' ? y : x,
+    across: axis === 'y' ? x : y,
+  };
 }
 
 @Component({
@@ -141,27 +164,62 @@ describe('WwRail', () => {
     await select(1);
 
     expect(resting(marker, 'y')).toEqual({ offset: 76, size: 8 });
-    expect(animations).toHaveLength(2); // the marker and its trail
-    const [first, last] = [animations[0].frames[0], animations[0].frames.at(-1)!];
-    expect(first['transform']).toBe('translateY(16px)');
-    expect(last['transform']).toBe('translateY(76px)');
+    expect(animations).toHaveLength(2); // the ball and its tail
+    const frames = animations[0].frames.map((frame) => ballFrame(frame, 'y'));
+    expect(frames[0]).toEqual({ offset: 16, along: 1, across: 1 });
+    expect(frames.at(-1)).toEqual({ offset: 76, along: 1, across: 1 });
   });
 
-  it('stretches on the way: the leading edge is ahead of the trailing edge mid-glide', async () => {
+  it('draws a tail behind the ball that fades out as it stops', async () => {
     const { select } = await mount(NavHost, COLUMN, 0);
     await select(1);
-    const frames = animations[0].frames;
-    const mid = frames[Math.floor(frames.length / 2)];
-    expect(parseFloat(String(mid['height']))).toBeGreaterThan(8);
-    expect(parseFloat(String(mid['width']))).toBeLessThan(8);
+    const tail = animations[1].frames;
+    const fastest = tail.reduce((a, b) => (Number(b['opacity']) > Number(a['opacity']) ? b : a));
+    // the ball flies down, so the tail flips up from the ball's center
+    expect(ballFrame(fastest, 'y').along).toBeLessThan(-1);
+    expect(Number(fastest['opacity'])).toBeGreaterThan(0.5);
+    expect(tail.at(-1)!['opacity']).toBe(0);
   });
 
-  it('cancels a glide that a new one interrupts', async () => {
+  it('flies long and thin, then lands flat and wide', async () => {
     const { select } = await mount(NavHost, COLUMN, 0);
     await select(1);
+    const frames = animations[0].frames.map((frame) => ballFrame(frame, 'y'));
+    const longest = frames.reduce((a, b) => (b.along > a.along ? b : a));
+    const flattest = frames.reduce((a, b) => (b.along < a.along ? b : a));
+    expect(longest.along).toBeGreaterThan(1.2);
+    expect(longest.across).toBeLessThan(1);
+    expect(flattest.along).toBeLessThan(0.9);
+    expect(flattest.across).toBeGreaterThan(1);
+    expect(frames.indexOf(flattest)).toBeGreaterThan(frames.indexOf(longest));
+  });
+
+  it('turns a ball in flight from where it is, not from the item it left', async () => {
+    const { select } = await mount(NavHost, COLUMN, 0);
+    await select(1);
+    animations[0].handle.currentTime = 100;
+
     await select(0);
+
+    // each flight animates the ball, then its tail
     expect(animations[0].cancelled).toBe(true);
+    expect(animations[1].cancelled).toBe(true);
     expect(animations[2].cancelled).toBe(false);
+    const turn = ballFrame(animations[2].frames[0], 'y');
+    expect(turn.offset).toBeGreaterThan(16);
+    expect(turn.offset).toBeLessThan(76);
+    expect(turn.along).not.toBe(1); // still deformed by its speed
+    expect(ballFrame(animations[2].frames.at(-1)!, 'y').offset).toBe(16);
+  });
+
+  it('starts from the item it left when the last flight is over', async () => {
+    const { select } = await mount(NavHost, COLUMN, 0);
+    await select(1);
+    animations[0].handle.playState = 'finished';
+
+    await select(0);
+
+    expect(ballFrame(animations[2].frames[0], 'y')).toEqual({ offset: 76, along: 1, across: 1 });
   });
 
   it('works out the orientation from how the items are laid out', async () => {
