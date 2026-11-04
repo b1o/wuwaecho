@@ -27,11 +27,6 @@
     justify-content: center;
     min-width: 360px;
     min-height: var(--_room-height);
-
-    /* held: the component sets the top gap, and the column grows downward from it */
-    &.is-held {
-      justify-content: flex-start;
-    }
   }
 }
 
