@@ -2,6 +2,13 @@
   "reportDescriptionlessDisables": true,
   "reportNeedlessDisables": true,
   "reportInvalidScopeDisables": true,
+  "plugins": ["./scripts/stylelint-spacing-reference.mjs"],
+  "overrides": [
+    {
+      "files": ["src/app/**/*.css"],
+      "rules": { "local/spacing-needs-reference": true }
+    }
+  ],
   "rules": {
     "unit-disallowed-list": [
       ["px"],

@@ -113,8 +113,10 @@ a style, open the `.css` file next to the component you see on the page.
      in CSS. A real exception gets a disable comment with its reason, and a comment without a
      reason fails too:
      `/* stylelint-disable-next-line unit-disallowed-list -- <why px> */`.
-     `scripts/lint-tokens.mjs` rejects px in templates (`text-[13px]`, a static `style`) and
-     a `--spacing()` file without its `@reference`.
+     ESLint (`eslint.config.mjs`) rejects px in templates: a Tailwind arbitrary value such as
+     `text-[13px]`, and px in a static `style`. A small Stylelint plugin
+     (`scripts/stylelint-spacing-reference.mjs`) rejects a component stylesheet that calls
+     `--spacing()` without its `@reference`.
 9. **Motion comes from the motion tokens in `tokens.css`, not from numbers.**
    - A change takes the duration of its role. `--duration-feedback` (150ms): a control answers
      the pointer or the keyboard, or a small part beside it appears, fades, or turns.
@@ -133,8 +135,14 @@ a style, open the `.css` file next to the component you see on the page.
      `duration-*`, `ease-*`, `delay-*`, `animate-*`) and no bound `transition` or `animation`
      style. `npm run lint` enforces this: Stylelint rejects a raw time or easing in a
      `transition*` or `animation*` property (only `0s` is free, for an instant step), and
-     `scripts/lint-tokens.mjs` rejects motion in templates. A new role needs a new token and
-     a reason in `tokens.css`.
+     ESLint rejects motion in templates, inline templates, and host bindings. A new role needs
+     a new token and a reason in `tokens.css`.
+10. **The linters.** `npm run lint` runs Stylelint on `src/**/*.css` and ESLint on `src/app`.
+    ESLint reads Angular templates through `angular-eslint`, and it checks Tailwind classes with
+    `eslint-plugin-better-tailwindcss` (`no-restricted-classes`). It sees static `class`,
+    `[class]`, `[ngClass]`, and `[class.name]`. Style bindings go through the core rule
+    `no-restricted-syntax`. Only these token rules are on: the recommended Angular and
+    TypeScript rule sets are a separate decision.
 
 All the CSS features in use (native nesting, `:has()`, container queries, `@starting-style`,
 `@property`, `color-mix()`, subgrid) work in all current browsers. The build also flattens nesting.

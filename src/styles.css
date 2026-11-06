@@ -1,4 +1,4 @@
-/* The only global styles. The rule for all styling is in docs/app-overview.md, under "Styling".
+/* The only global styles. The rule for all styling is in src/app/README.md, under "Styling".
    Look here for: tokens, plain HTML, button and rail skins, and classes that several components
    share. A skin that belongs to one component is in the .css file next to that component. */
 @import 'tailwindcss';
