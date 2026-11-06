@@ -23,11 +23,11 @@ export class SubstatSlot {
   readonly unlockLevel = input<number>();
   /** The stat is in the goal. */
   readonly highlight = input(false);
-  /** Position among the rolls revealed together, or -1 for a row that was already there. */
+  /**
+   * Position among the rolls revealed together, or -1 for a row that was already there. The
+   * row's entrance waits this many staggers (see substat-slot.css).
+   */
   readonly revealOrder = input(-1);
-
-  /** Rows revealed together enter one after the other. */
-  protected readonly revealDelayMs = computed(() => Math.max(0, this.revealOrder()) * 80);
 
   protected readonly stat = computed(() => {
     const r = this.roll();

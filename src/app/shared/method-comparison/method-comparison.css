@@ -74,7 +74,7 @@
   /* display:none (not visibility): a hidden panel must not add phantom
      overflow to scroll containers like the comparison table wrapper */
   display: none;
-  animation: plan-info-in 0.14s ease;
+  animation: plan-info-in var(--duration-feedback) var(--ease-standard);
 
   .plan-name:hover + .plan-pop &,
   .plan-pop:hover & {

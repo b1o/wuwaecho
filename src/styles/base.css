@@ -86,8 +86,10 @@
     *,
     *::before,
     *::after {
+      /* stylelint-disable declaration-property-value-disallowed-list -- the one raw time: it must beat every token, and it stays above 0 so that animationend and transitionend still fire */
       transition-duration: 0.01ms !important;
       animation-duration: 0.01ms !important;
+      /* stylelint-enable declaration-property-value-disallowed-list */
     }
   }
 
@@ -108,7 +110,7 @@
     box-shadow: inset 0 0 0 1px var(--color-line);
     font: inherit;
     cursor: pointer;
-    transition: box-shadow 0.15s ease;
+    transition: box-shadow var(--duration-feedback) var(--ease-standard);
 
     &:hover {
       box-shadow: inset 0 0 0 1px var(--color-line-strong);

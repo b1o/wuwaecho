@@ -7,7 +7,7 @@
       [label]="stat()?.label ?? ''"
       [class.is-hit]="highlight()"
       [animate.enter]="revealOrder() >= 0 ? 'row-enter' : ''"
-      [style.animation-delay.ms]="revealDelayMs()"
+      [style.--_reveal-order]="revealOrder()"
     >
       <span class="num text-lg">{{ valueText() }}</span>
       <ng-content />

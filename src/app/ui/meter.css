@@ -15,5 +15,5 @@
   border-radius: inherit;
   background: linear-gradient(90deg, #d9bd72, var(--color-gold-bright));
   box-shadow: 0 0 8px rgba(247, 231, 174, 0.55);
-  transition: width 0.35s ease;
+  transition: width var(--duration-move) var(--ease-standard);
 }

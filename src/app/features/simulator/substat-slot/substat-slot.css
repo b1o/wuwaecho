@@ -4,9 +4,11 @@
   display: block;
 }
 
-/* a revealed row slides in with a flash; brightness, not box-shadow, so the goal ring stays */
+/* a revealed row slides in with a flash; brightness, not box-shadow, so the goal ring stays.
+   Rows that a tune reveals together enter one after the other, by --_reveal-order. */
 .row-enter {
-  animation: row-enter 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+  animation: row-enter var(--duration-reveal) var(--ease-reveal) both;
+  animation-delay: calc(var(--_reveal-order, 0) * var(--delay-stagger));
 }
 @keyframes row-enter {
   from {

@@ -72,6 +72,22 @@
   --shadow-panel: 0 12px 32px rgba(3, 8, 14, 0.6);
   --glow-gold: 0 0 14px rgba(230, 203, 133, 0.35);
 
+  /* motion: the only durations, delays, and easings. A change takes the duration of its role:
+     - feedback: a control answers the pointer or the keyboard, or a small part beside it
+       appears, fades, or turns (a hover ring, a popover, a chevron)
+     - move: a surface or a value travels across the page (the phone sheet, a meter's fill)
+     - reveal: a result that the player waits for arrives (a substat that a tune reveals)
+     The reduced-motion rule in base.css cuts all of them. The ball of ui/rail.ts takes no
+     token: a spring moves it, and the spring settles in about the move duration. */
+  --duration-feedback: 150ms;
+  --duration-move: 250ms;
+  --duration-reveal: 500ms;
+  /* the gap between the starts of items that enter together */
+  --delay-stagger: 80ms;
+  --ease-standard: ease;
+  /* lands a little past its place, then settles */
+  --ease-reveal: cubic-bezier(0.2, 0.9, 0.3, 1.15);
+
   /* the layers, lowest first */
   --z-nav: 30;
   --z-scrim: 35;

@@ -16,8 +16,8 @@
     letter-spacing: 0.01em;
     cursor: pointer;
     transition:
-      filter 0.15s ease,
-      box-shadow 0.15s ease;
+      filter var(--duration-feedback) var(--ease-standard),
+      box-shadow var(--duration-feedback) var(--ease-standard);
 
     /* the game's signature: a thin ring floating just off the pill */
     &::after {
@@ -28,8 +28,8 @@
       border: 1px solid rgba(242, 246, 250, 0.3);
       pointer-events: none;
       transition:
-        border-color 0.15s ease,
-        box-shadow 0.15s ease;
+        border-color var(--duration-feedback) var(--ease-standard),
+        box-shadow var(--duration-feedback) var(--ease-standard);
     }
     &:hover:not(:disabled)::after {
       border-color: rgba(242, 246, 250, 0.65);
@@ -119,8 +119,8 @@
     background: rgba(8, 16, 27, 0.3);
     box-shadow: inset 0 0 0 1px var(--color-line);
     transition:
-      filter 0.15s ease,
-      box-shadow 0.15s ease;
+      filter var(--duration-feedback) var(--ease-standard),
+      box-shadow var(--duration-feedback) var(--ease-standard);
 
     &:hover:not(:disabled) {
       box-shadow: inset 0 0 0 1px var(--color-line-strong);

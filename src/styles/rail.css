@@ -20,7 +20,7 @@
     border-radius: 50%;
     background: var(--rail-marker, var(--color-gold-bright));
     box-shadow: var(--rail-glow, 0 0 6px color-mix(in srgb, var(--color-gold) 55%, transparent));
-    transition: opacity 0.15s ease;
+    transition: opacity var(--duration-feedback) var(--ease-standard);
   }
   /* The head edge sits on the ball's center and is the transform origin; the tail fades
      from it to nothing. The directive scales the box out to the tail's length. */

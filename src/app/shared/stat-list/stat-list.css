@@ -24,17 +24,16 @@
   box-shadow: 0 -1px 0 var(--color-line-strong);
   transform: translateY(102%);
   visibility: hidden;
-  /* hide only after sliding out; show at once, so the list can take focus on opening */
+  /* the sheet slides; it hides only after sliding out, and it shows at once on opening, so
+     the list can take focus */
   transition:
-    transform 0.2s ease,
-    visibility 0s 0.2s;
+    transform var(--duration-move) var(--ease-standard),
+    visibility 0s var(--duration-move);
 
   &.is-open {
     transform: none;
     visibility: visible;
-    transition:
-      transform 0.2s ease,
-      visibility 0s;
+    transition-delay: 0s;
   }
 
   @variant lg {
@@ -54,14 +53,17 @@
       --spacing(70),
       var(--window-height) - var(--page-band) - var(--_panel-top, var(--page-band))
     );
-    transition:
-      transform 0.12s ease,
-      opacity 0.12s ease;
 
+    /* the panel fades in beside the slot. Its transition sits on the open state: the sheet's
+       .is-open above is more specific than .stat-sheet here, so a transition on .stat-sheet
+       would lose to the sheet's slide. Closing needs none, because display: none is instant.
+       The easing and the delay of 0s come from the sheet's rules above. */
     &.is-open {
       display: block;
       opacity: 1;
       transform: none;
+      transition-property: transform, opacity;
+      transition-duration: var(--duration-feedback);
 
       @starting-style {
         opacity: 0;

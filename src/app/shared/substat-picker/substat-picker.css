@@ -4,6 +4,15 @@
   display: block;
 }
 
+/* the phone's collapse toggle of a category: points down while closed, up while open */
+.group-chevron {
+  transition: rotate var(--duration-feedback) var(--ease-standard);
+
+  &.is-open {
+    rotate: 180deg;
+  }
+}
+
 .stat-chip {
   padding: --spacing(1.5) --spacing(3);
   text-align: left;
@@ -15,8 +24,8 @@
   line-height: var(--text-xs--line-height);
   text-shadow: var(--shadow-text);
   transition:
-    box-shadow 0.15s ease,
-    background 0.15s ease;
+    box-shadow var(--duration-feedback) var(--ease-standard),
+    background var(--duration-feedback) var(--ease-standard);
 
   &:hover:not(:disabled) {
     box-shadow: inset 0 0 0 1px var(--color-line-strong);

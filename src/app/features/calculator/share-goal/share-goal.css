@@ -20,7 +20,7 @@
   display: block;
   width: 100%;
   height: auto;
-  transition: opacity 0.12s ease;
+  transition: opacity var(--duration-feedback) var(--ease-standard);
 }
 /* a card for an older goal must not read as these odds */
 .share-frame.is-stale img {

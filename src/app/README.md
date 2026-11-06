@@ -76,7 +76,7 @@ a style, open the `.css` file next to the component you see on the page.
    encapsulation. There is no `ViewEncapsulation.None` and no inline `styles`. Use `:host` for the
    host element. The rules reach only the component's own template, so they cannot break another
    component, and another component cannot break them.
-2. **Global CSS is `src/styles/` only.** `tokens.css` (colors, shadows, layers, the window
+2. **Global CSS is `src/styles/` only.** `tokens.css` (colors, shadows, motion, layers, the window
    measures), `base.css` (the scene and plain HTML), `fonts.css`, `buttons.css` and `rail.css` (a
    directive cannot own a stylesheet), and `atoms.css` (classes with no behavior that two or more
    components use). A class that one component uses moves to that component.
@@ -113,8 +113,28 @@ a style, open the `.css` file next to the component you see on the page.
      in CSS. A real exception gets a disable comment with its reason, and a comment without a
      reason fails too:
      `/* stylelint-disable-next-line unit-disallowed-list -- <why px> */`.
-     `scripts/lint-sizes.mjs` rejects px in templates (`text-[13px]`, a static `style`) and
+     `scripts/lint-tokens.mjs` rejects px in templates (`text-[13px]`, a static `style`) and
      a `--spacing()` file without its `@reference`.
+9. **Motion comes from the motion tokens in `tokens.css`, not from numbers.**
+   - A change takes the duration of its role. `--duration-feedback` (150ms): a control answers
+     the pointer or the keyboard, or a small part beside it appears, fades, or turns.
+     `--duration-move` (250ms): a surface or a value travels across the page, such as the phone
+     sheet or a meter's fill. `--duration-reveal` (500ms): a result that the player waits for
+     arrives, such as a substat that a tune reveals.
+   - Items that enter together start `--delay-stagger` apart. A template sets the item's place
+     in a private variable (`[style.--_reveal-order]`), and the CSS multiplies it.
+   - Easings: `--ease-standard` for every change, and `--ease-reveal` (an overshoot) for a
+     reveal only.
+   - Motion answers what the player does. A work area has no motion that loops or starts by
+     itself. A layout change is instant.
+   - The reduced-motion rule in `base.css` cuts every duration. The rail ball in `ui/rail.ts`
+     takes no token: a spring moves it, and the script skips the flight under reduced motion.
+   - Motion lives in component CSS. A template has no motion utility (`transition`,
+     `duration-*`, `ease-*`, `delay-*`, `animate-*`) and no bound `transition` or `animation`
+     style. `npm run lint` enforces this: Stylelint rejects a raw time or easing in a
+     `transition*` or `animation*` property (only `0s` is free, for an instant step), and
+     `scripts/lint-tokens.mjs` rejects motion in templates. A new role needs a new token and
+     a reason in `tokens.css`.
 
 All the CSS features in use (native nesting, `:has()`, container queries, `@starting-style`,
 `@property`, `color-mix()`, subgrid) work in all current browsers. The build also flattens nesting.

@@ -8,7 +8,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "lint": "stylelint \"src/**/*.css\" && node scripts/lint-sizes.mjs",
+    "lint": "stylelint \"src/**/*.css\" && node scripts/lint-tokens.mjs",
     "postinstall": "node scripts/gen-build-info.mjs",
     "deploy": "node scripts/deploy.mjs"
   },

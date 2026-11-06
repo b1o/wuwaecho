@@ -29,7 +29,7 @@
   padding-top: --spacing(2);
   translate: -50% 0;
   display: none;
-  animation: win-pop-in 0.14s ease;
+  animation: win-pop-in var(--duration-feedback) var(--ease-standard);
 
   .win:hover &,
   .win:focus-within & {
