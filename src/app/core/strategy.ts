@@ -32,18 +32,21 @@ export function buildStrategy(choice: StrategyChoice, customRules: Strategy, goa
 
 /**
  * Decide continue/discard after a tune, given every substat revealed so far.
- * Only the rule whose `afterTune` matches the current reveal count applies.
+ * The rules whose `afterTune` matches the current reveal count apply, and one that
+ * fails scraps the echo. The builder can give one tune several rules.
  */
 export function evaluateRules(
   strategy: Strategy,
   revealed: readonly SubstatRoll[],
   goalIds: ReadonlySet<string>,
 ): 'continue' | 'discard' {
-  const rule = strategy.find((r) => r.afterTune === revealed.length);
-  if (!rule) return 'continue';
-  const pool = rule.pool === 'goal' ? goalIds : new Set(rule.pool);
-  const hits = revealed.reduce((n, r) => n + (pool.has(r.typeId) ? 1 : 0), 0);
-  return hits >= rule.atLeast ? 'continue' : 'discard';
+  const passes = (rule: ScrapRule) => {
+    const pool = rule.pool === 'goal' ? goalIds : new Set(rule.pool);
+    const hits = revealed.reduce((n, r) => n + (pool.has(r.typeId) ? 1 : 0), 0);
+    return hits >= rule.atLeast;
+  };
+  const due = strategy.filter((r) => r.afterTune === revealed.length);
+  return due.every(passes) ? 'continue' : 'discard';
 }
 
 /** The stat types a rule counts, for this goal. */

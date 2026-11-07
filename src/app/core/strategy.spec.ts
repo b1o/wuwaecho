@@ -22,6 +22,25 @@ describe('evaluateRules', () => {
     const s: Strategy = [{ afterTune: 1, pool: ['crit_rate'], atLeast: 1 }];
     expect(evaluateRules(s, [{ typeId: 'crit_rate', value: 6.3 }], new Set())).toBe('continue');
   });
+
+  it('applies every rule for the same tune, whatever their order', () => {
+    const goal = new Set(['a', 'b']);
+    const loose = { afterTune: 2, pool: 'goal', atLeast: 1 } as const;
+    const tight = { afterTune: 2, pool: 'goal', atLeast: 2 } as const;
+    expect(evaluateRules([loose, tight], [R('a'), R('x')], goal)).toBe('discard');
+    expect(evaluateRules([tight, loose], [R('a'), R('x')], goal)).toBe('discard');
+    expect(evaluateRules([loose, tight], [R('a'), R('b')], goal)).toBe('continue');
+  });
+
+  it('scraps when one of two rules for the same tune fails on its own pool', () => {
+    const goal = new Set(['a']);
+    const s: Strategy = [
+      { afterTune: 2, pool: 'goal', atLeast: 1 },
+      { afterTune: 2, pool: ['crit_rate', 'crit_dmg'], atLeast: 1 },
+    ];
+    expect(evaluateRules(s, [R('a'), R('hp')], goal)).toBe('discard');
+    expect(evaluateRules(s, [R('a'), R('crit_rate')], goal)).toBe('continue');
+  });
 });
 
 describe('STRATEGY_PRESETS.strict', () => {
