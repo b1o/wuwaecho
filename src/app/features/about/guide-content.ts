@@ -12,8 +12,12 @@ import { GoalRoute, goalRoutes } from '../../core/routes';
 import { formatInt, formatOneIn, formatPercent, formatQty } from '../../core/format';
 import { MAX_SUBSTATS, TOTAL_STAT_TYPES, statById, statLabel } from '../../data/substats.data';
 import {
+  CORAL_PER_PULL,
   DISCARD_EXP_REFUND,
   DISCARD_TUNER_REFUND,
+  TRANSDUCER_CORAL,
+  TRANSDUCER_DISCOUNT_CORAL,
+  TRANSDUCER_DISCOUNT_STOCK,
   premiumTubes,
   transducerCost,
 } from '../../data/economy.config';
@@ -82,6 +86,10 @@ function oddsRow(label: string, goal: Goal): string[] {
 }
 
 const ODDS_HEAD = ['Goal', 'Chance per echo', 'Echoes per hit'];
+
+/** Under each piece of advice: the numbers are averages, and accounts differ. */
+const ADVICE_DISCLAIMER =
+  'This is what the numbers show. Every account needs different things, so weigh it against your own.';
 
 /** The echo count: the average, and where half and 9 in 10 of players finish. */
 function echoesSection(goal: Goal): GuideSection {
@@ -311,62 +319,140 @@ function perfectEcho(): GuideBody {
   };
 }
 
+/** Pulls' worth of Afterglow Coral for this many Transducers, at the low and the full price. */
+export function transducerPulls(transducers: number): { low: number; full: number } {
+  return {
+    low: (transducers * TRANSDUCER_DISCOUNT_CORAL) / CORAL_PER_PULL,
+    full: (transducers * TRANSDUCER_CORAL) / CORAL_PER_PULL,
+  };
+}
+
+/** "15–30 pulls". */
+function pullRange(transducers: number): string {
+  const { low, full } = transducerPulls(transducers);
+  return `${formatInt(low)}–${formatInt(full)} pulls`;
+}
+
+/** The order in which the lock table adds goal stats. */
+const LOCK_ORDER = ['crit_rate', 'crit_dmg', 'atk_pct', 'energy', 'lib_pct'];
+
 /**
- * The Data Modify guide's three echoes, by what they keep: nothing, the goal stat that
- * landed, and that stat with two extra locks. The text says that the extra locks cost more.
+ * One row of the lock table: an echo with the first `locks` goal stats locked, that needs
+ * the next one. The price per reroll rises at 3 locks, so this shows where Data Modify is
+ * cheap and where it is not.
  */
-export const REROLL_CASES: readonly { label: string; locked: readonly string[] }[] = [
-  { label: 'No crit on the echo', locked: [] },
-  { label: `${statLabel('crit_rate')} kept`, locked: ['crit_rate'] },
-  {
-    label: `${statLabel('crit_rate')}, ${statLabel('atk_pct')}, and ${statLabel('energy')} kept`,
-    locked: ['crit_rate', 'atk_pct', 'energy'],
-  },
-];
+export function needOneMore(locks: number, min?: number) {
+  const ids = LOCK_ORDER.slice(0, locks + 1);
+  const missing: ValueConstraint =
+    min === undefined ? stat(ids[locks]) : { typeId: ids[locks], min };
+  const goal = plain(...ids.slice(0, locks).map(stat), missing);
+  const locked = new Set(ids.slice(0, locks));
+  return {
+    missing,
+    chance: rerollGoalProbability(goal, locked).probability,
+    perReroll: transducerCost(locks),
+    expected: estimateAdaptiveReroll(goal, locked),
+  };
+}
+
+/** Double crit with Crit. Rate kept, and the same with one stat locked that the goal does not need. */
+export const EXTRA_LOCK = {
+  without: new Set(['crit_rate']),
+  with: new Set(['crit_rate', 'atk_pct']),
+};
 
 function dataModify(): GuideBody {
-  const rows = REROLL_CASES.map(({ label, locked }) => {
-    const set = new Set(locked);
-    return {
-      label,
-      locks: locked.length,
-      chance: rerollGoalProbability(DOUBLE_CRIT, set).probability,
-      expected: estimateAdaptiveReroll(DOUBLE_CRIT, set),
-    };
-  });
-  const [fresh, one] = rows;
+  const fresh = estimateAdaptiveReroll(DOUBLE_CRIT, new Set());
+  const { max } = farmRoutes(DOUBLE_CRIT);
+  const modify = goalRoutes(DOUBLE_CRIT).find((r) => r.id === 'modify')!;
+  const lowPulls = TRANSDUCER_DISCOUNT_CORAL / CORAL_PER_PULL;
+  const fullPulls = TRANSDUCER_CORAL / CORAL_PER_PULL;
+  const lockRows = [1, 2, 3, 4].map((locks) => ({ locks, ...needOneMore(locks) }));
+  const goodCritDmg = needOneMore(1, statById('crit_dmg').rolls[3].value);
+  const extraChance = (locked: ReadonlySet<string>) =>
+    formatPercent(rerollGoalProbability(DOUBLE_CRIT, locked).probability);
   return {
-    answer: `About ${formatQty(fresh.expected)} Transducers on average from an echo with no crit. About ${formatQty(one.expected)} if it already has one crit.`,
+    answer: `Usually not. A Transducer costs the Afterglow Coral of ${lowPulls}–${fullPulls} limited pulls. Double crit from an echo with no crit takes about ${formatQty(fresh)} Transducers: ${pullRange(fresh)}.`,
     sections: [
       {
-        title: 'Rules',
+        title: 'The price',
         lines: [
-          'Works on a +25 echo.',
-          'Locked substats keep their type and value. The rest reroll from the unlocked types.',
-          `Cost per reroll: ${transducerCost(2)} Transducer at 0–2 locks, ${transducerCost(3)} at 3 locks, ${transducerCost(4)} at 4 locks.`,
+          `Transducer: ${TRANSDUCER_DISCOUNT_CORAL} Afterglow Coral for the first ${TRANSDUCER_DISCOUNT_STOCK} each version, then ${TRANSDUCER_CORAL}.`,
+          `Radiant Tide (1 limited pull): ${CORAL_PER_PULL} Afterglow Coral.`,
+          `1 Transducer = ${lowPulls} pulls (first ${TRANSDUCER_DISCOUNT_STOCK} each version), then ${fullPulls} pulls.`,
+          'Afterglow Coral only comes from pulls: 3 per 4★, 15 per 5★ Resonator, and 30 more when the 5★ is off-banner.',
+          'No refund: a discarded echo, or a reroll that you do not keep, returns no Transducers.',
         ],
       },
       {
-        title: 'What to lock',
+        title: 'Farming vs Transducers, double crit',
+        lines: [],
+        table: {
+          caption: 'The average cost of double crit by farming and by Data Modify.',
+          head: ['Route', 'Echoes', 'Tuners', 'Premium Tubes', 'Pulls of Coral'],
+          rows: [
+            [
+              ROUTE_ROW_LABELS.max,
+              formatQty(max.expectedEchoes),
+              formatInt(max.ledger.tuners),
+              formatQty(premiumTubes(max.ledger.tubes)),
+              '0',
+            ],
+            [
+              ROUTE_ROW_LABELS.modify,
+              '1',
+              formatInt(modify.ledger.tuners),
+              formatQty(premiumTubes(modify.ledger.tubes)),
+              formatInt(transducerPulls(modify.ledger.transducers).low) +
+                '–' +
+                formatInt(transducerPulls(modify.ledger.transducers).full),
+            ],
+          ],
+        },
+        notes: [
+          'Echoes, Tuners, and tubes come back from farming. Pulls do not.',
+          `Data Modify saves about ${formatQty(max.expectedEchoes - 1)} echoes, ${formatInt(max.ledger.tuners - modify.ledger.tuners)} Tuners, and ${formatQty(premiumTubes(max.ledger.tubes) - premiumTubes(modify.ledger.tubes))} Premium Tubes.`,
+        ],
+      },
+      {
+        title: 'Which echo to use them on',
         lines: [
-          'Lock only goal stats. Each extra lock removes a slot from the draw and can raise the price.',
+          'Best: an echo that needs 1 more goal stat and has 1 or 2 locks.',
+          'Worst: 3 or 4 locks. Each reroll costs more, and fewer slots reroll.',
         ],
         table: {
-          caption: 'The Transducer cost of double crit, by the stats that the echo keeps.',
-          head: ['Kept stats', 'Chance per reroll', 'Cost per reroll', 'Expected Transducers'],
-          rows: rows.map((r) => [
-            r.label,
+          caption: 'Transducers to land 1 missing goal stat, by the goal stats that are locked.',
+          head: [
+            'Goal stats locked',
+            'Chance per reroll',
+            'Per reroll',
+            'Expected',
+            'Pulls of Coral',
+          ],
+          rows: lockRows.map((r) => [
+            String(r.locks),
             formatPercent(r.chance),
-            String(transducerCost(r.locks)),
+            String(r.perReroll),
             formatQty(r.expected),
+            pullRange(r.expected),
           ]),
         },
+        notes: [
+          `Values reroll too. With 1 lock and ${describeConstraint(goodCritDmg.missing)} as the missing stat: ${formatPercent(goodCritDmg.chance)} per reroll, ${formatQty(goodCritDmg.expected)} Transducers, ${pullRange(goodCritDmg.expected)}.`,
+          `Lock only goal stats. With ${statLabel('crit_rate')} kept, the chance for ${statLabel('crit_dmg')} is ${extraChance(EXTRA_LOCK.without)}. Lock ${statLabel('atk_pct')} too, and it falls to ${extraChance(EXTRA_LOCK.with)}.`,
+          'Use them on an echo that is hard to farm again: the right set, cost, and main stat for your main damage dealer.',
+        ],
       },
       {
-        title: 'Transducers',
-        lines: ['No refund on discard.', 'Bought with Afterglow Coral, with a limit per patch.'],
+        title: 'Who should use them',
+        lines: [
+          'Most players: skip them, and spend Afterglow Coral on pulls.',
+          `Endgame players: the ${TRANSDUCER_DISCOUNT_STOCK} cheap Transducers each version, on a main damage dealer's echo that needs 1 more stat.`,
+          `The ${TRANSDUCER_CORAL}-Coral price: only when farming time is worth more to you than pulls.`,
+          'Never to chase top rolls. Top rolls are rare, and each reroll rolls the values again.',
+        ],
+        notes: [ADVICE_DISCLAIMER],
       },
-      costSection(DOUBLE_CRIT),
     ],
   };
 }
@@ -427,6 +513,7 @@ function tuneAndScrap(): GuideBody {
           `More Tuners: far more echoes get tuned, and discards refund only ${percentOf(DISCARD_TUNER_REFUND)} of Tuners.`,
           'The Simulator compares both methods, and your own scrap rules, on any goal.',
         ],
+        notes: [ADVICE_DISCLAIMER],
       },
     ],
   };

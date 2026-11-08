@@ -133,6 +133,22 @@ export function transducerCost(lockedCount: number): number {
   return 1;
 }
 
+/**
+ * Transducer price in the Item Exchange shop, in Afterglow Coral: the first
+ * {@link TRANSDUCER_DISCOUNT_STOCK} of each version cost {@link TRANSDUCER_DISCOUNT_CORAL}
+ * each, and the rest (up to 99) cost {@link TRANSDUCER_CORAL}. The stock resets each version.
+ * Source: Game8, "Substat Reroll Item: How to Use Transducer", updated 2026-11-06.
+ */
+export const TRANSDUCER_DISCOUNT_STOCK = 2;
+export const TRANSDUCER_DISCOUNT_CORAL = 30;
+export const TRANSDUCER_CORAL = 60;
+
+/**
+ * Afterglow Coral for one Radiant Tide, the pull of the limited banner. The shop has no
+ * stock limit on it. Source: Fandom wiki, "Store/Afterglow Coral/Permanent".
+ */
+export const CORAL_PER_PULL = 8;
+
 /** A substat slot unlocks every this-many levels. */
 export const LEVELS_PER_SUBSTAT = 5;
 

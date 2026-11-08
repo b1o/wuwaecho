@@ -1,10 +1,18 @@
-import { GoalRoute } from '../../core/routes';
+import { GoalRoute, goalRoutes } from '../../core/routes';
 import { estimateAdaptiveReroll } from '../../core/reroll-estimate';
 import { rerollGoalProbability } from '../../core/probability';
 import { premiumTubes } from '../../data/economy.config';
 import { decodeCalcLink, encodeCalcLink } from '../calculator/calculator-link';
 import { DOUBLE_CRIT, GUIDES, guideBySlug, guidePath } from './guide-list';
-import { GuideBody, REROLL_CASES, SCRAP_GOALS, farmRoutes, guideBody } from './guide-content';
+import {
+  EXTRA_LOCK,
+  GuideBody,
+  SCRAP_GOALS,
+  farmRoutes,
+  guideBody,
+  needOneMore,
+  transducerPulls,
+} from './guide-content';
 
 /** Every string that a guide page prints. */
 function allText(body: GuideBody): string[] {
@@ -61,13 +69,33 @@ describe('guides', () => {
     }
   });
 
-  it('keeps the Data Modify claim true: extra locks lower the chance and raise the cost', () => {
-    const [, one, three] = REROLL_CASES.map((c) => new Set(c.locked));
-    expect(rerollGoalProbability(DOUBLE_CRIT, three).probability).toBeLessThan(
-      rerollGoalProbability(DOUBLE_CRIT, one).probability,
+  it('keeps the Data Modify claim true: a lock the goal does not need lowers the chance', () => {
+    expect(rerollGoalProbability(DOUBLE_CRIT, EXTRA_LOCK.with).probability).toBeLessThan(
+      rerollGoalProbability(DOUBLE_CRIT, EXTRA_LOCK.without).probability,
     );
-    expect(estimateAdaptiveReroll(DOUBLE_CRIT, three)).toBeGreaterThan(
-      estimateAdaptiveReroll(DOUBLE_CRIT, one),
+    expect(estimateAdaptiveReroll(DOUBLE_CRIT, EXTRA_LOCK.with)).toBeGreaterThan(
+      estimateAdaptiveReroll(DOUBLE_CRIT, EXTRA_LOCK.without),
     );
+  });
+
+  it('keeps the Data Modify claim true: 1 or 2 locks are the cheap ones, and 3 and 4 cost more', () => {
+    const [one, two, three, four] = [1, 2, 3, 4].map((locks) => needOneMore(locks).expected);
+    expect(Math.max(one, two)).toBeLessThan(three);
+    expect(three).toBeLessThan(four);
+    // a minimum value on the missing stat multiplies the cost
+    expect(needOneMore(1, 16.2).expected).toBeGreaterThan(one);
+  });
+
+  it('prices a Transducer in pulls from the shop prices: 3.75 at the low price, 7.5 at the full', () => {
+    expect(transducerPulls(1)).toEqual({ low: 3.75, full: 7.5 });
+  });
+
+  it('keeps the Data Modify claim true: it saves echoes, Tuners, and tubes', () => {
+    const routes = goalRoutes(DOUBLE_CRIT);
+    const max = routes.find((r) => r.id === 'max')!;
+    const modify = routes.find((r) => r.id === 'modify')!;
+    expect(max.expectedEchoes).toBeGreaterThan(1);
+    expect(max.ledger.tuners).toBeGreaterThan(modify.ledger.tuners);
+    expect(tubes(max)).toBeGreaterThan(tubes(modify));
   });
 });

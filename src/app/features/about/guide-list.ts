@@ -2,6 +2,11 @@ import { Goal, ValueConstraint } from '../../core/models';
 import { goalProbability } from '../../core/probability';
 import { formatOneIn, formatPercent } from '../../core/format';
 import { formatStatValue, statById } from '../../data/substats.data';
+import {
+  CORAL_PER_PULL,
+  TRANSDUCER_CORAL,
+  TRANSDUCER_DISCOUNT_CORAL,
+} from '../../data/economy.config';
 
 /**
  * The guides: one page for each question that players search for, such as "double crit
@@ -101,10 +106,9 @@ export const GUIDES: readonly GuideEntry[] = [
   },
   {
     slug: 'data-modify-transducers',
-    question: 'How many Transducers does Data Modify need for double crit?',
-    title: `Data Modify: Transducers for Double Crit · ${SITE}`,
-    description:
-      'Expected Transducers to reroll a WuWa echo to double crit with Data Modify, and which stats to lock.',
+    question: 'Are Transducers worth it for Data Modify?',
+    title: `Are Transducers Worth It? Data Modify Cost in Pulls · ${SITE}`,
+    description: `Usually not: a Transducer costs ${TRANSDUCER_DISCOUNT_CORAL}–${TRANSDUCER_CORAL} Afterglow Coral, ${TRANSDUCER_DISCOUNT_CORAL / CORAL_PER_PULL}–${TRANSDUCER_CORAL / CORAL_PER_PULL} limited pulls. The cost of double crit, the echoes worth it, and who should use them.`,
     goal: DOUBLE_CRIT,
   },
   {
