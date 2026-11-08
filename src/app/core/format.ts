@@ -59,6 +59,11 @@ export function formatQty(n: number): string {
   return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
 }
 
+/** US dollars: cents under $10, whole dollars up to a billion, then compact like {@link formatInt}. */
+export function formatUsd(n: number): string {
+  return `$${n < 10 ? n.toFixed(2) : formatInt(n)}`;
+}
+
 const YEAR_SECONDS = 31_557_600; // Julian year
 const YEAR_WORDS = ['million', 'billion', 'trillion', 'quadrillion', 'quintillion', 'sextillion'];
 

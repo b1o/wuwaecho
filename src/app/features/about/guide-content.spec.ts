@@ -1,4 +1,5 @@
 import { GoalRoute } from '../../core/routes';
+import { farmValue } from '../../core/farm-value';
 import { estimateAdaptiveReroll } from '../../core/reroll-estimate';
 import { rerollGoalProbability } from '../../core/probability';
 import { premiumTubes } from '../../data/economy.config';
@@ -68,6 +69,14 @@ describe('guides', () => {
       expect(tubes(scrap)).toBeLessThan(tubes(max));
       expect(scrap.expectedEchoes).toBeGreaterThan(max.expectedEchoes);
       expect(scrap.ledger.tuners).toBeGreaterThan(max.ledger.tuners);
+    }
+  });
+
+  it('keeps the tune & scrap answer true: scrapping needs more Tacet runs, for its Tuners', () => {
+    for (const goal of SCRAP_GOALS) {
+      const { max, scrap } = farmRoutes(goal);
+      expect(farmValue(scrap.ledger).runs).toBeGreaterThan(farmValue(max.ledger).runs);
+      expect(farmValue(scrap.ledger).tunerBound).toBe(true);
     }
   });
 

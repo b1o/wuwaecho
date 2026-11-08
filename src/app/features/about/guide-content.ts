@@ -9,15 +9,24 @@ import {
 import { echoesQuantile, estimateMaxOut, maxOutPerEcho } from '../../core/estimate';
 import { estimateAdaptiveReroll } from '../../core/reroll-estimate';
 import { GoalRoute, goalRoutes } from '../../core/routes';
-import { formatInt, formatOneIn, formatPercent, formatQty } from '../../core/format';
+import { CostLedger } from '../../core/cost';
+import { farmValue, pullsUsd } from '../../core/farm-value';
+import { formatInt, formatOneIn, formatPercent, formatQty, formatUsd } from '../../core/format';
 import { MAX_SUBSTATS, TOTAL_STAT_TYPES, statById, statLabel } from '../../data/substats.data';
 import {
+  ASTRITE_PER_PULL,
   CORAL_PER_PULL,
   DISCARD_EXP_REFUND,
   DISCARD_TUNER_REFUND,
+  REFILL_ASTRITE,
+  REFILL_WAVEPLATES,
+  TACET_FIELD_RUN,
   TRANSDUCER_CORAL,
   TRANSDUCER_DISCOUNT_CORAL,
   TRANSDUCER_DISCOUNT_STOCK,
+  USD_PER_ASTRITE,
+  WAVEPLATES_PER_DAY,
+  expInPremiumTubes,
   premiumTubes,
   transducerCost,
 } from '../../data/economy.config';
@@ -135,22 +144,65 @@ const ROUTE_NOTES = [
   'Data Modify: reroll one +25 echo until it hits.',
 ];
 
-/** The expected cost of the goal on each of the calculator's three routes. */
-function costSection(goal: Goal): GuideSection {
-  return {
-    title: 'Cost',
-    lines: [
-      `Averages for the whole goal, after discard refunds (${percentOf(DISCARD_EXP_REFUND)} of EXP, ${percentOf(DISCARD_TUNER_REFUND)} of Tuners).`,
-    ],
-    table: {
-      caption: `The expected cost of ${goalText(goal)}, for each route.`,
-      head: COST_HEAD,
-      rows: goalRoutes(goal)
-        .filter((r) => r.viable)
-        .map(costRow),
+/** The money of a cost: its Waveplate refills, plus its Transducers at their pulls. */
+export function routeUsd(ledger: CostLedger): { low: number; full: number } {
+  const refills = farmValue(ledger).usd;
+  const pulls = transducerPulls(ledger.transducers);
+  return { low: refills + pullsUsd(pulls.low), full: refills + pullsUsd(pulls.full) };
+}
+
+/** "$12", or "$41–$71" when Transducers give a low and a full price. */
+function usdText(ledger: CostLedger): string {
+  const { low, full } = routeUsd(ledger);
+  return low === full ? formatUsd(low) : `${formatUsd(low)}–${formatUsd(full)}`;
+}
+
+/** The facts behind each Waveplate, day, and dollar on a page. */
+const VALUE_NOTES = [
+  `1 Tacet Field run (${TACET_FIELD_RUN.waveplates} Waveplates): about ${formatInt(TACET_FIELD_RUN.echoExp)} Echo EXP (${formatQty(expInPremiumTubes(TACET_FIELD_RUN.echoExp))} Premium Tubes) and ${TACET_FIELD_RUN.premiumTuners} Premium Tuners. ${WAVEPLATES_PER_DAY} Waveplates per day.`,
+  'One run drops tubes and Tuners together, so the scarcer one sets the runs. Echo drops are not counted.',
+  `Money: a ${REFILL_WAVEPLATES}-Waveplate refill costs ${REFILL_ASTRITE} Astrite (the first 2 each day). 1 pull = ${ASTRITE_PER_PULL} Astrite. At the $99.99 Lunite pack, 1 Astrite ≈ $${USD_PER_ASTRITE.toFixed(4)} and 1 pull ≈ ${formatUsd(pullsUsd(1))}.`,
+  'Shops: a Premium Sealed Tube also sells for 250 Monnaie (Averardo Bank) or 50 Data Sets (Simulation Training Store, 25 max).',
+  'Drop data: community drop sheet, 1,697 Tacet Field runs at SOL3 Phase 8, versions 2.0–2.5.',
+];
+
+function valueRow(route: GoalRoute): string[] {
+  const farm = farmValue(route.ledger);
+  return [
+    ROUTE_ROW_LABELS[route.id],
+    formatQty(farm.runs),
+    formatQty(farm.days),
+    usdText(route.ledger),
+  ];
+}
+
+/** The expected cost of the goal on each of the calculator's three routes, then its value. */
+function costSections(goal: Goal): GuideSection[] {
+  const routes = goalRoutes(goal).filter((r) => r.viable);
+  return [
+    {
+      title: 'Cost',
+      lines: [
+        `Averages for the whole goal, after discard refunds (${percentOf(DISCARD_EXP_REFUND)} of EXP, ${percentOf(DISCARD_TUNER_REFUND)} of Tuners).`,
+      ],
+      table: {
+        caption: `The expected cost of ${goalText(goal)}, for each route.`,
+        head: COST_HEAD,
+        rows: routes.map(costRow),
+      },
+      notes: ROUTE_NOTES,
     },
-    notes: ROUTE_NOTES,
-  };
+    {
+      title: 'In Waveplates and money',
+      lines: [],
+      table: {
+        caption: `The Tacet Field runs, days of Waveplates, and money value of ${goalText(goal)}, for each route.`,
+        head: ['Route', 'Tacet runs', 'Days', 'Money value'],
+        rows: routes.map(valueRow),
+      },
+      notes: VALUE_NOTES,
+    },
+  ];
 }
 
 function doubleCrit(): GuideBody {
@@ -188,7 +240,7 @@ function doubleCrit(): GuideBody {
         notes: ['Roll values are separate rolls, so a minimum value multiplies the odds.'],
       },
       echoesSection(DOUBLE_CRIT),
-      costSection(DOUBLE_CRIT),
+      ...costSections(DOUBLE_CRIT),
     ],
   };
 }
@@ -228,7 +280,7 @@ function doubleCritAtk(): GuideBody {
         ],
       },
       echoesSection(DOUBLE_CRIT_ATK),
-      costSection(DOUBLE_CRIT_ATK),
+      ...costSections(DOUBLE_CRIT_ATK),
     ],
   };
 }
@@ -274,7 +326,7 @@ function maxCritRolls(): GuideBody {
         },
       },
       echoesSection(MAX_CRIT),
-      costSection(MAX_CRIT),
+      ...costSections(MAX_CRIT),
     ],
   };
 }
@@ -315,7 +367,7 @@ function perfectEcho(): GuideBody {
           'Lock each goal stat when it lands.',
         ],
       },
-      costSection(PERFECT_ECHO),
+      ...costSections(PERFECT_ECHO),
     ],
   };
 }
@@ -336,6 +388,18 @@ function pullNumbers(transducers: number): string {
 
 /** "15–30 pulls". */
 const pullRange = (transducers: number) => `${pullNumbers(transducers)} pulls`;
+
+/** "$29–$59": the pulls of these Transducers in money. */
+function pullUsdRange(transducers: number): string {
+  const { low, full } = transducerPulls(transducers);
+  return `${formatUsd(pullsUsd(low))}–${formatUsd(pullsUsd(full))}`;
+}
+
+/** "Farming it: about 16 Tacet Field runs, 4 days of Waveplates, or $12 in refills." */
+function farmingLine(ledger: CostLedger): string {
+  const farm = farmValue(ledger);
+  return `Farming it: about ${formatQty(farm.runs)} Tacet Field runs, ${formatQty(farm.days)} days of Waveplates, or ${formatUsd(farm.usd)} in refills. Echo drops not counted.`;
+}
 
 /** The order in which the lock table adds goal stats. */
 const LOCK_ORDER = ['crit_rate', 'crit_dmg', 'atk_pct', 'energy', 'lib_pct'];
@@ -421,7 +485,7 @@ function dataModify(): GuideBody {
   const extraChance = (locked: ReadonlySet<string>) =>
     formatPercent(rerollGoalProbability(DOUBLE_CRIT, locked).probability);
   return {
-    answer: `Usually not. A Transducer costs the Afterglow Coral of ${lowPulls}–${fullPulls} limited pulls. Double crit from an echo with no crit takes about ${formatQty(fresh)} Transducers: ${pullRange(fresh)}.`,
+    answer: `Usually not. A Transducer costs the Afterglow Coral of ${lowPulls}–${fullPulls} limited pulls. Double crit from an echo with no crit takes about ${formatQty(fresh)} Transducers: ${pullRange(fresh)}, about ${pullUsdRange(fresh)}.`,
     sections: [
       {
         title: 'The price',
@@ -429,6 +493,7 @@ function dataModify(): GuideBody {
           `Transducer: ${TRANSDUCER_DISCOUNT_CORAL} Afterglow Coral for the first ${TRANSDUCER_DISCOUNT_STOCK} each version, then ${TRANSDUCER_CORAL}.`,
           `Radiant Tide (1 limited pull): ${CORAL_PER_PULL} Afterglow Coral.`,
           `1 Transducer = ${lowPulls} pulls (first ${TRANSDUCER_DISCOUNT_STOCK} each version), then ${fullPulls} pulls.`,
+          `1 pull ≈ ${formatUsd(pullsUsd(1))} at the $99.99 Lunite pack, so 1 Transducer ≈ ${pullUsdRange(1)}.`,
           'Afterglow Coral only comes from pulls: 3 per 4★, 15 per 5★ Resonator, and 30 more when the 5★ is off-banner.',
           'No refund: a discarded echo, or a reroll that you do not keep, returns no Transducers.',
         ],
@@ -440,6 +505,8 @@ function dataModify(): GuideBody {
         notes: [
           'Echoes, Tuners, and tubes come back from farming. Pulls do not.',
           `Data Modify saves about ${formatQty(doubleCrit.savedEchoes)} echoes, ${formatInt(doubleCrit.savedTuners)} Tuners, and ${formatQty(doubleCrit.savedTubes)} Premium Tubes: ${formatQty(doubleCrit.savedEchoes / doubleCrit.transducers)} echoes per Transducer.`,
+          farmingLine(doubleCrit.farm.expectedNet),
+          `Data Modify: ${pullUsdRange(doubleCrit.transducers)} in pulls.`,
         ],
       },
       {
@@ -453,6 +520,8 @@ function dataModify(): GuideBody {
         ),
         notes: [
           `Data Modify saves about ${formatInt(rare.savedEchoes)} echoes: ${formatQty(rare.savedEchoes / rare.transducers)} echoes per Transducer, against ${formatQty(doubleCrit.savedEchoes / doubleCrit.transducers)} for plain double crit.`,
+          farmingLine(rare.farm.expectedNet),
+          `Data Modify: ${pullUsdRange(rare.transducers)} in pulls.`,
         ],
       },
       {
@@ -518,9 +587,11 @@ export const SCRAP_GOALS: readonly Goal[] = [
 
 function tuneAndScrap(): GuideBody {
   const tubes = (r: GoalRoute) => formatQty(premiumTubes(r.ledger.tubes));
+  const days = (r: GoalRoute) => formatQty(farmValue(r.ledger).days);
+  const { max, scrap } = farmRoutes(DOUBLE_CRIT);
+  const runs = (r: GoalRoute) => formatQty(farmValue(r.ledger).runs);
   return {
-    answer:
-      'Scrap if Sealed Tubes are your limit. Max every echo if echoes or Tuners are your limit.',
+    answer: `Usually max every echo. Tacet Fields drop tubes and Tuners together, and scrapping runs out of Tuners first: double crit takes about ${runs(scrap)} Tacet Field runs by scrapping, against ${runs(max)} by maxing.`,
     sections: [
       {
         title: 'The two methods',
@@ -536,12 +607,13 @@ function tuneAndScrap(): GuideBody {
           lines: [],
           table: {
             caption: `The expected cost of ${goalText(goal)}, with each method.`,
-            head: ['Method', 'Echoes', 'Tuners', 'Premium Tubes'],
+            head: ['Method', 'Echoes', 'Tuners', 'Premium Tubes', 'Days'],
             rows: [routes.max, routes.scrap].map((r) => [
               ROUTE_ROW_LABELS[r.id],
               formatQty(r.expectedEchoes),
               formatInt(r.ledger.tuners),
               tubes(r),
+              days(r),
             ]),
           },
         };
@@ -551,9 +623,14 @@ function tuneAndScrap(): GuideBody {
         lines: [
           `Fewer tubes: scrapped echoes stop early (often +5 or +10), and discards refund ${percentOf(DISCARD_EXP_REFUND)} of EXP.`,
           `More Tuners: far more echoes get tuned, and discards refund only ${percentOf(DISCARD_TUNER_REFUND)} of Tuners.`,
+          `More Waveplates: 1 Tacet Field run drops about ${formatQty(expInPremiumTubes(TACET_FIELD_RUN.echoExp))} Premium Tubes and ${TACET_FIELD_RUN.premiumTuners} Tuners. Scrapping needs the runs for its Tuners, and the tubes from those runs go spare.`,
+          'Scrap only when you have spare Tuners and few tubes.',
           'The Simulator compares both methods, and your own scrap rules, on any goal.',
         ],
-        notes: [ADVICE_DISCLAIMER],
+        notes: [
+          `Days: days of Waveplates (${WAVEPLATES_PER_DAY} per day) in Tacet Fields. Drop data: community drop sheet, 1,697 runs, versions 2.0–2.5. Echo drops not counted.`,
+          ADVICE_DISCLAIMER,
+        ],
       },
     ],
   };

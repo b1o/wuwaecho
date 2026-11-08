@@ -149,6 +149,37 @@ export const TRANSDUCER_CORAL = 60;
  */
 export const CORAL_PER_PULL = 8;
 
+/**
+ * One Tacet Field run at SOL3 Phase 8, the farm for Sealed Tubes and Tuners. Average
+ * drops: 24,155 Echo EXP (3.23 Premium and 4 Advanced Sealed Tubes) and 20 Premium Tuners.
+ * Sources: the community "Wuthering Waves – Drop Rates" sheet, TACET FIELDS tab, 1,697 runs
+ * in versions 2.0–2.5 (no later samples; the rate did not change across those versions).
+ * The 60-Waveplate cost: Game8 454091, updated 2026-08-27. The Tuner count has one source.
+ */
+export const TACET_FIELD_RUN = { waveplates: 60, echoExp: 24_155, premiumTuners: 20 } as const;
+
+/** 1 Waveplate every 6 minutes. Source: Game8 454091, updated 2026-08-27. */
+export const WAVEPLATES_PER_DAY = 240;
+
+/**
+ * A Waveplate refill: 60 Waveplates for 60 Astrite. Sources agree on this price for the
+ * first 2 refills each day; they disagree on the rest (60 or 120 Astrite). Sources: Game8
+ * 454091 (2026-08-27) and 454235 (2026-05-26).
+ */
+export const REFILL_WAVEPLATES = 60;
+export const REFILL_ASTRITE = 60;
+
+/** One pull (a Radiant or Lustrous Tide) in Astrite. Source: allthings.how, version 3.7. */
+export const ASTRITE_PER_PULL = 160;
+
+/**
+ * US dollars per Astrite at the best regular Lunite pack: $99.99 for 8,080 Lunite (6,480
+ * and a 1,600 bonus), and 1 Lunite converts to 1 Astrite. First-time bonuses are left out:
+ * they are one per pack. Sources: animonlifeofficial.com (2026-10-30), buffget.com
+ * (2026-10-05), Game8 454235.
+ */
+export const USD_PER_ASTRITE = 99.99 / 8_080;
+
 /** A substat slot unlocks every this-many levels. */
 export const LEVELS_PER_SUBSTAT = 5;
 

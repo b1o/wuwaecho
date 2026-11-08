@@ -5,7 +5,17 @@ import {
   formatPercent,
   formatQty,
   formatSecondsAsSpan,
+  formatUsd,
 } from './format';
+
+describe('formatUsd', () => {
+  it('keeps cents under $10, whole dollars above, and compacts from a billion', () => {
+    expect(formatUsd(1.9802)).toBe('$1.98');
+    expect(formatUsd(11.88)).toBe('$12');
+    expect(formatUsd(9115.4)).toBe('$9,115');
+    expect(formatUsd(5_120_000_000)).toBe('$5.12B');
+  });
+});
 
 describe('formatPercent', () => {
   it('never uses scientific notation for tiny odds', () => {

@@ -116,7 +116,7 @@ export const GUIDES: readonly GuideEntry[] = [
     question: 'Should you scrap an echo after a bad tune?',
     title: `Tune & Scrap vs Max Every Echo · ${SITE}`,
     description:
-      'Tune & scrap vs max every echo in WuWa: echoes, Tuners, and Sealed Tubes for double crit and other goals.',
+      'Tune & scrap vs max every echo in WuWa: echoes, Tuners, Sealed Tubes, and days of Waveplates for double crit and other goals. Scrapping runs out of Tuners first.',
     goal: DOUBLE_CRIT,
   },
 ];
