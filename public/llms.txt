@@ -38,3 +38,14 @@ figure alone.
   Monte-Carlo strategies (max every echo vs tune & scrap) against a goal and compare resource
   costs
 - [About](https://wuwaecho.com/about): methodology, data sources, and caveats
+
+## Guides
+
+Short answers to common questions, with the numbers from the same math as the calculator:
+
+- [Double crit odds](https://wuwaecho.com/guides/double-crit-odds)
+- [Double crit + ATK% odds](https://wuwaecho.com/guides/double-crit-atk-odds)
+- [Max crit roll odds](https://wuwaecho.com/guides/max-crit-roll-odds)
+- [Perfect echo odds](https://wuwaecho.com/guides/perfect-echo-odds)
+- [Data Modify: Transducers for double crit](https://wuwaecho.com/guides/data-modify-transducers)
+- [Tune & scrap vs max every echo](https://wuwaecho.com/guides/tune-and-scrap)

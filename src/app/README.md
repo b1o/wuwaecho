@@ -34,6 +34,7 @@ a spec, and a component only shows the result.
 | The goal rows, on every page                 | `shared/goal-slots`                              | `GoalStore`, `goal-stat-row`, `stat-list`       |
 | The big odds                                 | `shared/probability-readout`                     | Each page gives it a result                     |
 | The page layout                              | `ui/stage`                                       | Every tool page                                 |
+| Guides: one page for each common question    | `features/about/guide-list`, `guide-content`     | `guide-page`, routes, prerender, the sitemap    |
 | The menu and top bar                         | `app.ts`, `app.html`                             | `ui/rail` for the moving marker                 |
 
 ## The state

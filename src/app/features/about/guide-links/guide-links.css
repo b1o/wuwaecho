@@ -1,0 +1,29 @@
+@reference 'tailwindcss';
+
+:host {
+  display: block;
+}
+
+.guide-links {
+  display: flex;
+  flex-direction: column;
+
+  & > li + li {
+    border-top: var(--hairline) solid var(--color-line);
+  }
+
+  /* the whole row is the link, at least a touch target tall */
+  & a {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    padding: --spacing(1) 0;
+    font-size: var(--text-sm);
+    color: var(--color-ink);
+    transition: color var(--duration-feedback) var(--ease-standard);
+
+    &:hover {
+      color: var(--color-gold-bright);
+    }
+  }
+}

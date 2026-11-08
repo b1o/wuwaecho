@@ -1,0 +1,447 @@
+import { Goal, ValueConstraint } from '../../core/models';
+import { nCr } from '../../core/combinatorics';
+import { describeConstraint, describeGoal } from '../../core/goal';
+import {
+  goalProbability,
+  rerollGoalProbability,
+  valueConstraintProbability,
+} from '../../core/probability';
+import { echoesQuantile } from '../../core/estimate';
+import { estimateAdaptiveReroll } from '../../core/reroll-estimate';
+import { GoalRoute, goalRoutes } from '../../core/routes';
+import { formatInt, formatOneIn, formatPercent, formatQty } from '../../core/format';
+import { MAX_SUBSTATS, TOTAL_STAT_TYPES, statById, statLabel } from '../../data/substats.data';
+import {
+  DISCARD_EXP_REFUND,
+  DISCARD_TUNER_REFUND,
+  premiumTubes,
+  transducerCost,
+} from '../../data/economy.config';
+import {
+  DOUBLE_CRIT,
+  DOUBLE_CRIT_ATK,
+  MAX_CRIT,
+  PERFECT_ECHO,
+  minText,
+  typeOddsInWords,
+} from './guide-list';
+
+/**
+ * The text of each guide page: short facts and tables, not prose. Every number comes
+ * from `core/`, the same math as the calculator, so the text stays true when the game
+ * data changes. The claims that compare two numbers ("saves tubes", "costs more") have a
+ * test in `guide-content.spec.ts`.
+ */
+
+export interface GuideTable {
+  /** What the table shows, for screen readers. */
+  caption: string;
+  head: readonly string[];
+  rows: readonly (readonly string[])[];
+}
+
+export interface GuideSection {
+  title: string;
+  /** One short fact each, before the table. */
+  lines: readonly string[];
+  table?: GuideTable;
+  /** One short fact each, after the table. */
+  notes?: readonly string[];
+}
+
+export interface GuideBody {
+  /** The answer, number first. */
+  answer: string;
+  sections: readonly GuideSection[];
+}
+
+const T = TOTAL_STAT_TYPES;
+const SLOTS = MAX_SUBSTATS;
+const ALL_SETS = nCr(T, SLOTS);
+
+const pct = (goal: Goal) => formatPercent(goalProbability(goal).probability);
+const oneIn = (goal: Goal) => formatOneIn(goalProbability(goal).oneIn);
+const percentOf = (share: number) => `${Math.round(share * 100)}%`;
+const stat = (typeId: string): ValueConstraint => ({ typeId });
+const plain = (...required: ValueConstraint[]): Goal => ({ required, set: null });
+
+/** The stat at one value of its roll table, from 0 (the lowest) up. */
+function rung(typeId: string, index: number): ValueConstraint {
+  return { typeId, min: statById(typeId).rolls[index].value };
+}
+
+/** The goal in words, with each minimum: "Crit. Rate ≥ 8.1% and Crit. DMG ≥ 16.2%". */
+const goalText = (goal: Goal) => describeGoal(goal, describeConstraint);
+
+/** "At least 1 of …": a goal's words start in lowercase, and a row label starts a line. */
+const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** One row of an odds table: the goal, its chance, and "1 in N". */
+function oddsRow(label: string, goal: Goal): string[] {
+  return [capitalized(label), pct(goal), `1 in ${oneIn(goal)}`];
+}
+
+const ODDS_HEAD = ['Goal', 'Chance per echo', 'Echoes per hit'];
+
+/** The echo count: the average, and where half and 9 in 10 of players finish. */
+function echoesSection(goal: Goal): GuideSection {
+  const p = goalProbability(goal).probability;
+  return {
+    title: 'Echoes needed',
+    lines: [],
+    table: {
+      caption: 'How many echoes the goal takes.',
+      head: ['', 'Echoes'],
+      rows: [
+        ['Average', formatQty(1 / p)],
+        ['Half of players', `${formatInt(echoesQuantile(p, 0.5))} or fewer`],
+        ['9 in 10 players', `${formatInt(echoesQuantile(p, 0.9))} or fewer`],
+      ],
+    },
+    notes: ['Each echo is a new roll. Misses do not raise the odds of the next echo.'],
+  };
+}
+
+const ROUTE_ROW_LABELS: Readonly<Record<GoalRoute['id'], string>> = {
+  max: 'Max every echo',
+  scrap: 'Tune & scrap (strict)',
+  modify: 'One echo + Data Modify',
+};
+
+function costRow(route: GoalRoute): string[] {
+  return [
+    ROUTE_ROW_LABELS[route.id],
+    formatQty(route.expectedEchoes),
+    formatInt(route.ledger.tuners),
+    formatQty(premiumTubes(route.ledger.tubes)),
+    route.ledger.transducers ? formatQty(route.ledger.transducers) : '—',
+  ];
+}
+
+const COST_HEAD = ['Route', 'Echoes', 'Tuners', 'Premium Tubes', 'Transducers'];
+
+const ROUTE_NOTES = [
+  'Max every echo: tune every echo to +25, keep the first hit.',
+  'Tune & scrap (strict): scrap at the first tune that misses a goal stat.',
+  'Data Modify: reroll one +25 echo until it hits.',
+];
+
+/** The expected cost of the goal on each of the calculator's three routes. */
+function costSection(goal: Goal): GuideSection {
+  return {
+    title: 'Cost',
+    lines: [
+      `Averages for the whole goal, after discard refunds (${percentOf(DISCARD_EXP_REFUND)} of EXP, ${percentOf(DISCARD_TUNER_REFUND)} of Tuners).`,
+    ],
+    table: {
+      caption: `The expected cost of ${goalText(goal)}, for each route.`,
+      head: COST_HEAD,
+      rows: goalRoutes(goal)
+        .filter((r) => r.viable)
+        .map(costRow),
+    },
+    notes: ROUTE_NOTES,
+  };
+}
+
+function doubleCrit(): GuideBody {
+  const atLeastOneCrit: Goal = {
+    required: [],
+    set: { atLeast: 1, stats: [stat('crit_rate'), stat('crit_dmg')] },
+  };
+  const goodCrits = plain(rung('crit_rate', 3), rung('crit_dmg', 3));
+  const both = nCr(T - 2, SLOTS - 2);
+  return {
+    answer: `${pct(DOUBLE_CRIT)}, about 1 in ${oneIn(DOUBLE_CRIT)} echoes (5★, +0 to +25).`,
+    sections: [
+      {
+        title: 'The math',
+        lines: [
+          `A +25 echo has ${SLOTS} of the ${T} substat types. No repeats, all types equally likely.`,
+          `Possible sets: C(${T}, ${SLOTS}) = ${formatInt(ALL_SETS)}.`,
+          `Sets with both crits: C(${T - 2}, ${SLOTS - 2}) = ${formatInt(both)}.`,
+          `${formatInt(both)} / ${formatInt(ALL_SETS)} = ${pct(DOUBLE_CRIT)}.`,
+        ],
+      },
+      {
+        title: 'Other crit goals',
+        lines: [],
+        table: {
+          caption: 'The odds of crit goals on one echo.',
+          head: ODDS_HEAD,
+          rows: [
+            oddsRow(statLabel('crit_rate'), plain(stat('crit_rate'))),
+            oddsRow(goalText(atLeastOneCrit), atLeastOneCrit),
+            oddsRow(goalText(DOUBLE_CRIT), DOUBLE_CRIT),
+            oddsRow(goalText(goodCrits), goodCrits),
+          ],
+        },
+        notes: ['Roll values are separate rolls, so a minimum value multiplies the odds.'],
+      },
+      echoesSection(DOUBLE_CRIT),
+      costSection(DOUBLE_CRIT),
+    ],
+  };
+}
+
+function doubleCritAtk(): GuideBody {
+  const rest = nCr(T - 3, SLOTS - 3);
+  const eitherUtility: Goal = {
+    required: [stat('crit_rate'), stat('crit_dmg')],
+    set: { atLeast: 1, stats: [stat('atk_pct'), stat('energy')] },
+  };
+  const fourStats = plain(stat('crit_rate'), stat('crit_dmg'), stat('atk_pct'), stat('energy'));
+  const ratio =
+    goalProbability(eitherUtility).probability / goalProbability(DOUBLE_CRIT_ATK).probability;
+  return {
+    answer: `${pct(DOUBLE_CRIT_ATK)}, about 1 in ${oneIn(DOUBLE_CRIT_ATK)} echoes (5★, +0 to +25).`,
+    sections: [
+      {
+        title: 'The math',
+        lines: [
+          `Possible sets of ${SLOTS} substat types: ${formatInt(ALL_SETS)}.`,
+          `Sets with all three: C(${T - 3}, ${SLOTS - 3}) = ${formatInt(rest)}.`,
+          `${formatInt(rest)} / ${formatInt(ALL_SETS)} = ${pct(DOUBLE_CRIT_ATK)}.`,
+        ],
+      },
+      {
+        title: 'Similar goals',
+        lines: [],
+        table: {
+          caption: 'The odds of double crit goals with a third and a fourth stat.',
+          head: ODDS_HEAD,
+          rows: [DOUBLE_CRIT, eitherUtility, DOUBLE_CRIT_ATK, fourStats].map((g) =>
+            oddsRow(goalText(g), g),
+          ),
+        },
+        notes: [
+          `"${goalText(eitherUtility)}" is ${ratio.toFixed(1)}× as likely as both crits and ATK%.`,
+        ],
+      },
+      echoesSection(DOUBLE_CRIT_ATK),
+      costSection(DOUBLE_CRIT_ATK),
+    ],
+  };
+}
+
+function maxCritRolls(): GuideBody {
+  const [rate, dmg] = MAX_CRIT.required;
+  const rateRolls = statById('crit_rate').rolls;
+  const ranks = [3, 5];
+  return {
+    answer: `${pct(MAX_CRIT)}, about 1 in ${oneIn(MAX_CRIT)} echoes. Crit. Rate ${minText(rate)} and Crit. DMG ${minText(dmg)} on the same echo.`,
+    sections: [
+      {
+        title: 'Crit roll table',
+        lines: ['Crit. Rate and Crit. DMG use the same weights (official disclosure).'],
+        table: {
+          caption:
+            'The crit roll values, the chance of each, and the chance of that value or higher.',
+          head: ['Crit. Rate', 'Crit. DMG', 'Chance', 'This or higher'],
+          rows: rateRolls.map((bucket, i) => [
+            minText(rung('crit_rate', i)),
+            minText(rung('crit_dmg', i)),
+            formatPercent(bucket.weight),
+            formatPercent(valueConstraintProbability(rung('crit_rate', i))),
+          ]),
+        },
+      },
+      {
+        title: 'Both crits at or above a value',
+        lines: [
+          `Both crits: ${pct(DOUBLE_CRIT)}. Top rolls: × ${formatPercent(valueConstraintProbability(rate))} × ${formatPercent(valueConstraintProbability(dmg))} = ${pct(MAX_CRIT)}.`,
+        ],
+        table: {
+          caption: 'The odds of both crits at or above each roll value.',
+          head: ODDS_HEAD,
+          rows: [
+            oddsRow(`${goalText(DOUBLE_CRIT)}, any roll`, DOUBLE_CRIT),
+            ...ranks.map((i) => {
+              const g = plain(rung('crit_rate', i), rung('crit_dmg', i));
+              return oddsRow(goalText(g), g);
+            }),
+            oddsRow(goalText(MAX_CRIT), MAX_CRIT),
+          ],
+        },
+      },
+      echoesSection(MAX_CRIT),
+      costSection(MAX_CRIT),
+    ],
+  };
+}
+
+function perfectEcho(): GuideBody {
+  const anyRolls = plain(...PERFECT_ECHO.required.map((c) => stat(c.typeId)));
+  const transducers = estimateAdaptiveReroll(anyRolls, new Set());
+  return {
+    answer: `5 chosen substats: ${typeOddsInWords(PERFECT_ECHO)}. All 5 at top roll: about 1 in ${oneIn(PERFECT_ECHO)} (${pct(PERFECT_ECHO)}).`,
+    sections: [
+      {
+        title: 'Any rolls',
+        lines: [
+          `Only 1 of the ${formatInt(ALL_SETS)} possible sets of ${SLOTS} substat types matches.`,
+          'The odds are the same for any 5 stats.',
+        ],
+      },
+      {
+        title: 'Top rolls',
+        lines: [`Example: ${goalText(anyRolls)}.`],
+        table: {
+          caption: 'The top roll of each stat in the example, and its chance.',
+          head: ['Substat', 'Top roll', 'Chance'],
+          rows: PERFECT_ECHO.required.map((c) => [
+            statLabel(c.typeId),
+            minText(c),
+            formatPercent(valueConstraintProbability(c)),
+          ]),
+        },
+        notes: [
+          `${typeOddsInWords(PERFECT_ECHO)} × the 5 top-roll chances = ${pct(PERFECT_ECHO)}.`,
+        ],
+      },
+      {
+        title: 'With Data Modify',
+        lines: [
+          `Same 5 stats, any rolls, from one +25 echo: about ${formatQty(transducers)} Transducers on average.`,
+          'Lock each goal stat when it lands.',
+        ],
+      },
+      costSection(PERFECT_ECHO),
+    ],
+  };
+}
+
+/**
+ * The Data Modify guide's three echoes, by what they keep: nothing, the goal stat that
+ * landed, and that stat with two extra locks. The text says that the extra locks cost more.
+ */
+export const REROLL_CASES: readonly { label: string; locked: readonly string[] }[] = [
+  { label: 'No crit on the echo', locked: [] },
+  { label: `${statLabel('crit_rate')} kept`, locked: ['crit_rate'] },
+  {
+    label: `${statLabel('crit_rate')}, ${statLabel('atk_pct')}, and ${statLabel('energy')} kept`,
+    locked: ['crit_rate', 'atk_pct', 'energy'],
+  },
+];
+
+function dataModify(): GuideBody {
+  const rows = REROLL_CASES.map(({ label, locked }) => {
+    const set = new Set(locked);
+    return {
+      label,
+      locks: locked.length,
+      chance: rerollGoalProbability(DOUBLE_CRIT, set).probability,
+      expected: estimateAdaptiveReroll(DOUBLE_CRIT, set),
+    };
+  });
+  const [fresh, one] = rows;
+  return {
+    answer: `About ${formatQty(fresh.expected)} Transducers on average from an echo with no crit. About ${formatQty(one.expected)} if it already has one crit.`,
+    sections: [
+      {
+        title: 'Rules',
+        lines: [
+          'Works on a +25 echo.',
+          'Locked substats keep their type and value. The rest reroll from the unlocked types.',
+          `Cost per reroll: ${transducerCost(2)} Transducer at 0–2 locks, ${transducerCost(3)} at 3 locks, ${transducerCost(4)} at 4 locks.`,
+        ],
+      },
+      {
+        title: 'What to lock',
+        lines: [
+          'Lock only goal stats. Each extra lock removes a slot from the draw and can raise the price.',
+        ],
+        table: {
+          caption: 'The Transducer cost of double crit, by the stats that the echo keeps.',
+          head: ['Kept stats', 'Chance per reroll', 'Cost per reroll', 'Expected Transducers'],
+          rows: rows.map((r) => [
+            r.label,
+            formatPercent(r.chance),
+            String(transducerCost(r.locks)),
+            formatQty(r.expected),
+          ]),
+        },
+      },
+      {
+        title: 'Transducers',
+        lines: ['No refund on discard.', 'Bought with Afterglow Coral, with a limit per patch.'],
+      },
+      costSection(DOUBLE_CRIT),
+    ],
+  };
+}
+
+/** The expected cost of max every echo and of strict tune & scrap, for one goal. */
+export function farmRoutes(goal: Goal): { max: GoalRoute; scrap: GoalRoute } {
+  const routes = goalRoutes(goal);
+  return {
+    max: routes.find((r) => r.id === 'max')!,
+    scrap: routes.find((r) => r.id === 'scrap')!,
+  };
+}
+
+/** The goals that the tune & scrap guide compares. */
+export const SCRAP_GOALS: readonly Goal[] = [
+  DOUBLE_CRIT,
+  {
+    required: [stat('crit_rate'), stat('crit_dmg')],
+    set: { atLeast: 1, stats: [stat('atk_pct'), stat('energy')] },
+  },
+  DOUBLE_CRIT_ATK,
+];
+
+function tuneAndScrap(): GuideBody {
+  const tubes = (r: GoalRoute) => formatQty(premiumTubes(r.ledger.tubes));
+  return {
+    answer:
+      'Scrap if Sealed Tubes are your limit. Max every echo if echoes or Tuners are your limit.',
+    sections: [
+      {
+        title: 'The two methods',
+        lines: [
+          'Max every echo: tune every echo to +25, keep the first hit.',
+          'Tune & scrap (strict): every tune must hit a goal stat until the goal is done. Scrap at the first miss.',
+        ],
+      },
+      ...SCRAP_GOALS.map((goal): GuideSection => {
+        const routes = farmRoutes(goal);
+        return {
+          title: capitalized(goalText(goal)),
+          lines: [],
+          table: {
+            caption: `The expected cost of ${goalText(goal)}, with each method.`,
+            head: ['Method', 'Echoes', 'Tuners', 'Premium Tubes'],
+            rows: [routes.max, routes.scrap].map((r) => [
+              ROUTE_ROW_LABELS[r.id],
+              formatQty(r.expectedEchoes),
+              formatInt(r.ledger.tuners),
+              tubes(r),
+            ]),
+          },
+        };
+      }),
+      {
+        title: 'Why',
+        lines: [
+          `Fewer tubes: scrapped echoes stop early (often +5 or +10), and discards refund ${percentOf(DISCARD_EXP_REFUND)} of EXP.`,
+          `More Tuners: far more echoes get tuned, and discards refund only ${percentOf(DISCARD_TUNER_REFUND)} of Tuners.`,
+          'The Simulator compares both methods, and your own scrap rules, on any goal.',
+        ],
+      },
+    ],
+  };
+}
+
+const BODIES: Readonly<Record<string, () => GuideBody>> = {
+  'double-crit-odds': doubleCrit,
+  'double-crit-atk-odds': doubleCritAtk,
+  'max-crit-roll-odds': maxCritRolls,
+  'perfect-echo-odds': perfectEcho,
+  'data-modify-transducers': dataModify,
+  'tune-and-scrap': tuneAndScrap,
+};
+
+/** The text of one guide, or undefined for an unknown slug. */
+export function guideBody(slug: string): GuideBody | undefined {
+  return BODIES[slug]?.();
+}

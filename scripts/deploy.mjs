@@ -17,14 +17,27 @@ run('npm run lint');
 run('npm test -- --watch=false');
 run('npm run build');
 
-// Stamp <lastmod> into the built sitemap (the source copy stays date-free so
-// builds don't dirty the tree). Deploy date ≈ last modification is honest
-// enough: content only changes when a deploy ships it.
-const sitemap = join(root, 'dist', 'wuwa-echo-sim', 'browser', 'sitemap.xml');
+// Write the sitemap from the build's list of prerendered pages. Those are exactly the
+// canonical pages (src/app/app.routes.server.ts): "/" is a 301 to /calculator, so it is
+// not one of them. A new page, such as a guide, joins the sitemap with no edit here.
+// Deploy date ≈ last modification is honest enough: content only changes when a deploy
+// ships it.
+const dist = join(root, 'dist', 'wuwa-echo-sim');
+const { routes } = JSON.parse(readFileSync(join(dist, 'prerendered-routes.json'), 'utf8'));
 const lastmod = new Date().toISOString().slice(0, 10);
+const urls = Object.keys(routes)
+  .sort()
+  .map(
+    (path) =>
+      `  <url>\n    <loc>https://wuwaecho.com${path}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`,
+  );
 writeFileSync(
-  sitemap,
-  readFileSync(sitemap, 'utf8').replaceAll('</loc>', `</loc>\n    <lastmod>${lastmod}</lastmod>`),
+  join(dist, 'browser', 'sitemap.xml'),
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.join('\n')}
+</urlset>
+`,
 );
 
 run('npm run deploy', join(root, 'worker'));

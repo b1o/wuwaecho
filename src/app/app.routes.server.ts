@@ -1,4 +1,5 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
+import { GUIDES, guidePath } from './features/about/guide-list';
 
 /**
  * The pages are rendered to HTML at build time, so crawlers that run no
@@ -14,5 +15,8 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'calculator', renderMode: RenderMode.Prerender },
   { path: 'simulator', renderMode: RenderMode.Prerender },
   { path: 'about', renderMode: RenderMode.Prerender },
+  ...GUIDES.map(
+    (g): ServerRoute => ({ path: guidePath(g.slug).slice(1), renderMode: RenderMode.Prerender }),
+  ),
   { path: '**', renderMode: RenderMode.Client },
 ];

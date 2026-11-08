@@ -14,8 +14,8 @@
     @for (tab of tabs; track tab.path) {
       <a
         [routerLink]="tab.path"
-        routerLinkActive="is-active"
-        ariaCurrentWhenActive="page"
+        [class.is-active]="tab === section()"
+        [attr.aria-current]="tab === section() ? 'page' : null"
         class="nav-item"
       >
         <span class="nav-ic" [style.--nav-icon]="'url(icons/nav/' + tab.icon + '.png)'"></span>

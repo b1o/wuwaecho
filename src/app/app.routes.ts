@@ -1,4 +1,26 @@
-import { Routes } from '@angular/router';
+import { Route, Routes } from '@angular/router';
+import { describeGoal } from './core/goal';
+import { GUIDE_ROUTE_KEY, GUIDES, guidePath } from './features/about/guide-list';
+import { cardImagePath, encodeCalcLink } from './features/calculator/calculator-link';
+import { ROUTE_DESCRIPTION, ROUTE_SHARE_IMAGE, ShareImage } from './services/seo';
+
+/** One route for each guide. Its share image is the odds card of the guide's goal. */
+const guideRoutes: Route[] = GUIDES.map((guide) => {
+  const shareImage: ShareImage = {
+    path: cardImagePath(encodeCalcLink(guide.goal)),
+    alt: `Odds card: ${describeGoal(guide.goal)}`,
+  };
+  return {
+    path: guidePath(guide.slug).slice(1),
+    title: guide.title,
+    data: {
+      [ROUTE_DESCRIPTION]: guide.description,
+      [ROUTE_SHARE_IMAGE]: shareImage,
+      [GUIDE_ROUTE_KEY]: guide.slug,
+    },
+    loadComponent: () => import('./features/about/guide-page/guide-page').then((m) => m.GuidePage),
+  };
+});
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'calculator' },
@@ -31,5 +53,6 @@ export const routes: Routes = [
     },
     loadComponent: () => import('./features/about/about-page/about-page').then((m) => m.AboutPage),
   },
+  ...guideRoutes,
   { path: '**', redirectTo: 'calculator' },
 ];

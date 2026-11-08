@@ -1,0 +1,60 @@
+<article class="guide">
+  <header class="flex flex-col gap-2">
+    <h1 class="guide-question">{{ entry.question }}</h1>
+    <p class="text-base text-ink">{{ body.answer }}</p>
+  </header>
+
+  <app-probability-readout [result]="odds" label="Chance per echo, +0 to +25" oneInUnit="echoes">
+    <a ww-button routerLink="/calculator" [queryParams]="calculatorParams">
+      Open in the calculator
+    </a>
+  </app-probability-readout>
+
+  @for (section of body.sections; track section.title) {
+    <section class="pane flex flex-col gap-2">
+      <h2 class="pane-title">{{ section.title }}</h2>
+      @for (line of section.lines; track $index) {
+        <p class="text-sm text-ink-dim">{{ line }}</p>
+      }
+      @if (section.table; as table) {
+        <div class="guide-table-scroll">
+          <table class="guide-table num">
+            <caption class="sr-only">
+              {{
+                table.caption
+              }}
+            </caption>
+            <thead>
+              <tr>
+                @for (head of table.head; track $index) {
+                  <th scope="col">{{ head }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of table.rows; track $index) {
+                <tr>
+                  @for (cell of row; track $index) {
+                    @if ($first) {
+                      <th scope="row">{{ cell }}</th>
+                    } @else {
+                      <td>{{ cell }}</td>
+                    }
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      @for (note of section.notes ?? []; track $index) {
+        <p class="text-xs text-ink-faint">{{ note }}</p>
+      }
+    </section>
+  }
+
+  <nav class="pane flex flex-col gap-1" aria-labelledby="more-questions">
+    <h2 id="more-questions" class="pane-title">More questions</h2>
+    <app-guide-links [exclude]="entry.slug" />
+  </nav>
+</article>

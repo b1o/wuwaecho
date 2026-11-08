@@ -1,0 +1,68 @@
+@reference 'tailwindcss';
+
+/* one reading column: wide enough for the cost table, narrow enough for short lines */
+.guide {
+  display: flex;
+  flex-direction: column;
+  gap: --spacing(5);
+  max-width: --spacing(180);
+  margin-inline: auto;
+  padding-top: --spacing(4);
+}
+
+.guide-question {
+  font-size: var(--text-2xl);
+  line-height: 1.2;
+  color: var(--color-gold-bright);
+
+  @variant lg {
+    font-size: var(--text-3xl);
+  }
+}
+
+/* a wide table scrolls inside its own box, never the page */
+.guide-table-scroll {
+  overflow-x: auto;
+}
+
+.guide-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-xs);
+
+  & th,
+  & td {
+    padding: --spacing(1.5);
+    text-align: right;
+    white-space: nowrap;
+  }
+  /* the first column names the row: left-aligned, and it may wrap */
+  & tr > :first-child {
+    text-align: left;
+    white-space: normal;
+  }
+  /* a long heading such as "Premium Tubes" wraps, so a phone keeps more columns in view */
+  & thead th {
+    white-space: normal;
+    font-size: var(--text-2xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--color-ink-faint);
+  }
+  & tbody th {
+    font-weight: 400;
+    color: var(--color-ink);
+  }
+  & tbody td {
+    color: var(--color-ink);
+  }
+  & tbody tr:nth-child(odd) {
+    background: var(--color-glass);
+  }
+  & tbody tr > :first-child {
+    border-radius: var(--radius-row) 0 0 var(--radius-row);
+  }
+  & tbody tr > :last-child {
+    border-radius: 0 var(--radius-row) var(--radius-row) 0;
+  }
+}
