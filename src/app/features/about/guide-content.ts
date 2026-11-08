@@ -10,7 +10,7 @@ import { echoesQuantile, estimateMaxOut, maxOutPerEcho } from '../../core/estima
 import { estimateAdaptiveReroll } from '../../core/reroll-estimate';
 import { GoalRoute, goalRoutes } from '../../core/routes';
 import { CostLedger } from '../../core/cost';
-import { farmValue, pullsUsd } from '../../core/farm-value';
+import { farmValue, pullsUsd, refillUsd, subscriptionPullUsd } from '../../core/farm-value';
 import { formatInt, formatOneIn, formatPercent, formatQty, formatUsd } from '../../core/format';
 import { MAX_SUBSTATS, TOTAL_STAT_TYPES, statById, statLabel } from '../../data/substats.data';
 import {
@@ -18,7 +18,9 @@ import {
   CORAL_PER_PULL,
   DISCARD_EXP_REFUND,
   DISCARD_TUNER_REFUND,
+  LUNITE_SUBSCRIPTION,
   REFILL_ASTRITE,
+  SOLVENT_PACK,
   REFILL_WAVEPLATES,
   TACET_FIELD_RUN,
   TRANSDUCER_CORAL,
@@ -161,7 +163,8 @@ function usdText(ledger: CostLedger): string {
 const VALUE_NOTES = [
   `1 Tacet Field run (${TACET_FIELD_RUN.waveplates} Waveplates): about ${formatInt(TACET_FIELD_RUN.echoExp)} Echo EXP (${formatQty(expInPremiumTubes(TACET_FIELD_RUN.echoExp))} Premium Tubes) and ${TACET_FIELD_RUN.premiumTuners} Premium Tuners. ${WAVEPLATES_PER_DAY} Waveplates per day.`,
   'One run drops tubes and Tuners together, so the scarcer one sets the runs. Echo drops are not counted.',
-  `Money: a ${REFILL_WAVEPLATES}-Waveplate refill costs ${REFILL_ASTRITE} Astrite (the first 2 each day). 1 pull = ${ASTRITE_PER_PULL} Astrite. At the $99.99 Lunite pack, 1 Astrite ≈ $${USD_PER_ASTRITE.toFixed(4)} and 1 pull ≈ ${formatUsd(pullsUsd(1))}.`,
+  `Money: a ${REFILL_WAVEPLATES}-Waveplate refill costs ${REFILL_ASTRITE} Astrite (the first 2 each day). 1 pull = ${ASTRITE_PER_PULL} Astrite. At the $99.99 Lunite pack, 1 Astrite ≈ $${USD_PER_ASTRITE.toFixed(4)}, 60 Waveplates ≈ ${formatUsd(refillUsd().topUp)}, and 1 pull ≈ ${formatUsd(pullsUsd(1))}.`,
+  `Other ways to buy Waveplates: Sage's Solvent Aid, ${formatUsd(SOLVENT_PACK.usd)} for ${SOLVENT_PACK.solvents} Crystal Solvent, is ${formatUsd(refillUsd().solventPack)} per 60 when the shop offers it. The Lunite Subscription, ${formatUsd(LUNITE_SUBSCRIPTION.usd)} for ${formatInt(LUNITE_SUBSCRIPTION.astrite)} Astrite, is ${formatUsd(refillUsd().subscription)} per 60, for up to ${formatInt(LUNITE_SUBSCRIPTION.astrite)} Astrite a month.`,
   'Shops: a Premium Sealed Tube also sells for 250 Monnaie (Averardo Bank) or 50 Data Sets (Simulation Training Store, 25 max).',
   'Drop data: community drop sheet, 1,697 Tacet Field runs at SOL3 Phase 8, versions 2.0–2.5.',
 ];
@@ -497,6 +500,7 @@ function dataModify(): GuideBody {
           `Radiant Tide (1 limited pull): ${CORAL_PER_PULL} Afterglow Coral.`,
           `1 Transducer = ${lowPulls} pulls (first ${TRANSDUCER_DISCOUNT_STOCK} each version), then ${fullPulls} pulls.`,
           `1 pull ≈ ${formatUsd(pullsUsd(1))} at the $99.99 Lunite pack, so 1 Transducer ≈ ${pullUsdRange(1)}.`,
+          `With Lunite Subscription Astrite, 1 pull ≈ ${formatUsd(subscriptionPullUsd())}, for up to ${Math.floor(LUNITE_SUBSCRIPTION.astrite / ASTRITE_PER_PULL)} pulls a month.`,
           'Afterglow Coral only comes from pulls: 3 per 4★, 15 per 5★ Resonator, and 30 more when the 5★ is off-banner.',
           'No refund: a discarded echo, or a reroll that you do not keep, returns no Transducers.',
         ],

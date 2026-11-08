@@ -180,6 +180,21 @@ export const ASTRITE_PER_PULL = 160;
  */
 export const USD_PER_ASTRITE = 99.99 / 8_080;
 
+/**
+ * The Lunite Subscription: $4.99 for 300 Lunite and 90 Astrite a day for 30 days, 3,000
+ * Astrite in all. The cheapest Astrite, but only 3,000 a month. Sources: Game8 578047
+ * (updated 2026-10-22), PlayStation Store US listing.
+ */
+export const LUNITE_SUBSCRIPTION = { usd: 4.99, astrite: 3_000 } as const;
+
+/**
+ * Sage's Solvent Aid: $4.99 for 7 Crystal Solvent (60 Waveplates each) and 60,000 Shell
+ * Credits. One purchase each time the shop offers it, which is not on a fixed schedule. No
+ * shop sells Crystal Solvent for an in-game currency. Sources: Kuro press release on
+ * gamespress.com (version 2.3), Game8 457559 (updated 2026-10-23).
+ */
+export const SOLVENT_PACK = { usd: 4.99, solvents: 7, waveplatesEach: 60 } as const;
+
 /** A substat slot unlocks every this-many levels. */
 export const LEVELS_PER_SUBSTAT = 5;
 

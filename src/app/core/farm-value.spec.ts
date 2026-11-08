@@ -1,5 +1,5 @@
 import { EMPTY_LEDGER } from './cost';
-import { farmValue, pullsUsd } from './farm-value';
+import { farmValue, pullsUsd, refillUsd, subscriptionPullUsd } from './farm-value';
 
 describe('farmValue', () => {
   it('counts the runs for the tubes when the tubes are the scarcer drop', () => {
@@ -25,6 +25,26 @@ describe('farmValue', () => {
 
   it('needs no runs for an empty cost', () => {
     expect(farmValue(EMPTY_LEDGER)).toMatchObject({ runs: 0, waveplates: 0, usd: 0 });
+  });
+});
+
+describe('refillUsd', () => {
+  it('prices 60 Waveplates by each way to buy them', () => {
+    const usd = refillUsd();
+    expect(usd.topUp).toBeCloseTo(0.7425, 4); // 60 Astrite at $99.99 / 8,080
+    expect(usd.solventPack).toBeCloseTo(0.7129, 4); // $4.99 / 7 Crystal Solvent
+    expect(usd.subscription).toBeCloseTo(0.0998, 4); // 60 Astrite at $4.99 / 3,000
+  });
+
+  it('agrees with farmValue on the price that the tables use', () => {
+    const value = farmValue({ ...EMPTY_LEDGER, tuners: 20 }); // 1 run, 60 Waveplates
+    expect(value.usd).toBeCloseTo(refillUsd().topUp, 10);
+  });
+});
+
+describe('subscriptionPullUsd', () => {
+  it('prices a pull with Lunite Subscription Astrite at about $0.27', () => {
+    expect(subscriptionPullUsd()).toBeCloseTo(0.266, 3);
   });
 });
 

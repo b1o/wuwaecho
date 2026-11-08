@@ -1,6 +1,8 @@
 import { CostLedger } from './cost';
 import {
   ASTRITE_PER_PULL,
+  LUNITE_SUBSCRIPTION,
+  SOLVENT_PACK,
   REFILL_ASTRITE,
   REFILL_WAVEPLATES,
   TACET_FIELD_RUN,
@@ -44,4 +46,25 @@ export function farmValue(ledger: CostLedger): FarmValue {
 /** The US dollar value of this many pulls, at the best regular Lunite pack. */
 export function pullsUsd(pulls: number): number {
   return pulls * ASTRITE_PER_PULL * USD_PER_ASTRITE;
+}
+
+/**
+ * 60 Waveplates in US dollars, by each way to buy them: the Astrite refill at the best
+ * regular Lunite pack (the price that {@link farmValue} uses), Sage's Solvent Aid when the
+ * shop offers it, and the refill with Lunite Subscription Astrite (3,000 a month at most).
+ */
+export function refillUsd(): { topUp: number; solventPack: number; subscription: number } {
+  const astritePerWaveplate = REFILL_ASTRITE / REFILL_WAVEPLATES;
+  const sixty = 60;
+  return {
+    topUp: sixty * astritePerWaveplate * USD_PER_ASTRITE,
+    solventPack: (sixty * SOLVENT_PACK.usd) / (SOLVENT_PACK.solvents * SOLVENT_PACK.waveplatesEach),
+    subscription:
+      sixty * astritePerWaveplate * (LUNITE_SUBSCRIPTION.usd / LUNITE_SUBSCRIPTION.astrite),
+  };
+}
+
+/** One pull in US dollars with Lunite Subscription Astrite. */
+export function subscriptionPullUsd(): number {
+  return ASTRITE_PER_PULL * (LUNITE_SUBSCRIPTION.usd / LUNITE_SUBSCRIPTION.astrite);
 }
