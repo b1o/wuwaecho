@@ -297,8 +297,8 @@ function maxCritRolls(): GuideBody {
         lines: ['Crit. Rate and Crit. DMG use the same weights (official disclosure).'],
         table: {
           caption:
-            'The crit roll values, the chance of each, and the chance of that value or higher.',
-          head: ['Crit. Rate', 'Crit. DMG', 'Chance', 'This or higher'],
+            'The crit roll values, the chance of each, and the chance of that value or better.',
+          head: ['Crit. Rate', 'Crit. DMG', 'Exactly this', 'This or better'],
           rows: rateRolls.map((bucket, i) => [
             minText(rung('crit_rate', i)),
             minText(rung('crit_dmg', i)),
@@ -306,6 +306,9 @@ function maxCritRolls(): GuideBody {
             formatPercent(valueConstraintProbability(rung('crit_rate', i))),
           ]),
         },
+        notes: [
+          `This or better: the chance that a crit substat rolls at least this value. A goal such as ${describeConstraint(rung('crit_rate', 3))} uses this column: ${formatPercent(valueConstraintProbability(rung('crit_rate', 3)))}.`,
+        ],
       },
       {
         title: 'Both crits at or above a value',
