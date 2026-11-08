@@ -1,4 +1,4 @@
-import { GoalRoute, goalRoutes } from '../../core/routes';
+import { GoalRoute } from '../../core/routes';
 import { estimateAdaptiveReroll } from '../../core/reroll-estimate';
 import { rerollGoalProbability } from '../../core/probability';
 import { premiumTubes } from '../../data/economy.config';
@@ -7,8 +7,10 @@ import { DOUBLE_CRIT, GUIDES, guideBySlug, guidePath } from './guide-list';
 import {
   EXTRA_LOCK,
   GuideBody,
+  RARE_ROLL,
   SCRAP_GOALS,
   farmRoutes,
+  farmVsModify,
   guideBody,
   needOneMore,
   transducerPulls,
@@ -86,16 +88,18 @@ describe('guides', () => {
     expect(needOneMore(1, 16.2).expected).toBeGreaterThan(one);
   });
 
-  it('prices a Transducer in pulls from the shop prices: 3.75 at the low price, 7.5 at the full', () => {
-    expect(transducerPulls(1)).toEqual({ low: 3.75, full: 7.5 });
+  it('keeps the Data Modify claim true: a kept rare roll saves far more echoes per Transducer', () => {
+    const plainCrit = farmVsModify(DOUBLE_CRIT, new Set());
+    const rare = farmVsModify(RARE_ROLL.goal, RARE_ROLL.locked);
+    const perTransducer = (r: typeof rare) => r.savedEchoes / r.transducers;
+    expect(perTransducer(rare)).toBeGreaterThan(10 * perTransducer(plainCrit));
+    for (const r of [plainCrit, rare]) {
+      expect(r.savedTuners).toBeGreaterThan(0);
+      expect(r.savedTubes).toBeGreaterThan(0);
+    }
   });
 
-  it('keeps the Data Modify claim true: it saves echoes, Tuners, and tubes', () => {
-    const routes = goalRoutes(DOUBLE_CRIT);
-    const max = routes.find((r) => r.id === 'max')!;
-    const modify = routes.find((r) => r.id === 'modify')!;
-    expect(max.expectedEchoes).toBeGreaterThan(1);
-    expect(max.ledger.tuners).toBeGreaterThan(modify.ledger.tuners);
-    expect(tubes(max)).toBeGreaterThan(tubes(modify));
+  it('prices a Transducer in pulls from the shop prices: 3.75 at the low price, 7.5 at the full', () => {
+    expect(transducerPulls(1)).toEqual({ low: 3.75, full: 7.5 });
   });
 });
