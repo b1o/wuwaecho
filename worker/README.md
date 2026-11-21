@@ -15,7 +15,9 @@ One Cloudflare Worker hosts everything at https://wuwaecho.com:
 
 The query format, validation, and probability math are imported from the app
 itself (`src/app/features/calculator/calculator-link.ts`, `src/app/core/probability.ts`),
-so the card always quotes exactly what the calculator page will show.
+so the card always quotes exactly what the calculator page will show. The crawler
+rule is `src/app/features/calculator/link-preview-crawler.ts`, so that the app's
+test run covers it.
 
 ## Develop
 

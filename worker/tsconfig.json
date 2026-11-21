@@ -14,7 +14,8 @@
     "src/**/*.ts",
     "../src/app/core/**/*.ts",
     "../src/app/data/**/*.ts",
-    "../src/app/features/calculator/calculator-link.ts"
+    "../src/app/features/calculator/calculator-link.ts",
+    "../src/app/features/calculator/link-preview-crawler.ts"
   ],
   "exclude": ["../src/**/*.spec.ts"]
 }

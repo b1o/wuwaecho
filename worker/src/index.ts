@@ -4,6 +4,7 @@ import {
   decodeCalcLink,
   encodeCalcLink,
 } from '../../src/app/features/calculator/calculator-link';
+import { isLinkPreviewCrawler } from '../../src/app/features/calculator/link-preview-crawler';
 import { goalProbability } from '../../src/app/core/probability';
 import { describeConstraint, describeGoal, goalStats } from '../../src/app/core/goal';
 import { formatOneIn, formatPercent } from '../../src/app/core/format';
@@ -28,10 +29,6 @@ import lato900 from '../assets/lato-900.ttf';
  */
 
 const CANONICAL_HOST = 'wuwaecho.com';
-
-/** Link-preview crawlers ("twitterbot", "discordbot", "facebookexternalhit", …). */
-const BOT_UA =
-  /bot|crawl|spider|preview|facebookexternalhit|embedly|whatsapp|telegram|slack|discord|twitter|pinterest|vkshare/i;
 
 const FONTS = [
   { name: 'Lato', data: lato400, weight: 400 as const, style: 'normal' as const },
@@ -94,7 +91,7 @@ export default {
     }
 
     // /calculator with stats: crawlers get OG tags, humans get the app.
-    if (BOT_UA.test(request.headers.get('user-agent') ?? '') && hasGoal) {
+    if (isLinkPreviewCrawler(request.headers.get('user-agent') ?? '') && hasGoal) {
       const result = goalProbability(goal);
       const goalText = describeGoal(goal, describeConstraint);
       const title = `${formatPercent(result.probability)} — 1 in ${formatOneIn(result.oneIn)} echoes`;
